@@ -94,7 +94,12 @@ installatie in een eigen chroot kan uitvoeren (meestal
 \fBurpm image make\fR en \fBurpm build\fR; hier blootgelegd om
 dezelfde stappen bij het debuggen met de hand over te doen, of om op
 een chroot door te werken zonder een volledige
-\fBmkimage\fR-ronde. \fB\-\-allow\-no\-root\fR is een overgeërfde
+\fBmkimage\fR-ronde.
+De \fBurpm media\fR-commando's houden er ook rekening mee: de media
+van een root die de gebruiker toebehoort kunnen zonder enig voorrecht
+worden toegevoegd, ingeschakeld, uitgeschakeld, verwijderd en
+bijgewerkt.
+\fB\-\-allow\-no\-root\fR is een overgeërfde
 alias.
 .SH COMMANDO'S
 .SS Pakketinstallatie en -verwijdering

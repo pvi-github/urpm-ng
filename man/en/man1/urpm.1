@@ -89,7 +89,11 @@ Work without root: skip the \fBeuid=0\fR check and route rpm through
 chroot they own (typically \fB\-\-root ~/some\-chroot\fR). Used
 internally by \fBurpm image make\fR and \fBurpm build\fR; exposed here
 to redo those steps by hand when debugging, or to iterate on a chroot
-without a full \fBmkimage\fR cycle. \fB\-\-allow\-no\-root\fR is a
+without a full \fBmkimage\fR cycle.
+The \fBurpm media\fR commands honour it too: the media of a root the
+user owns can be added, enabled, disabled, removed and updated with no
+privilege at all.
+\fB\-\-allow\-no\-root\fR is a
 legacy alias.
 .SH COMMANDS
 .SS Package Installation and Removal

@@ -94,6 +94,10 @@ appartient (typiquement \fB\-\-root ~/un\-chroot\fR). Utilisé en
 interne par \fBurpm image make\fR et \fBurpm build\fR ; exposé ici
 pour refaire les mêmes étapes à la main en déboguant, ou pour itérer
 sur un chroot sans repasser par un cycle \fBmkimage\fR complet.
+Les commandes \fBurpm media\fR en tiennent compte elles aussi : les
+médias d'une racine qui appartient à l'utilisateur peuvent être
+ajoutés, activés, désactivés, supprimés et mis à jour sans aucun
+privilège.
 \fB\-\-allow\-no\-root\fR est un alias hérité.
 .SH COMMANDES
 .SS Installation et suppression de paquets

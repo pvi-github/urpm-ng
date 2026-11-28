@@ -13,7 +13,7 @@ import time
 import urllib.request
 import urllib.error
 from pathlib import Path
-from typing import Optional, Callable, Tuple, List, Dict
+from typing import Iterable, Optional, Callable, Tuple, List, Dict
 from dataclasses import dataclass
 
 from .compression import decompress, decompress_stream
@@ -554,6 +554,75 @@ def sync_media_tail(db: PackageDatabase, media_id: int,
                            media_name, exc)
 
     return True
+
+
+def media_ids_needing_tail(db: PackageDatabase,
+                           resynced_ids: Iterable[int] = (),
+                           base_dir: Path = None,
+                           limit_to: Optional[Iterable[int]] = None,
+                           ) -> List[int]:
+    """Which media must go through :func:`sync_media_tail`.
+
+    Two reasons, and the second one used to be missing.
+
+    A medium whose synthesis was just re-imported obviously needs its
+    tail: that is *resynced_ids*, in the order the caller gives them.
+
+    A medium with **no file index on disk** needs it just as much, and
+    its synthesis says nothing about that.  The tail is best effort by
+    design: it swallows its own errors (a mirror that answered for the
+    synthesis and not for ``MD5SUM``, a checksum mismatch, a lost
+    connection), and it is often handed to ``urpmd`` to run in the
+    background, where a shutdown ends it quietly.  When that happens
+    the index is simply absent, and the freshness check at the head of
+    the next sync reports « up to date » and returns before the tail.
+    So nobody ever came back for it, while ``urpm f`` kept telling the
+    operator to run the very command that had just skipped it.
+
+    ``sync_media_tail`` is already conditional and idempotent, keyed on
+    the MD5 that ``MD5SUM`` advertises, so adding a medium here costs
+    one ``MD5SUM`` fetch — 576 bytes — and only for a medium that is
+    actually missing its index.  On a healthy machine this returns
+    exactly *resynced_ids* and no extra byte leaves the host.
+
+    A medium whose ``MD5SUM`` does not list ``files.xml.lzma`` at all
+    stays in the answer at every call, for that one small fetch: the
+    alternative, remembering the refusal, would hide a mirror that
+    starts publishing one.
+
+    Args:
+        db: Database instance.
+        resynced_ids: media whose synthesis was just re-imported.
+        base_dir: Base urpm directory; auto-detected when ``None``.
+            Pass the one derived from ``--urpm-root`` so the sweep
+            looks in the right root's cache.
+        limit_to: when given, only these media are considered for the
+            missing-index sweep.  ``urpm media update <name>`` is a
+            targeted intent and has no business fetching the index of
+            a medium nobody named.
+
+    Returns:
+        Media ids, *resynced_ids* first and without duplicates.
+    """
+    if base_dir is None:
+        base_dir = get_base_dir()
+
+    wanted = list(dict.fromkeys(resynced_ids))
+    seen = set(wanted)
+    allowed = None if limit_to is None else set(limit_to)
+
+    for media in db.list_media():
+        media_id = media['id']
+        if media_id in seen or not media.get('enabled', True):
+            continue
+        if allowed is not None and media_id not in allowed:
+            continue
+        index = get_media_local_path(media, base_dir) / FILES_XML_PATH
+        if not index.exists():
+            wanted.append(media_id)
+            seen.add(media_id)
+
+    return wanted
 
 
 def _fetch_files_xml_if_changed(db: PackageDatabase, media_id: int,

@@ -1,7 +1,6 @@
 """Cache management commands."""
 
 from collections import defaultdict
-from pathlib import Path
 import time
 import urllib.request
 import urllib.error
@@ -39,7 +38,10 @@ def cmd_cache_clean(args, db: 'PackageDatabase') -> int:
     # So the command reported « no RPM cache found » and did nothing,
     # on a machine holding several gigabytes of orphan payloads.
     from ...core.cache import CacheManager
-    payload_dirs = CacheManager(db).payload_dirs
+    from ...core.config import get_base_dir
+
+    base_dir = get_base_dir(urpm_root=getattr(args, 'urpm_root', None))
+    payload_dirs = CacheManager(db, base_dir).payload_dirs
 
     if not payload_dirs:
         print(_("No RPM cache found"))
@@ -175,8 +177,17 @@ def cmd_cache_rebuild(args, db: 'PackageDatabase') -> int:
 
 
 def cmd_cache_stats(args, db: 'PackageDatabase') -> int:
-    """Handle cache stats command - detailed cache statistics."""
-    cache_dir = Path.home() / ".cache" / "urpm"
+    """Handle cache stats command - detailed cache statistics.
+
+    Payloads live under the base directory, which ``--urpm-root``
+    moves.  This command looked in ``~/.cache/urpm`` instead, where
+    only the mkimage chroots live: it answered « no RPM cache found »
+    on a machine holding 1.5 GB of them.  ``cache clean`` was fixed
+    long ago and kept the explanation; ``stats`` was left behind.
+    """
+    from ...core.config import get_base_dir
+
+    cache_dir = get_base_dir(urpm_root=getattr(args, 'urpm_root', None))
 
     # Database stats
     stats = db.get_stats()
@@ -290,7 +301,10 @@ def cmd_cache_flush(args, db: 'PackageDatabase') -> int:
     from .. import colors
     from ..display import format_size
 
-    files, total = flush_payloads(db, dry_run=True)
+    from ...core.config import get_base_dir
+
+    base_dir = get_base_dir(urpm_root=getattr(args, 'urpm_root', None))
+    files, total = flush_payloads(db, base_dir, dry_run=True)
     if not files:
         print(_("No cached RPM to flush"))
         return 0
@@ -314,7 +328,7 @@ def cmd_cache_flush(args, db: 'PackageDatabase') -> int:
             print(_("Aborted"))
             return 1
 
-    files, total = flush_payloads(db)
+    files, total = flush_payloads(db, base_dir)
     print(colors.success(_("Freed {size} ({count} file(s))").format(
         size=format_size(total), count=files)))
     return 0

@@ -292,7 +292,8 @@ def cmd_show(args, db: 'PackageDatabase') -> int:
         display.print_package_list(pkg['obsoletes'], max_lines=5, color_func=colors.dim)
 
     if getattr(args, 'files', False):
-        _show_package_files(pkg, db, colors)
+        _show_package_files(pkg, db, colors,
+                            getattr(args, 'urpm_root', None))
 
     if getattr(args, 'changelog', False):
         _show_package_changelog(pkg, colors)
@@ -301,7 +302,8 @@ def cmd_show(args, db: 'PackageDatabase') -> int:
     return 0
 
 
-def _show_package_files(pkg: dict, db: 'PackageDatabase', colors) -> None:
+def _show_package_files(pkg: dict, db: 'PackageDatabase', colors,
+                        urpm_root: str = None) -> None:
     """Emit the file list of a package under a ``Files (N):`` header.
 
     Two sources depending on the package's installation state:
@@ -312,6 +314,11 @@ def _show_package_files(pkg: dict, db: 'PackageDatabase', colors) -> None:
       entry whose ``fn`` attribute matches the package's NEVRA.  Falls
       through with a note when the file isn't on disk (media not
       synced) or the NEVRA doesn't turn up (metadata drift).
+
+    :param urpm_root: the ``--urpm-root`` the command was given, so the
+        index is looked for in that root's cache.  Omitting it sent the
+        lookup to this system's cache, where a medium of another root
+        has no directory at all and every package looked unsynced.
     """
     import subprocess
 
@@ -341,7 +348,7 @@ def _show_package_files(pkg: dict, db: 'PackageDatabase', colors) -> None:
         return
 
     from ...core.config import get_base_dir, get_media_local_path
-    base_dir = get_base_dir()
+    base_dir = get_base_dir(urpm_root=urpm_root)
     cache_dir = get_media_local_path(media, base_dir)
     files_xml = cache_dir / 'media_info' / 'files.xml.lzma'
     if not files_xml.exists():
@@ -720,8 +727,9 @@ def cmd_whatprovides(args, db: 'PackageDatabase') -> int:
     return 0
 
 
-def _report_unsearched_media(unsearched: list, enabled_count: int) -> None:
-    """Name the enabled media whose file index could not be read.
+def _report_media_gaps(unsearched: list, empty: list, enabled_count: int,
+                       found_something: bool) -> None:
+    """Say which enabled media did not contribute to the answer, and why.
 
     ``urpm f`` answers from the ``files.xml.lzma`` files already on
     disk, and never downloads: a medium whose index is missing is
@@ -730,42 +738,66 @@ def _report_unsearched_media(unsearched: list, enabled_count: int) -> None:
     able to open", and the two lead the operator to opposite
     conclusions.
 
-    So the report is unconditional and never truncated.  It is not
-    reserved for the empty-result case: a partial result is precisely
-    where a silent gap misleads, since the matches on screen make the
-    search look complete.
+    So *unsearched* is reported unconditionally and never truncated.
+    It is not reserved for the empty-result case: a partial result is
+    precisely where a silent gap misleads, since the matches on screen
+    make the search look complete.
+
+    *empty* is a different story and must not be told as the same one.
+    A medium whose tree holds no package still publishes a well-formed
+    index with nothing in it, which is the ordinary state of an updates
+    tree on cauldron and of a release not yet opened.  Such a medium
+    *was* opened and read: nothing was missed, and nothing can be
+    fetched.  Counting it among the gaps inflated the doubt, then sent
+    the operator to a ``urpm media update`` that had nothing to do.
+    It is named only when the search found nothing at all, where it
+    answers the question being asked, and stays quiet otherwise.
 
     :param unsearched: ``(media_name, reason)`` pairs, in media order.
-        Empty when every enabled medium was searched, in which case
-        nothing is printed.
+        Empty when every enabled medium could be read, in which case
+        nothing is printed about them.
+    :param empty: names of the media whose index carries no file.
     :param enabled_count: how many enabled media were considered, so
         the report can distinguish *some* of them from *all* of them.
+    :param found_something: whether the search produced any match.
     """
     from .. import colors
 
     if not enabled_count:
         print(colors.warning(_("No media are enabled.")))
         return
-    if not unsearched:
-        return
 
-    if len(unsearched) == enabled_count:
-        print("\n" + colors.warning(_(
-            "None of the {total} enabled media has a file index on disk."
-        ).format(total=enabled_count)))
-    else:
-        print("\n" + colors.warning(ngettext(
-            "{count} medium of {total} could not be searched:",
-            "{count} media of {total} could not be searched:",
-            len(unsearched),
-        ).format(count=len(unsearched), total=enabled_count)))
-        width = max(len(name) for name, _reason in unsearched)
-        for name, reason in unsearched:
-            print(f"  {colors.cyan(name.ljust(width))}  {colors.dim(reason)}")
+    if unsearched:
+        if len(unsearched) == enabled_count:
+            print("\n" + colors.warning(_(
+                "None of the {total} enabled media has a file index on disk."
+            ).format(total=enabled_count)))
+        else:
+            print("\n" + colors.warning(ngettext(
+                "{count} medium of {total} could not be searched:",
+                "{count} media of {total} could not be searched:",
+                len(unsearched),
+            ).format(count=len(unsearched), total=enabled_count)))
+            width = max(len(name) for name, _reason in unsearched)
+            for name, reason in unsearched:
+                print(f"  {colors.cyan(name.ljust(width))}  "
+                      f"{colors.dim(reason)}")
 
-    print(colors.dim(_(
-        "Run 'urpm media update' to fetch the missing file indexes."
-    )))
+        print(colors.dim(_(
+            "Run 'urpm media update' to fetch the missing file indexes."
+        )))
+
+    if empty and not found_something:
+        print("\n" + colors.dim(ngettext(
+            "{count} medium of {total} carries no file: {names}",
+            "{count} media of {total} carry no file: {names}",
+            len(empty),
+        ).format(count=len(empty), total=enabled_count,
+                 names=", ".join(empty))))
+        print(colors.dim(ngettext(
+            "Its tree holds no package, so there is nothing to fetch.",
+            "Their trees hold no package, so there is nothing to fetch.",
+            len(empty))))
 
 
 def cmd_find(args, db: 'PackageDatabase') -> int:
@@ -792,10 +824,13 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
     available_found = []
 
     # Filled by the available-media scan below: how many enabled media
-    # were considered, and which ones had to be left out.  Reported to
-    # the operator at every exit of this command.
+    # were considered, which ones could not be read, and which ones
+    # were read and hold nothing.  The two lists are kept apart because
+    # they call for opposite reactions, and both are reported to the
+    # operator at every exit of this command.
     enabled_count = 0
     unsearched = []
+    empty_media = []
 
     # Search in installed packages via rpm.  Three regimes, each with
     # the cheapest available path:
@@ -887,7 +922,10 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
 
         import os
 
-        base_dir = get_base_dir()
+        # The root the command was given, not this system's: a medium
+        # of another root has no directory here at all, and the scan
+        # used to report every one of them as never downloaded.
+        base_dir = get_base_dir(urpm_root=getattr(args, 'urpm_root', None))
         media_files = []
         for media in db.list_media():
             if not media.get('enabled', True):
@@ -911,7 +949,9 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
                 continue
 
             if size <= FILES_XML_STUB_SIZE:
-                unsearched.append((media['name'], _("medium carries no files")))
+                # Read, well-formed, and carrying nothing: the medium's
+                # tree holds no package.  Not a gap in the search.
+                empty_media.append(media['name'])
             else:
                 media_files.append((files_xml, media['name']))
 
@@ -932,7 +972,8 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
     if not installed_found and not available_found:
         print(_("No package contains '{pattern}'").format(pattern=pattern))
         if search_available or search_both:
-            _report_unsearched_media(unsearched, enabled_count)
+            _report_media_gaps(unsearched, empty_media, enabled_count,
+                               found_something=False)
         return 1
 
     # Helper to highlight pattern in file path (green)
@@ -1019,7 +1060,8 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
         print("\n" + colors.dim(_("{count} files hidden (use --show-all to see all)").format(count=total_hidden)))
 
     if search_available or search_both:
-        _report_unsearched_media(unsearched, enabled_count)
+        _report_media_gaps(unsearched, empty_media, enabled_count,
+                           found_something=True)
 
     return 0
 

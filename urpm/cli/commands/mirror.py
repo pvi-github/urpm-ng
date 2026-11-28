@@ -11,6 +11,7 @@ def cmd_mirror_status(args, db: 'PackageDatabase') -> int:
     """Handle mirror status command."""
     from .. import colors
     from ...core.cache import CacheManager, format_size
+    from ...core.config import get_base_dir
 
     # Global proxy status
     enabled = db.is_mirror_enabled()
@@ -28,7 +29,8 @@ def cmd_mirror_status(args, db: 'PackageDatabase') -> int:
     print(_("Rate limiting:") + f"    {_('on') if rate_limit == '1' else colors.warning(_('off'))}")
 
     # Cache statistics
-    cache_mgr = CacheManager(db)
+    cache_mgr = CacheManager(
+        db, get_base_dir(urpm_root=getattr(args, 'urpm_root', None)))
     stats = cache_mgr.get_usage()
 
     print(colors.bold(_("\nCache Statistics")))
@@ -183,8 +185,10 @@ def cmd_mirror_clean(args, db: 'PackageDatabase') -> int:
     from .. import colors
     from ...auth.privileges import require_privileges
     from ...core.cache import CacheManager, format_size
+    from ...core.config import get_base_dir
 
-    cache_mgr = CacheManager(db)
+    cache_mgr = CacheManager(
+        db, get_base_dir(urpm_root=getattr(args, 'urpm_root', None)))
     dry_run = getattr(args, 'dry_run', False)
 
     # Privilege check is gated on actually deleting files; ``--dry-run``
@@ -226,10 +230,19 @@ def cmd_mirror_sync(args, db: 'PackageDatabase') -> int:
     from ..helpers.debug import notify_urpmd_cache_invalidate as _notify_urpmd_cache_invalidate
     from ...core.rpmsrate import RpmsrateParser, DEFAULT_RPMSRATE_PATH
     from ...core.download import Downloader, DownloadItem
-    from ...core.config import get_media_local_path, build_media_url
+    from ...core.config import (
+        get_base_dir, get_media_local_path, build_media_url,
+    )
     import json
 
     require_privileges(action_id="org.mageia.urpm.media-manage")
+
+    # The root the command was given.  The download below already
+    # writes into it; the « is this package already here? » check used
+    # to look at this system's cache instead, so a sync into another
+    # root counted the host's packages as cached and never fetched
+    # them.
+    base_dir = get_base_dir(urpm_root=getattr(args, 'urpm_root', None))
 
     # Default sections (same as DVD content)
     DEFAULT_SEED_SECTIONS = [
@@ -377,7 +390,7 @@ def cmd_mirror_sync(args, db: 'PackageDatabase') -> int:
             if not filename:
                 continue
 
-            cache_dir = get_media_local_path(media)
+            cache_dir = get_media_local_path(media, base_dir)
             pkg_path = cache_dir / filename
             if pkg_path.exists():
                 by_media[media_name][1] += 1
@@ -399,7 +412,7 @@ def cmd_mirror_sync(args, db: 'PackageDatabase') -> int:
                 if not filename:
                     continue
 
-                cache_dir = get_media_local_path(media)
+                cache_dir = get_media_local_path(media, base_dir)
                 pkg_path = cache_dir / filename
                 if pkg_path.exists():
                     by_media[media_name][1] += 1
@@ -465,9 +478,7 @@ def cmd_mirror_sync(args, db: 'PackageDatabase') -> int:
     print(ngettext("Downloading {count} package...", "Downloading {count} packages...", len(download_items)).format(count=len(download_items)))
 
     # Use parallel downloader (same as urpm i/u)
-    from ...core.config import get_base_dir
-    cache_dir = get_base_dir(urpm_root=getattr(args, 'urpm_root', None))
-    downloader = Downloader(cache_dir=cache_dir, use_peers=False, db=db)
+    downloader = Downloader(cache_dir=base_dir, use_peers=False, db=db)
 
     # Multi-line progress display using DownloadProgressDisplay
     from .. import display

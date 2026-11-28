@@ -1292,11 +1292,15 @@ class PackageOperations:
             ``media_name``.  Empty when no enabled medium has a
             ``files.xml.lzma`` on disk yet.
         """
-        from .config import get_base_dir, get_media_local_path
+        from .config import get_media_local_path
         from .files_xml import FILES_XML_STUB_SIZE, iter_file_matches
         from .sync import FILES_XML_PATH
 
-        base_dir = get_base_dir()
+        # ``self.base_dir`` rather than ``get_base_dir()``: the caller
+        # may be working on another root (``--urpm-root``), and asking
+        # the config again would answer with this system's cache and
+        # search media that belong to someone else.
+        base_dir = self.base_dir
         media_files = []
         for media in self.db.list_media():
             if not media.get('enabled', True):
@@ -1348,7 +1352,7 @@ class PackageOperations:
             the package.
         """
         import subprocess
-        from .config import get_base_dir, get_media_local_path
+        from .config import get_media_local_path
         from .files_xml import FILES_XML_STUB_SIZE, parse_files_xml
         from .sync import FILES_XML_PATH
 
@@ -1376,7 +1380,7 @@ class PackageOperations:
         except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
             pass
 
-        base_dir = get_base_dir()
+        base_dir = self.base_dir
         # We grep for the literal ``fn="<nevra>"`` attribute, which
         # synthesis files put once and only once per package.  ``-F``
         # turns off regex parsing so an unusual NEVRA cannot inject a

@@ -11,6 +11,14 @@ precisely where it is most misleading.
 
 Hence a report naming every skipped medium and why, printed whatever
 the outcome and governed by no flag.
+
+An *empty* index is the exception, and the one this file had wrong at
+first.  A medium whose tree holds no package publishes a well-formed
+index with nothing in it, which is what an updates tree looks like on
+cauldron or before a release opens.  It was opened and read: nothing
+was missed, and no update can change it.  So it is told apart from a
+gap, kept out of the « could not be searched » count, and never
+followed by the advice to run ``urpm media update``.
 """
 
 from __future__ import annotations
@@ -31,6 +39,16 @@ def _capture(capsys):
     return re.sub(r'\x1b\[[0-9;]*m', '', out)
 
 
+def _stub_the_index(path) -> None:
+    """Replace an index with the empty one genhdlist2 writes.
+
+    A medium with no package still gets a well-formed ``files.xml.lzma``,
+    some 120 bytes of it, and that is the state this file is about.
+    """
+    path.write_bytes(lzma.compress(b"<media_info></media_info>"))
+    assert path.stat().st_size <= FILES_XML_STUB_SIZE
+
+
 def _reason_for(out: str, media_name: str) -> str:
     """Pull one medium's reason out of the report.
 
@@ -43,16 +61,17 @@ def _reason_for(out: str, media_name: str) -> str:
 
 
 class TestTheReportItself:
-    """``_report_unsearched_media`` in isolation."""
+    """``_report_media_gaps`` in isolation."""
 
     def test_a_fully_searched_run_says_nothing(self, capsys):
-        query_mod._report_unsearched_media([], 15)
+        query_mod._report_media_gaps([], [], 15, found_something=False)
         assert _capture(capsys) == ""
 
     def test_every_skipped_medium_is_named_with_its_reason(self, capsys):
-        query_mod._report_unsearched_media(
+        query_mod._report_media_gaps(
             [("Core Release Debug", "index unreadable"),
-             ("Tainted Release", "index not downloaded")], 15)
+             ("Tainted Release", "index not downloaded")], [], 15,
+            found_something=False)
         out = _capture(capsys)
         assert "Core Release Debug" in out
         assert "index unreadable" in out
@@ -63,7 +82,7 @@ class TestTheReportItself:
         """No ``... and N more``: a partial list would reintroduce the
         very doubt the report exists to remove."""
         many = [(f"Medium {i}", "index not downloaded") for i in range(40)]
-        query_mod._report_unsearched_media(many, 60)
+        query_mod._report_media_gaps(many, [], 60, found_something=False)
         out = _capture(capsys)
         for i in range(40):
             assert f"Medium {i}" in out
@@ -73,21 +92,39 @@ class TestTheReportItself:
         """Listing all fifteen media one by one would bury the point:
         nothing at all was searched."""
         all_gone = [(f"Medium {i}", "index not downloaded") for i in range(15)]
-        query_mod._report_unsearched_media(all_gone, 15)
+        query_mod._report_media_gaps(all_gone, [], 15, found_something=False)
         out = _capture(capsys)
         assert "Medium 0" not in out
         assert len([ln for ln in out.splitlines() if ln.strip()]) == 2
 
     def test_no_enabled_media_at_all_is_stated(self, capsys):
-        query_mod._report_unsearched_media([], 0)
+        query_mod._report_media_gaps([], [], 0, found_something=False)
         assert _capture(capsys).strip() != ""
+
+    def test_an_empty_medium_is_not_counted_among_the_gaps(self, capsys):
+        """One unreadable medium and one empty one make one gap.
+
+        The count is what the operator reads first, and inflating it
+        with a medium that answered correctly is how a report stops
+        being believed.  The header is the line after the blank one.
+        """
+        query_mod._report_media_gaps(
+            [("Core Debug", "index unreadable")], ["Core Updates"], 3,
+            found_something=False)
+        out = _capture(capsys)
+
+        header = out.splitlines()[1]
+        assert "1" in header and "3" in header
+        assert "2" not in header
+        assert "Core Updates" in out
 
     def test_it_never_prefixes_the_fix_with_a_privilege_tool(self, capsys):
         """Mageia does not guarantee sudo, and this message is
         informative: naming the bare command leaves the choice of
         ``su -`` to the machine and the operator."""
-        query_mod._report_unsearched_media(
-            [("Tainted Release", "index not downloaded")], 15)
+        query_mod._report_media_gaps(
+            [("Tainted Release", "index not downloaded")], [], 15,
+            found_something=False)
         out = _capture(capsys)
         assert "urpm media update" in out
         assert "sudo" not in out
@@ -207,9 +244,59 @@ class TestWhatCmdFindReports:
         query_mod.cmd_find(args, three_media)
         absent = _reason_for(_capture(capsys), "Tainted Release")
 
-        stub = tmp_path / "3" / FILES_XML_PATH
-        stub.write_bytes(lzma.compress(b"<media_info></media_info>"))
-        assert stub.stat().st_size <= FILES_XML_STUB_SIZE
+        _stub_the_index(tmp_path / "3" / FILES_XML_PATH)
 
         query_mod.cmd_find(args, three_media)
         assert _reason_for(_capture(capsys), "Tainted Release") != absent
+
+    def test_an_empty_medium_alone_gets_no_update_advice(
+            self, three_media, args, capsys, tmp_path):
+        """Nothing to fetch, so nothing to advise.
+
+        This is the dead end the report used to walk the operator into:
+        ``urpm media update`` answers « up to date » and the next
+        search says exactly the same thing again.
+        """
+        from urpm.core.sync import FILES_XML_PATH
+
+        # Leave only the searchable medium and an empty one.
+        _stub_the_index(tmp_path / "3" / FILES_XML_PATH)
+        (tmp_path / "2" / FILES_XML_PATH).chmod(0o644)
+        _stub_the_index(tmp_path / "2" / FILES_XML_PATH)
+
+        query_mod.cmd_find(args, three_media)
+        out = _capture(capsys)
+        assert "urpm media update" not in out
+        assert "Tainted Release" in out
+
+    def test_an_empty_medium_stays_quiet_when_something_was_found(
+            self, three_media, args, capsys, tmp_path):
+        """It explains an absence; there is no absence to explain."""
+        from urpm.core.sync import FILES_XML_PATH
+
+        _stub_the_index(tmp_path / "3" / FILES_XML_PATH)
+        args.pattern = "/usr/bin/foo"
+
+        assert query_mod.cmd_find(args, three_media) == 0
+        assert "Tainted Release" not in _capture(capsys)
+
+    def test_the_search_reads_the_root_it_was_given(
+            self, three_media, args, capsys, tmp_path, monkeypatch):
+        """``--urpm-root`` is the whole point of a query-only root.
+
+        The scan asked the config for the base directory without
+        passing the root, so it looked in this system's cache, where a
+        medium of another root has no directory at all: every medium
+        came back as never downloaded, index or no index.
+        """
+        seen = {}
+
+        def get_base_dir(dev_mode=None, urpm_root=None):
+            seen['urpm_root'] = urpm_root
+            return tmp_path
+
+        monkeypatch.setattr("urpm.core.config.get_base_dir", get_base_dir)
+        args.urpm_root = "/tmp/elsewhere"
+
+        query_mod.cmd_find(args, three_media)
+        assert seen['urpm_root'] == "/tmp/elsewhere"

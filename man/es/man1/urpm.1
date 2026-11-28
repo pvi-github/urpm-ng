@@ -91,7 +91,11 @@ pueda llevar una instalación a un chroot de su propiedad (típicamente
 \fB\-\-root ~/un\-chroot\fR). La usan internamente
 \fBurpm image make\fR y \fBurpm build\fR; se expone aquí para repetir
 esos pasos a mano al depurar, o para iterar sobre un chroot sin un
-ciclo \fBmkimage\fR completo. \fB\-\-allow\-no\-root\fR es un alias
+ciclo \fBmkimage\fR completo.
+Las órdenes \fBurpm media\fR también lo tienen en cuenta: los medios
+de una raíz que pertenece al usuario pueden añadirse, activarse,
+desactivarse, eliminarse y actualizarse sin ningún privilegio.
+\fB\-\-allow\-no\-root\fR es un alias
 heredado.
 .SH COMANDOS
 .SS Instalación y eliminación de paquetes

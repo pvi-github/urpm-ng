@@ -1152,6 +1152,24 @@ def cmd_media_add(args, db: 'PackageDatabase') -> int:
     return 0
 
 
+def _require_media_management(args) -> None:
+    """Gate a media-mutating command on root, unless it runs rootless.
+
+    ``--rootless`` is the operator saying they are driving a tree they
+    own, which is the whole point of ``--urpm-root``: a query root
+    under ``/tmp`` or in a home directory needs no privilege at all.
+    ``media update`` already read the flag this way; enable, disable
+    and remove did not, so re-enabling a medium in such a root asked
+    for root while *adding* the very same medium did not.
+    """
+    from ...auth.privileges import require_privileges
+
+    require_privileges(
+        action_id="org.mageia.urpm.media-manage",
+        allow_skip=getattr(args, 'allow_no_root', False),
+    )
+
+
 def cmd_media_remove(args, db: 'PackageDatabase') -> int:
     """Handle media remove command.
 
@@ -1168,9 +1186,8 @@ def cmd_media_remove(args, db: 'PackageDatabase') -> int:
     that would just clutter ``urpm server list``.
     """
     from .. import colors
-    from ...auth.privileges import require_privileges
 
-    require_privileges(action_id="org.mageia.urpm.media-manage")
+    _require_media_management(args)
 
     remove_all = getattr(args, 'all', False)
     distupgraded = getattr(args, 'distupgraded', False)
@@ -1288,9 +1305,7 @@ def _resolve_media_or_report(db, identifier: str):
 
 def cmd_media_enable(args, db: 'PackageDatabase') -> int:
     """Handle media enable command."""
-    from ...auth.privileges import require_privileges
-
-    require_privileges(action_id="org.mageia.urpm.media-manage")
+    _require_media_management(args)
 
     media = _resolve_media_or_report(db, args.name)
     if media is None:
@@ -1304,9 +1319,7 @@ def cmd_media_enable(args, db: 'PackageDatabase') -> int:
 
 def cmd_media_disable(args, db: 'PackageDatabase') -> int:
     """Handle media disable command."""
-    from ...auth.privileges import require_privileges
-
-    require_privileges(action_id="org.mageia.urpm.media-manage")
+    _require_media_management(args)
 
     media = _resolve_media_or_report(db, args.name)
     if media is None:
@@ -1377,7 +1390,8 @@ def cmd_media_update(args, db: 'PackageDatabase') -> int:
         sync_lock.release()
 
 
-def _finish_media_tail(db, results, skip_appstream, args) -> None:
+def _finish_media_tail(db, results, skip_appstream, args,
+                       limit_to=None) -> None:
     """Get the deferred half done, by whoever can.
 
     ``urpmd`` first: it is already running, it is off the operator's
@@ -1388,35 +1402,51 @@ def _finish_media_tail(db, results, skip_appstream, args) -> None:
     back for it.  ``urpm f`` reading a stale index does not fail, it
     answers « nothing found », which is worse.
 
-    Only the media that were actually re-synced are listed: one whose
-    synthesis did not move has a file index that did not move either.
+    Which media go through it is :func:`media_ids_needing_tail`'s
+    decision, taken in ``core/`` where every driver of a sync can read
+    the same rule: the ones just re-synced, plus the ones with no file
+    index on disk at all.  The second half of that answer is what this
+    function used to miss, which left a medium whose index had been
+    lost beyond the reach of ``urpm media update`` for good.
+
+    The sweep stays on this operator-initiated path and is deliberately
+    *not* added to ``urpmd``'s hourly metadata check: a medium whose
+    mirror publishes no ``files.xml.lzma`` at all would be probed once
+    an hour, for ever, on every machine running the daemon.  One
+    ``MD5SUM`` when the operator asks for an update is the right price;
+    the same fetch times every hour times every client is not.
+
+    *limit_to* narrows the missing-index sweep to the media the
+    operator named, so ``urpm media update <name>`` stays the targeted
+    intent it reads as.
     """
     from .. import colors
+    from ...core.config import get_base_dir
     from ...core.operations import PackageOperations
-    from ...core.sync import sync_media_tail
+    from ...core.sync import media_ids_needing_tail, sync_media_tail
 
-    names = [name for name, result in results
-             if result.success and not result.skipped]
-    if not names:
-        return
+    urpm_root = getattr(args, 'urpm_root', None)
+    base_dir = get_base_dir(urpm_root=urpm_root) if urpm_root else None
 
     by_name = {m['name']: m['id'] for m in db.list_media()}
-    media_ids = [by_name[n] for n in names if n in by_name]
+    resynced = [by_name[name] for name, result in results
+                if result.success and not result.skipped and name in by_name]
+
+    media_ids = media_ids_needing_tail(
+        db, resynced, base_dir=base_dir, limit_to=limit_to)
     if not media_ids:
         return
 
-    if PackageOperations.notify_urpmd_media_tail(media_ids):
+    # The daemon only ever works on this system's root, and the ids it
+    # would be handed index another database entirely, so a foreign
+    # root is finished here rather than delegated.
+    if not urpm_root and PackageOperations.notify_urpmd_media_tail(media_ids):
         print(colors.dim("  " + _(
             "File index and application catalogue refreshing in the "
             "background.")))
         return
 
     print(colors.dim("  " + _("Refreshing the file index...")))
-    base_dir = None
-    urpm_root = getattr(args, 'urpm_root', None)
-    if urpm_root:
-        from ...core.config import get_base_dir
-        base_dir = get_base_dir(urpm_root=urpm_root)
     for media_id in media_ids:
         sync_media_tail(db, media_id, base_dir=base_dir,
                         skip_appstream=skip_appstream)
@@ -1460,6 +1490,14 @@ def _do_media_update(args, db: 'PackageDatabase', sync_lock) -> int:
         if result.success:
             if result.skipped:
                 print("  " + colors.info(_("up-to-date")))
+                # Up to date says the synthesis did not move.  It says
+                # nothing about a file index that was never written, and
+                # a named medium is exactly where an operator comes to
+                # repair one, so look before returning.  A medium that
+                # *was* re-synced had its tail run inside ``sync_media``
+                # already.
+                _finish_media_tail(db, [], skip_appstream, args,
+                                   limit_to={media['id']})
             else:
                 print(colors.success(ngettext("  {count} package", "  {count} packages", result.packages_count).format(count=result.packages_count)))
             return 0
@@ -1562,8 +1600,13 @@ def _do_media_update(args, db: 'PackageDatabase', sync_lock) -> int:
                   + ngettext("package", "packages", count) + host_suffix)
             total_packages += count
 
-        if defer_tail:
-            _finish_media_tail(db, results, skip_appstream, args)
+        # The sweep for an index that is missing from disk runs either
+        # way: that is the whole repair, and ``defer_tail`` is False
+        # exactly where nothing else would ever come back for it.  The
+        # re-synced media are handed over only when their tail was
+        # deferred, since otherwise ``sync_media`` has just done it.
+        _finish_media_tail(db, results if defer_tail else [],
+                           skip_appstream, args)
 
         # Summary: only show the package total when something was
         # actually re-parsed.  Pure-skip runs get the compact form.

@@ -94,7 +94,11 @@ Installation in einen eigenen Chroot treiben kann (typisch
 \fBurpm image make\fR und \fBurpm build\fR verwendet; hier
 offengelegt, um dieselben Schritte beim Debuggen von Hand
 nachzuvollziehen oder an einem Chroot zu arbeiten, ohne einen
-vollständigen \fBmkimage\fR-Durchlauf. \fB\-\-allow\-no\-root\fR ist
+vollständigen \fBmkimage\fR-Durchlauf.
+Die \fBurpm media\fR-Befehle beachten das Flag ebenfalls: Die Medien
+einer Wurzel, die dem Benutzer gehört, lassen sich ohne jedes Privileg
+hinzufügen, aktivieren, deaktivieren, entfernen und aktualisieren.
+\fB\-\-allow\-no\-root\fR ist
 ein überkommener Aliasname.
 .SH BEFEHLE
 .SS Paketinstallation und -entfernung

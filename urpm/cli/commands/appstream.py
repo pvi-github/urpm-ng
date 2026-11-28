@@ -23,7 +23,11 @@ def cmd_appstream(args, db: 'PackageDatabase') -> int:
     if args.appstream_command in ('generate', 'gen', None, 'merge', 'init-distro'):
         require_privileges(action_id="org.mageia.urpm.media-manage")
 
-    appstream_mgr = AppStreamManager(db, get_base_dir())
+    # Honour ``--urpm-root``: the catalogue and the file indexes it is
+    # built from belong to the root the command was given, not to the
+    # system running it.
+    appstream_mgr = AppStreamManager(
+        db, get_base_dir(urpm_root=getattr(args, 'urpm_root', None)))
 
     if args.appstream_command in ('generate', 'gen', None):
         media_name = getattr(args, 'media', None)
