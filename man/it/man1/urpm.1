@@ -1180,6 +1180,16 @@ automaticamente da \fB\-\-mirrorlist\fR o dal sistema host se omessa.
 URL da cui recuperare l'elenco dei mirror (generato automaticamente da
 \fB\-\-release\fR se non fornito).
 .TP
+.B \-\-distrib " " \fIurl\fR
+Prendere questo albero di distribuzione così com'è invece di scoprire
+dei mirror: l'URL della directory che contiene
+\fImedia/media_info/media.cfg\fR, per esempio
+\fIhttps://mirror.esempio/Mageia\-archive/distrib/9/x86_64\fR. Nessun
+elenco viene scaricato e nessun filtro geografico si applica. La
+versione è letta dall'URL quando \fB\-\-release\fR è assente. È la via
+d'ingresso per una versione che l'API dei mirror non elenca più, una
+versione archiviata innanzitutto. Esclusivo con \fB\-\-mirrorlist\fR.
+.TP
 .B \-\-arch " " \fIarch\fR
 Architettura di destinazione (predefinita: host).
 .TP
@@ -1442,6 +1452,12 @@ sonda best\-effort il \fBmedia.cfg\fR del mirror per il numerico
 effettivo; \fB\-\-release cauldron:11\fR fissa cauldron con un numerico
 target esplicito, funziona offline e prevale sul mirror quando il
 \fBmedia.cfg\fR lato server è in ritardo durante una finestra di flip.
+.TP
+.B \-\-distrib " " \fIurl\fR
+Avviare la fase 1 da questo albero di distribuzione invece di scoprire
+dei mirror; stesso URL di \fBurpm init \-\-distrib\fR. Necessario per
+una versione che l'API dei mirror non elenca più: i media del chroot
+sono dichiarati nella fase 1, dove \fB\-\-addmedia\fR non arriva.
 .TP
 .BR \-\-addmedia " " \fInome\fR " " \fIurl\fR
 Aggiunge un media personalizzato nell'immagine, in fase 2. Ripetibile.

@@ -1175,6 +1175,16 @@ Version Mageia cible (ex : 10, cauldron). Auto-détectée depuis
 URL de la liste de miroirs (auto-générée depuis \fB\-\-release\fR si
 non fournie).
 .TP
+.B \-\-distrib " " \fIurl\fR
+Prendre cette arborescence de distribution telle quelle au lieu de
+découvrir des miroirs : l'URL du répertoire qui contient
+\fImedia/media_info/media.cfg\fR, par exemple
+\fIhttps://miroir.exemple/Mageia\-archive/distrib/9/x86_64\fR. Aucune
+liste n'est récupérée et aucun filtre géographique ne s'applique. La
+version est lue dans l'URL lorsque \fB\-\-release\fR est absent. C'est
+la porte d'entrée pour une version que l'API des miroirs ne liste plus,
+une version archivée en premier lieu. Exclusif de \fB\-\-mirrorlist\fR.
+.TP
 .B \-\-arch " " \fIarch\fR
 Architecture cible (défaut : hôte).
 .TP
@@ -1443,6 +1453,13 @@ effectif ; \fB\-\-release cauldron:11\fR épingle cauldron avec un
 numérique cible explicite, fonctionne hors ligne, et prime sur le miroir
 quand le \fBmedia.cfg\fR côté serveur est en retard pendant une fenêtre
 de flip.
+.TP
+.B \-\-distrib " " \fIurl\fR
+Amorcer la phase 1 depuis cette arborescence de distribution au lieu de
+découvrir des miroirs ; même URL que \fBurpm init \-\-distrib\fR.
+Nécessaire pour une version que l'API des miroirs ne liste plus : les
+médias du chroot sont déclarés en phase 1, où \fB\-\-addmedia\fR
+n'arrive pas.
 .TP
 .BR \-\-addmedia " " \fInom\fR " " \fIurl\fR
 Ajoute un média personnalisé dans l'image, en phase 2. Répétable.

@@ -1016,6 +1016,16 @@ Initialisiert urpm mit Standard-Mageia-Medien. Testet Spiegel und konfiguriert d
 .BR \-r ", " \-\-release " " \fIVersion\fR
 Mageia-Version (z.B. 10, cauldron).
 .TP
+.B \-\-distrib " " \fIURL\fR
+Diesen Distributionsbaum unverändert verwenden, anstatt Spiegel zu
+suchen: die URL des Verzeichnisses, das
+\fImedia/media_info/media.cfg\fR enthält, etwa
+\fIhttps://spiegel.beispiel/Mageia\-archive/distrib/9/x86_64\fR. Es
+wird keine Liste geholt und kein geografischer Filter angewandt. Die
+Version wird aus der URL gelesen, wenn \fB\-\-release\fR fehlt. Das ist
+der Weg für eine Version, die die Spiegel-API nicht mehr auflistet, vor
+allem eine archivierte. Schließt \fB\-\-mirrorlist\fR aus.
+.TP
 .B \-\-urpm\-root " " \fIPfad\fR
 Initialisiert in einem Chroot-Verzeichnis.
 .TP
@@ -1212,6 +1222,13 @@ effektive Zahl; \fB\-\-release cauldron:11\fR pinnt cauldron mit
 explizit angegebener Zielnummer, funktioniert offline und übersteuert
 den Spiegel, wenn dessen \fBmedia.cfg\fR während eines Flip\-Fensters
 hinterherhinkt.
+.TP
+.B \-\-distrib " " \fIURL\fR
+Phase 1 aus diesem Distributionsbaum aufbauen, anstatt Spiegel zu
+suchen; dieselbe URL wie bei \fBurpm init \-\-distrib\fR. Erforderlich
+für eine Version, die die Spiegel-API nicht mehr auflistet: die Medien
+des Chroots werden in Phase 1 angelegt, wohin \fB\-\-addmedia\fR nicht
+reicht.
 .TP
 .BR \-\-addmedia " " \fIName\fR " " \fIurl\fR
 Fügt in Phase 2 ein eigenes Medium im Image hinzu. Wiederholbar.

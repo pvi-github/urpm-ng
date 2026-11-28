@@ -633,9 +633,16 @@ def _phase1_bootstrap_chroot(
         chroot_db = PackageDatabase(db_path=chroot_db_path)
 
         print(_("  Initializing chroot media..."))
+        # ``distrib`` is forwarded because phase 1 is the only place the
+        # chroot's media are declared, and it is the phase that cannot
+        # use ``--addmedia``: a release the mirror API no longer lists
+        # left the operator with nothing to say here, and the bootstrap
+        # died on « no server could be added » before phase 2 had a
+        # chance to add anything.
         init_args = argparse.Namespace(
             urpm_root=tmpdir, release=release, arch=arch,
-            mirrorlist=None, auto=True, no_sync=False, no_mount=True,
+            mirrorlist=None, distrib=getattr(args, 'distrib', None),
+            auto=True, no_sync=False, no_mount=True,
         )
         ret = cmd_init(init_args, chroot_db)
         if ret != 0:

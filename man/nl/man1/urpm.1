@@ -1017,6 +1017,16 @@ Initialiseer urpm met standaard Mageia-media. Test mirrors en configureert de be
 .BR \-r ", " \-\-release " " \fIversie\fR
 Mageia-versie (bijv. 10, cauldron).
 .TP
+.B \-\-distrib " " \fIurl\fR
+Deze distributieboom als zodanig nemen in plaats van mirrors te
+ontdekken: de URL van de map die \fImedia/media_info/media.cfg\fR
+bevat, bijvoorbeeld
+\fIhttps://mirror.voorbeeld/Mageia\-archive/distrib/9/x86_64\fR. Er
+wordt geen lijst opgehaald en geen geografisch filter toegepast. De
+uitgave wordt uit de URL gelezen wanneer \fB\-\-release\fR ontbreekt.
+Dit is de ingang voor een uitgave die de mirror-API niet meer vermeldt,
+in de eerste plaats een gearchiveerde. Sluit \fB\-\-mirrorlist\fR uit.
+.TP
 .B \-\-urpm\-root " " \fIpad\fR
 Initialiseer in een chroot-map.
 .TP
@@ -1211,6 +1221,12 @@ mirror voor het effectieve numeriek; \fB\-\-release cauldron:11\fR zet
 cauldron vast met een expliciet numeriek doel, werkt offline en
 overheerst de mirror wanneer diens \fBmedia.cfg\fR achterloopt tijdens
 een flip-venster.
+.TP
+.B \-\-distrib " " \fIurl\fR
+Fase 1 opbouwen vanuit deze distributieboom in plaats van mirrors te
+ontdekken; dezelfde URL als bij \fBurpm init \-\-distrib\fR. Vereist
+voor een uitgave die de mirror-API niet meer vermeldt: de media van de
+chroot worden in fase 1 aangelegd, waar \fB\-\-addmedia\fR niet komt.
 .TP
 .BR \-\-addmedia " " \fInaam\fR " " \fIurl\fR
 Voegt in fase 2 een eigen medium toe in de image. Herhaalbaar.

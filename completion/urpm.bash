@@ -455,9 +455,13 @@ _urpm_init() {
             _filedir
             return
             ;;
+        --distrib)
+            return  # Free text: the URL of a distribution tree.
+            ;;
     esac
     if [[ "$cur" == -* ]]; then
-        COMPREPLY=($(compgen -W "--mirrorlist --arch --release --auto -y --no-sync" -- "$cur"))
+        COMPREPLY=($(compgen -W "--mirrorlist --distrib --arch --release \
+            --auto -y --no-sync" -- "$cur"))
     fi
 }
 
@@ -579,7 +583,7 @@ _urpm_mkimage() {
             _filedir -d
             return
             ;;
-        --addmedia|--tag|-t|--packages|-p)
+        --addmedia|--tag|-t|--packages|-p|--distrib)
             return  # Free text, two words for --addmedia (NAME URL).
             ;;
         --buildrequires|--br)
@@ -589,7 +593,7 @@ _urpm_mkimage() {
     esac
     COMPREPLY=($(compgen -W "--release -r --tag -t --profile --arch \
         --packages -p --runtime --keep-chroot --workdir -w \
-        --addmedia --import-key --buildrequires --br" -- "$cur"))
+        --distrib --addmedia --import-key --buildrequires --br" -- "$cur"))
 }
 
 _urpm_build() {
@@ -694,13 +698,13 @@ _urpm_image() {
                     COMPREPLY=($(compgen -W "$(_urpm_available_packages)" -- "$cur"))
                     return
                     ;;
-                --addmedia|--tag|-t|--packages|-p)
+                --addmedia|--tag|-t|--packages|-p|--distrib)
                     return  # Free text, two words for --addmedia.
                     ;;
             esac
             COMPREPLY=($(compgen -W "--release -r --tag -t --profile --arch \
                 --packages -p --runtime --keep-chroot --workdir -w \
-                --buildrequires --br --addmedia --import-key \
+                --buildrequires --br --distrib --addmedia --import-key \
                 --urpm-ng-source --urpm-ng-core --allow-disttag-mismatch \
                 --forward-proxy --no-forward-proxy --exclude -x" -- "$cur"))
             ;;

@@ -226,15 +226,38 @@ def cmd_init(args, db: 'PackageDatabase') -> int:
     import re
 
     mirrorlist_url = args.mirrorlist
+    distrib_url = getattr(args, 'distrib', None)
     release_arg = getattr(args, 'release', None)
     # Parse `--release cauldron:11` into identity + explicit numeric.
     identity, explicit_numeric = _parse_release_arg(release_arg)
     arch = resolve_target_arch(args)
 
+    # A distribution tree named outright answers what the mirror API
+    # usually answers, so no list is fetched — and the release can be
+    # read off the URL, since ``.../distrib/9/x86_64`` says 9 as plainly
+    # as ``--release 9`` does.  An explicit ``--release`` still wins: a
+    # mirror may serve a release under another name, which is what a
+    # freeze does when it serves 11 under ``cauldron``.
+    if distrib_url and not identity:
+        from urllib.parse import urlparse
+        from ...core.media_pipeline import split_release_arch_tail
+        # Only the identity is wanted here; the server root is derived
+        # again, from the same function, when the server row is built.
+        url_identity = split_release_arch_tail(
+            urlparse(distrib_url).path, arch)[1]
+        if url_identity:
+            identity = url_identity
+            print(_("Release read from the URL: {identity}").format(
+                identity=identity))
+
     # If no mirrorlist but --release provided, auto-construct URL.
     # Only the identity segment matters for the mirrorlist URL —
     # `cauldron:11` still hits `mageia.cauldron.<arch>.list`.
-    if not mirrorlist_url:
+    #
+    # Both branches are skipped when a tree was named: there is no list
+    # to build, and the identity has been settled above or will fall
+    # back to the host's, exactly as for a custom mirrorlist.
+    if not mirrorlist_url and not distrib_url:
         if identity:
             mirrorlist_url = f"https://mirrors.mageia.org/api/mageia.{identity}.{arch}.list"
             print(_("Using mirrorlist: {url}").format(url=mirrorlist_url))
@@ -246,7 +269,7 @@ def cmd_init(args, db: 'PackageDatabase') -> int:
             print(colors.dim(_("  urpm init --release cauldron:11  (explicit numeric)")))
             print(colors.dim(_("  urpm init --mirrorlist 'https://mirrors.mageia.org/api/mageia.10.x86_64.list'")))
             return 1
-    elif not identity or not arch:
+    elif mirrorlist_url and (not identity or not arch):
         # Try to extract identity and arch from mirrorlist URL if not provided.
         # URL format: https://mirrors.mageia.org/api/mageia.10.x86_64.list
         match = re.search(r'mageia\.([^.]+)\.([^.]+)\.list', mirrorlist_url)
@@ -332,16 +355,21 @@ def cmd_init(args, db: 'PackageDatabase') -> int:
         # Create only the directories that no package will provide:
         #  - /dev, /proc, /sys : mount targets (external to any RPM)
         #  - /etc              : for pre-install writes (resolv.conf, mtab)
-        #  - /var/tmp          : rpm scratch space at extract time
+        #  - /tmp, /var/tmp    : rpm scratch space at extract time
         #  - /var/lib/rpm      : target of the ``rpm --initdb`` call below
         # Everything else (/usr/{bin,sbin,lib,lib64} + UsrMove symlinks,
-        # /run, /tmp, /etc subtree) is created by the ``filesystem``
-        # package's %pretrans Lua when it installs — nothing to
-        # anticipate here.
+        # /run, /etc subtree) is created by the ``filesystem`` package's
+        # %pretrans Lua when it installs — nothing to anticipate here.
+        #
+        # ``tmp`` was left out of this list while the chmod two lines
+        # below still assumed it: ``init`` on a root nobody had prepared
+        # died on ``[Errno 2] .../tmp``.  mkimage hid it by creating the
+        # directory itself before calling, so only a hand-run init ever
+        # saw it.
         essential_dirs = [
             'dev', 'dev/pts', 'dev/shm',
             'proc', 'sys',
-            'etc', 'var/tmp', 'var/lib/rpm',
+            'etc', 'tmp', 'var/tmp', 'var/lib/rpm',
         ]
         for d in essential_dirs:
             (root_path / d).mkdir(parents=True, exist_ok=True)
@@ -569,6 +597,7 @@ def cmd_init(args, db: 'PackageDatabase') -> int:
         db, version, arch,
         count=3,
         custom_mirrorlist=getattr(args, 'mirrorlist', None) or None,
+        distrib_url=distrib_url,
     )
 
     if not servers_added:

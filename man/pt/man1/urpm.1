@@ -1004,6 +1004,16 @@ Inicializa o urpm com os media Mageia padrão. Testa os mirrors e configura os m
 .BR \-r ", " \-\-release " " \fIversão\fR
 Versão Mageia (ex: 10, cauldron).
 .TP
+.B \-\-distrib " " \fIurl\fR
+Tomar esta árvore de distribuição tal como está em vez de descobrir
+mirrors: o URL do directório que contém
+\fImedia/media_info/media.cfg\fR, por exemplo
+\fIhttps://mirror.exemplo/Mageia\-archive/distrib/9/x86_64\fR. Nenhuma
+lista é obtida e nenhum filtro geográfico se aplica. A versão é lida do
+URL quando \fB\-\-release\fR está ausente. É a porta de entrada para
+uma versão que a API dos mirrors já não lista, uma arquivada em
+primeiro lugar. Exclusivo de \fB\-\-mirrorlist\fR.
+.TP
 .B \-\-urpm\-root " " \fIcaminho\fR
 Inicializa num directório chroot.
 .TP
@@ -1196,6 +1206,13 @@ numérico efectivo; \fB\-\-release cauldron:11\fR fixa cauldron com um
 numérico alvo explícito, funciona offline e prevalece sobre o espelho
 quando o \fBmedia.cfg\fR do lado servidor está atrasado durante uma
 janela de flip.
+.TP
+.B \-\-distrib " " \fIurl\fR
+Arrancar a fase 1 a partir desta árvore de distribuição em vez de
+descobrir mirrors; o mesmo URL que \fBurpm init \-\-distrib\fR.
+Necessário para uma versão que a API dos mirrors já não lista: os media
+do chroot são declarados na fase 1, onde \fB\-\-addmedia\fR não
+chega.
 .TP
 .BR \-\-addmedia " " \fInome\fR " " \fIurl\fR
 Adiciona um media personalizado na imagem, na fase 2. Repetível.

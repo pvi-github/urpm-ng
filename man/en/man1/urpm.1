@@ -1163,6 +1163,16 @@ Target Mageia version (e.g., 10, cauldron). Auto-detected from
 URL to fetch the mirror list from (auto-generated from
 \fB\-\-release\fR if not provided).
 .TP
+.B \-\-distrib " " \fIurl\fR
+Take this distribution tree as it stands instead of discovering
+mirrors: the URL of the directory holding
+\fImedia/media_info/media.cfg\fR, as in
+\fIhttps://mirror.example/Mageia\-archive/distrib/9/x86_64\fR. No list
+is fetched and no geographic filter applies. The release is read off
+the URL when \fB\-\-release\fR is absent. This is the way in for a
+release the mirror API no longer lists, an archived one above all.
+Mutually exclusive with \fB\-\-mirrorlist\fR.
+.TP
 .B \-\-arch " " \fIarch\fR
 Target architecture (default: host).
 .TP
@@ -1395,6 +1405,12 @@ Container runtime (default: auto-detect).
 .TP
 .B \-\-keep\-chroot
 Keep temporary chroot after image creation.
+.TP
+.B \-\-distrib " " \fIurl\fR
+Bootstrap phase 1 from this distribution tree instead of discovering
+mirrors; same URL as \fBurpm init \-\-distrib\fR. Required for a
+release the mirror API no longer lists: the chroot's media are declared
+in phase 1, which \fB\-\-addmedia\fR does not reach.
 .TP
 .BR \-\-addmedia " " \fIname\fR " " \fIurl\fR
 Add a custom media inside the image, in phase 2. Repeatable.

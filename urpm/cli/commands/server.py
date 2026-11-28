@@ -527,6 +527,7 @@ def autoconfig_servers(
     count: int | None = None,
     custom_mirrorlist: str | None = None,
     dry_run: bool = False,
+    distrib_url: str | None = None,
 ) -> list[dict]:
     """Discover and add servers from the Mageia mirrorlist.
 
@@ -552,6 +553,13 @@ def autoconfig_servers(
         dry_run: When ``True``, select candidates and return them
             **without** adding anything to the database.  The returned
             dicts include a ``latency_ms`` key for display purposes.
+        distrib_url: Root of a distribution tree, given by the operator.
+            Replaces discovery altogether: no list is fetched, no geo
+            filter is applied, and that single tree is the only
+            candidate.  This is the way in for a tree the API does not
+            list, an archived release first of all.  Mutually exclusive
+            with *custom_mirrorlist*; when both are set this one wins,
+            being the more explicit of the two.
 
     Returns:
         List of added (or candidate, if *dry_run*) server dicts, each
@@ -568,6 +576,7 @@ def autoconfig_servers(
     from ...core.server_pool import minimum_servers_for, _average_bandwidth
     from ...core.mirrorlist import (
         fetch_mirrors, dedup_mirrors, parse_mirrorlist_content,
+        mirror_from_distrib_url,
     )
 
     # ── Determine how many servers we need ────────────────────────────
@@ -587,39 +596,63 @@ def autoconfig_servers(
         print(_("Have {count} enabled servers, need {needed} more to reach {target}").format(
             count=existing_count, needed=needed, target=target))
 
-    # ── Host-only dedup against existing DB entries ───────────────────
-    # For autoconfig we want at most one entry per physical mirror
-    # (same host with different paths still shares the same bandwidth,
-    # so adding both wouldn't improve parallelism).
+    # ── Dedup against existing DB entries ─────────────────────────────
+    # The key itself depends on how we got here; see ``_identity`` below.
     all_servers = db.list_servers()
-    existing_hosts = {s['host'] for s in all_servers}
     existing_names = {s['name'] for s in all_servers}
 
-    # ── Fetch mirror list ─────────────────────────────────────────────
-    print(_("Fetching mirrorlist for Mageia {version} ({arch})...").format(
-        version=version, arch=arch), end=' ', flush=True)
+    # ── Fetch mirror list, or take the root the operator gave ─────────
+    if distrib_url:
+        print(_("Using the distribution tree given: {url}").format(
+            url=distrib_url))
+        try:
+            mirrors = [mirror_from_distrib_url(distrib_url)]
+        except ValueError:
+            print(colors.error(_(
+                "Not a distribution tree: {url}").format(url=distrib_url)))
+            print(colors.dim(_(
+                "Expected the http(s) URL of the directory holding "
+                "media/media_info/media.cfg.")))
+            return []
+    else:
+        print(_("Fetching mirrorlist for Mageia {version} ({arch})...").format(
+            version=version, arch=arch), end=' ', flush=True)
 
-    try:
-        if custom_mirrorlist:
-            # Custom URL — must return the same key=value CSV format
-            req = Request(custom_mirrorlist, headers={'User-Agent': 'urpm-ng'})
-            with urlopen(req, timeout=60) as response:
-                content = response.read().decode('utf-8').strip()
-            mirrors = parse_mirrorlist_content(content)
-        else:
-            # Default: Mageia API with geo filtering
-            mirrors = fetch_mirrors(version, arch, timeout=30)
-    except Exception as e:
-        print(colors.error(_("failed: {error}").format(error=e)))
-        return []
+        try:
+            if custom_mirrorlist:
+                # Custom URL — must return the same key=value CSV format
+                req = Request(custom_mirrorlist,
+                              headers={'User-Agent': 'urpm-ng'})
+                with urlopen(req, timeout=60) as response:
+                    content = response.read().decode('utf-8').strip()
+                mirrors = parse_mirrorlist_content(content)
+            else:
+                # Default: Mageia API with geo filtering
+                mirrors = fetch_mirrors(version, arch, timeout=30)
+        except Exception as e:
+            print(colors.error(_("failed: {error}").format(error=e)))
+            return []
 
-    if not mirrors:
-        print(colors.warning(_("empty")))
-        print(colors.dim(_("The mirrorlist may not be available yet for this version.")))
-        return []
+        if not mirrors:
+            print(colors.warning(_("empty")))
+            # Both ends of a release's life look the same from here, and
+            # the message used to claim the first one: an operator
+            # installing an archived release was told to wait for a list
+            # that will never come back.  Name both, and name the way
+            # out, which is the same in either case.
+            print(colors.dim(_(
+                "The mirror API lists no mirror for this release.  That "
+                "is what a release not yet published looks like, and "
+                "what an archived one looks like too.")))
+            print(colors.dim(_(
+                "An archived release is still served from the archive "
+                "trees: give one as a whole with --distrib, as in "
+                "'urpm init --release 9 --distrib "
+                "https://<mirror>/<archive>/distrib/9/x86_64'.")))
+            return []
 
-    print(ngettext("{count} mirror", "{count} mirrors", len(mirrors)).format(
-        count=len(mirrors)))
+        print(ngettext("{count} mirror", "{count} mirrors",
+                       len(mirrors)).format(count=len(mirrors)))
 
     # ── Dedup and build candidate list ────────────────────────────────
     # The mirror's URL tail is authoritative: during a freeze the API
@@ -634,14 +667,30 @@ def autoconfig_servers(
     mirrors = dedup_mirrors(mirrors, strip_suffix=suffix)
     total_mirrors = len(mirrors)
 
-    candidates = []
-    seen_hosts: set[str] = set()
-    for m in mirrors:
-        if m.host in existing_hosts or m.host in seen_hosts:
-            continue
-        seen_hosts.add(m.host)
+    # What counts as "already configured".  Host alone is right for
+    # discovery: two paths on one host share that host's bandwidth, so a
+    # second entry buys no parallelism.  It is wrong for a tree the
+    # operator named, where the path is the whole point — a machine
+    # already pointing at a host's live tree must still be able to add
+    # that host's archive tree, which differs only by its path.
+    def _identity(host: str, base_path: str):
+        if distrib_url:
+            return (host, base_path.rstrip('/'))
+        return host
 
+    existing_keys = {
+        _identity(s['host'], s.get('base_path') or '') for s in all_servers
+    }
+
+    candidates = []
+    seen: set = set()
+    for m in mirrors:
         base_path, url_version = split_release_arch_tail(m.base_path, arch)
+
+        key = _identity(m.host, base_path)
+        if key in existing_keys or key in seen:
+            continue
+        seen.add(key)
 
         candidates.append({
             "scheme": m.scheme,
@@ -688,6 +737,12 @@ def autoconfig_servers(
 
     if not results:
         print(colors.warning(_("No reachable mirrors found")))
+        if distrib_url:
+            # One candidate, named by the operator: say which URL was
+            # probed rather than leave them guessing which half of what
+            # they typed is wrong.
+            print(colors.dim("  " + _("Probed: {url}").format(
+                url=candidates[0]['full_url'])))
         return []
 
     # ── Sort by latency and take the best N ───────────────────────────

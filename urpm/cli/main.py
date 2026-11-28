@@ -493,16 +493,30 @@ Mirrors are selected from the Mageia mirror API; the [server] section
 in /etc/urpm/conf.d/10-server.cfg controls geographic filtering
 (country/continent whitelist/blacklist).
 
+A release the API no longer lists, an archived one above all, is
+reached by naming its tree with --distrib: the release is then read
+off the URL, and no mirror is discovered or filtered.
+
 Examples:
   urpm --urpm-root /tmp/rootfs init --release 10
   urpm --urpm-root /tmp/rootfs init --release cauldron --arch x86_64
   urpm init --mirrorlist 'https://mirrors.mageia.org/api/mageia.10.x86_64.list'
+  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64
 ''')
     )
-    init_parser.add_argument(
+    init_source = init_parser.add_mutually_exclusive_group()
+    init_source.add_argument(
         '--mirrorlist',
         metavar='URL',
         help=_('URL to fetch mirror list (auto-generated from --release if not provided)')
+    )
+    init_source.add_argument(
+        '--distrib',
+        metavar='URL',
+        help=_('Use this distribution tree instead of discovering mirrors: '
+               'the URL of the directory holding media/media_info/media.cfg, '
+               'as in https://mirror.example/Mageia-archive/distrib/9/x86_64. '
+               'The way in for a release the mirror API no longer lists.')
     )
     init_parser.add_argument(
         '--release',
@@ -776,6 +790,8 @@ Examples:
   urpm image make --release 10 --tag mageia:10-build
   urpm image make -r 10 -t mga10-build --buildrequires SPECS/foo.spec
   urpm image make -r cauldron -t mga-cauldron --profile ci
+  urpm image make -r 9 -t mga9-build \\
+      --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64
 ''')
     )
     image_make.add_argument(
@@ -815,6 +831,15 @@ Examples:
     image_make.add_argument(
         '--workdir', '-w',
         help=_('Working directory for chroot (default: ~/.cache/urpm/mkimage)')
+    )
+    image_make.add_argument(
+        '--distrib',
+        metavar='URL',
+        help=_('Bootstrap phase 1 from this distribution tree instead of '
+               'discovering mirrors: the URL of the directory holding '
+               'media/media_info/media.cfg.  Required for a release the '
+               'mirror API no longer lists, an archived one above all, '
+               'since --addmedia only reaches phase 2.')
     )
     image_make.add_argument(
         '--addmedia',
@@ -977,6 +1002,10 @@ Examples:
                                 help=_('Keep chroot'))
     mkimage_parser.add_argument('--workdir', '-w',
                                 help=_('Working directory'))
+    mkimage_parser.add_argument('--distrib', metavar='URL',
+                                help=_('Bootstrap phase 1 from this '
+                                       'distribution tree instead of '
+                                       'discovering mirrors'))
     mkimage_parser.add_argument('--addmedia', action='append', nargs=2,
                                 metavar=('NAME', 'URL'), default=[],
                                 help=_('Add a custom media in phase 2 (repeatable)'))

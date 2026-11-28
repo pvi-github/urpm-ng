@@ -12,6 +12,11 @@ The Mageia mirror API returns key=value lines::
 This module parses all fields, applies the ``[server]`` geo settings
 (see :mod:`urpm.core.settings`), and returns typed :class:`MirrorInfo`
 objects.
+
+A tree the API does not list is reached through
+:func:`mirror_from_distrib_url` instead, which takes the root URL from
+the operator and yields the same typed object, so the two routes meet
+immediately and nothing downstream knows which one was taken.
 """
 
 import logging
@@ -194,6 +199,46 @@ def fetch_mirrors(
             )
 
     return mirrors
+
+
+def mirror_from_distrib_url(url: str) -> MirrorInfo:
+    """Build a :class:`MirrorInfo` from an explicit distribution root.
+
+    The mirror API is how a tree is normally found, and the only way for
+    a release it still lists.  Three kinds of tree are not in it: a
+    release that has been archived and has left the API, a release not
+    yet published and not yet in it, and a tree that was never meant to
+    be there, such as a copy on a company LAN or a local rebuild served
+    over HTTP.  For all three the operator knows the URL, so there is
+    nothing to discover: this takes the root as given and returns the
+    same typed object the API path produces, which is what lets
+    everything downstream stay shared.
+
+    *url* is the directory holding ``media/media_info/media.cfg``, the
+    one a browser shows, trailing slash optional::
+
+        https://mirror.example/pub/Mageia-archive/distrib/9/x86_64
+
+    The geographic fields are left empty deliberately.  They exist so
+    ``[server]`` filtering can drop a mirror the operator did not pick;
+    here the operator picked, and a filter has no business refusing it.
+
+    Raises:
+        ValueError: when *url* is not an absolute http(s) URL.
+    """
+    trimmed = url.rstrip("/")
+    parsed = urlparse(trimmed)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError(url)
+    return MirrorInfo(
+        url=trimmed,
+        scheme=parsed.scheme,
+        host=parsed.hostname,
+        base_path=parsed.path,
+        continent="",
+        country="",
+        city="",
+    )
 
 
 def parse_mirrorlist_content(content: str) -> List[MirrorInfo]:

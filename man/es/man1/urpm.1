@@ -1015,6 +1015,16 @@ Inicializa urpm con los medios estandar de Mageia. Prueba los espejos y configur
 .BR \-r ", " \-\-release " " \fIversión\fR
 Versión de Mageia (ej: 10, cauldron).
 .TP
+.B \-\-distrib " " \fIurl\fR
+Tomar este árbol de distribución tal cual en lugar de descubrir
+espejos: la URL del directorio que contiene
+\fImedia/media_info/media.cfg\fR, por ejemplo
+\fIhttps://espejo.ejemplo/Mageia\-archive/distrib/9/x86_64\fR. No se
+descarga ninguna lista ni se aplica ningún filtro geográfico. La
+versión se lee de la URL cuando \fB\-\-release\fR está ausente. Es la
+vía de entrada para una versión que la API de espejos ya no lista, una
+archivada en primer lugar. Excluye \fB\-\-mirrorlist\fR.
+.TP
 .B \-\-urpm\-root " " \fIruta\fR
 Inicializa en un directorio chroot.
 .TP
@@ -1207,6 +1217,13 @@ y sondea best\-effort el \fBmedia.cfg\fR del espejo para el numérico
 efectivo; \fB\-\-release cauldron:11\fR fija cauldron con un numérico
 objetivo explícito, funciona sin conexión y anula al espejo cuando el
 \fBmedia.cfg\fR del servidor va con retraso durante una ventana de flip.
+.TP
+.B \-\-distrib " " \fIurl\fR
+Arrancar la fase 1 desde este árbol de distribución en lugar de
+descubrir espejos; la misma URL que \fBurpm init \-\-distrib\fR.
+Necesario para una versión que la API de espejos ya no lista: los media
+del chroot se declaran en la fase 1, donde \fB\-\-addmedia\fR no
+llega.
 .TP
 .BR \-\-addmedia " " \fInombre\fR " " \fIurl\fR
 Añade un medio personalizado en la imagen, en la fase 2. Repetible.
