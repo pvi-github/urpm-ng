@@ -709,6 +709,53 @@ def _fetch_files_xml_if_changed(db: PackageDatabase, media_id: int,
         tmp_path.unlink(missing_ok=True)
 
 
+def advertised_synthesis_md5(server: Optional[dict], media_url: str,
+                             media: Optional[dict] = None,
+                             filename: str = "synthesis.hdlist.cz",
+                             ) -> Optional[str]:
+    """What a medium says one of its metadata files hashes to.
+
+    Read from that medium's own ``MD5SUM``, 576 bytes, and always from
+    **the very server the file came from**.  Comparing one mirror's
+    body against another mirror's checksum would reject a mirror that
+    is merely, and consistently, a snapshot behind — which is a state
+    rpm-based distributions live with and urpmi always accepted.  What
+    must be refused is a single server disagreeing with itself.
+
+    Args:
+        server: the server the file was downloaded from, or ``None``
+            for the legacy single-URL flow.
+        media_url: effective media URL, used by the legacy builders.
+        media: media dict, for the v8 URL builders.
+        filename: the entry to read, ``synthesis.hdlist.cz`` by
+            default, ``hdlist.cz`` for the full metadata.
+
+    Returns:
+        The advertised MD5, or ``None`` when the medium publishes no
+        ``MD5SUM``, does not list that file in it, or the file could
+        not be fetched.  A ``None`` means "cannot verify", never
+        "mismatch": callers import unverified rather than refuse a
+        medium whose publisher ships no checksum at all.
+    """
+    url = (build_md5sum_url_v8(server, media) if server and media
+           else build_md5sum_url(media_url))
+
+    with tempfile.NamedTemporaryFile(delete=False) as tmp:
+        tmp_path = Path(tmp.name)
+    try:
+        result = (download_from_server(url, tmp_path, server) if server
+                  else download_file(url, tmp_path))
+        if not result.success:
+            logger.debug("MD5SUM unavailable at %s: %s", url, result.error)
+            return None
+        return parse_md5sum_file(tmp_path.read_text()).get(filename)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("MD5SUM unreadable at %s: %s", url, exc)
+        return None
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
 def check_media_update_needed(db: PackageDatabase, media_id: int,
                               media_url: str,
                               server: dict = None,
@@ -844,9 +891,22 @@ def sync_media(db: PackageDatabase, media_name: str,
     # Check if update needed using the best available server.
     # On failure check_media_update_needed already returns (True, None),
     # meaning we'll proceed with the download — acceptable behaviour.
+    #
+    # The MD5 it brings back is what the medium *advertises* for its
+    # synthesis, and the download loop below checks the body against
+    # it.  It used to be dropped on the floor, and that is how a medium
+    # could be imported from a file it was never served: a mirror in
+    # the middle of its rsync publishes the new ``MD5SUM`` before the
+    # new ``synthesis.hdlist.cz`` (the names sort that way), so for the
+    # length of that window it advertises one snapshot and serves the
+    # previous one.  We imported the previous one, stored the hash of
+    # what we received as the medium's state, and the medium stayed
+    # short of several hundred packages with ``media update`` answering
+    # « up to date ».
+    advertised_md5 = None
     first_server, first_url = server_candidates[0]
     if not force:
-        needs_update, new_md5 = check_media_update_needed(
+        needs_update, advertised_md5 = check_media_update_needed(
             db, media_id, first_url, server=first_server, media=media
         )
         if not needs_update:
@@ -901,13 +961,38 @@ def sync_media(db: PackageDatabase, media_name: str,
                 else:
                     db.update_server_stats(sid, success=False)
 
+            name = candidate['name'] if candidate else candidate_url
+
             if attempt.success:
+                expected = advertised_md5
+                if expected is None or attempt.md5 != expected:
+                    # Either there is nothing to compare with, or what
+                    # we are holding disagrees — which can also simply
+                    # mean the mirror finished its rsync between the
+                    # freshness check and now.  Ask this very server
+                    # again, 576 bytes, and judge on its fresh answer.
+                    expected = advertised_synthesis_md5(
+                        candidate, candidate_url, media)
+
+                if expected and attempt.md5 != expected:
+                    # The body is not the one this medium advertises.
+                    # Importing it would declare a medium we were never
+                    # served: fewer packages, or other ones, with no
+                    # way to tell afterwards.  Next mirror.
+                    message = (
+                        f"{name}: synthesis does not match the MD5 the "
+                        f"medium advertises (got {attempt.md5}, "
+                        f"expected {expected})")
+                    logger.warning("%s", message)
+                    all_errors.append(message)
+                    continue
+
                 server = candidate
                 media_url = candidate_url
                 result = attempt
+                advertised_md5 = expected
                 break
 
-            name = candidate['name'] if candidate else candidate_url
             all_errors.append(f"{name}: {attempt.error}")
             # logger.warning(f"Sync failed on {name}: {attempt.error}")
             print((f"Sync failed on {name}: {attempt.error}"))
@@ -944,6 +1029,24 @@ def sync_media(db: PackageDatabase, media_name: str,
                 hdl_result = download_file(hdlist_url, hdlist_path, hdl_progress)
 
             hdlist_downloaded = hdl_result.success
+
+            if hdlist_downloaded:
+                # Same rule as the synthesis: a body that does not
+                # match what the medium advertises is not this medium's
+                # metadata.  The sync does not fail over it — hdlist is
+                # the optional full metadata — but the file is dropped
+                # rather than cached under the medium's name.
+                expected_hdlist = advertised_synthesis_md5(
+                    server, media_url, media, filename="hdlist.cz")
+                if expected_hdlist and hdl_result.md5 != expected_hdlist:
+                    logger.warning(
+                        "hdlist.cz from %s does not match the MD5 the "
+                        "medium advertises (got %s, expected %s); not "
+                        "caching it",
+                        (server or {}).get('name') or media_url,
+                        hdl_result.md5, expected_hdlist,
+                    )
+                    hdlist_downloaded = False
 
         # Parse and import synthesis (UPSERT handles obsolete packages)
         if progress_callback:
@@ -1033,7 +1136,12 @@ def sync_media(db: PackageDatabase, media_name: str,
         )
         last_modified = head_synthesis(sync_synthesis_url, server)
 
-        # Update media sync info (thread-safe)
+        # Update media sync info (thread-safe).  ``result.md5`` is the
+        # hash of the body we imported, and the loop above made sure it
+        # is the one the medium advertises whenever the medium says so,
+        # which is what makes the ``Last-Modified`` shortcut in
+        # :func:`check_media_update_needed` safe: the state we store
+        # now describes a medium we really were served.
         db.update_media_sync_info(media_id, result.md5, last_modified)
 
         # Conditionally fetch files.xml.lzma alongside the synthesis.
