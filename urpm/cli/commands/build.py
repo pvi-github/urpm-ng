@@ -947,10 +947,22 @@ def _cleanup_chroot_for_image(root: str):
 
     # Flush every file under ``/var/lib/urpm/medias/`` while keeping the
     # directory tree (~150 MB freed on a fresh mga10-64 image).  Both the
-    # cached ``.rpm`` payloads AND the synthesis/files.xml metadata are
-    # redundant with ``packages.db``, which alone drives resolution --
-    # verified empirically: with ``medias/`` emptied, ``urpm search`` and
-    # ``urpm install`` still work and re-download only what they need.
+    # cached ``.rpm`` payloads AND the synthesis/files.xml metadata go:
+    # the resolution a build needs is then driven by ``packages.db``
+    # alone, which stores the same capability strings the synthesis
+    # carries.
+    #
+    # That equivalence is a claim about two code paths, not an
+    # observation, and it was false for a year: the database path
+    # re-parses those strings, and its parser stopped a capability name
+    # at the first ``[``, so every PEP 508 extras capability
+    # (``python3dist(setuptools-scm[toml])``, 400 of them in mga10)
+    # became unmatchable the moment the synthesis was gone.  Builds were
+    # the only thing resolving this way, so they were the only thing
+    # that failed.  Both paths now go through
+    # :func:`urpm.core.capability.split_capability`, and
+    # ``urpm/tests/test_capability_grammar.py`` is what keeps them
+    # agreeing.
     medias_root = os.path.join(root, 'var', 'lib', 'urpm', 'medias')
     if os.path.isdir(medias_root):
         for dirpath, _dirs, files in os.walk(medias_root):
@@ -2089,8 +2101,10 @@ def cmd_image_update(args, db: 'PackageDatabase') -> int:
 
         # Purge caches inside the container so they don't bloat the new
         # layer.  ``.rpm`` payloads freshly downloaded by ``urpm upgrade``
-        # and synthesis/files.xml metadata are redundant with
-        # ``packages.db`` and add ~150 MB per update if left in.
+        # and synthesis/files.xml metadata add ~150 MB per update if
+        # left in, and resolution runs off ``packages.db`` without
+        # them.  Same two-code-path claim as in
+        # ``_cleanup_chroot_for_image``, where it is spelled out.
         print(_("  Cleaning caches..."))
         container.exec(cid, ['sh', '-c',
             'find /var/lib/urpm/medias -type f -delete 2>/dev/null; '

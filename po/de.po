@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: urpm-ng 0.4.1\n"
 "Report-Msgid-Bugs-To: i18n@mageia.org\n"
-"POT-Creation-Date: 2026-11-28 17:43+0100\n"
+"POT-Creation-Date: 2026-11-29 10:53+0100\n"
 "PO-Revision-Date: 2026-02-28 16:49+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -122,8 +122,7 @@ msgid "Disable colored output"
 msgstr "Farbige Ausgabe deaktivieren"
 
 #: urpm/cli/main.py:354
-msgid ""
-"Use DIR as root for RPM install (chroot). urpm config from host system."
+msgid "Use DIR as root for RPM install (chroot). urpm config from host system."
 msgstr ""
 "DIR als Wurzelverzeichnis für die RPM-Installation verwenden (chroot). urpm-"
 "Konfiguration vom Hostsystem."
@@ -131,27 +130,27 @@ msgstr ""
 #: urpm/cli/main.py:362
 msgid "Use DIR as root for both urpm config and RPM install."
 msgstr ""
-"DIR als Wurzelverzeichnis sowohl für die urpm-Konfiguration als auch für die"
-" RPM-Installation verwenden."
+"DIR als Wurzelverzeichnis sowohl für die urpm-Konfiguration als auch für die "
+"RPM-Installation verwenden."
 
 #: urpm/cli/main.py:369
 msgid ""
 "Run rootless : skip the euid=0 check and route rpm through ``podman "
 "unshare`` so a normal user can drive an install into a user-owned chroot "
 "(typically ``--root ~/some-chroot``).  Used internally by ``urpm image "
-"make`` / ``urpm build`` ; exposing it here lets you reproduce the same steps"
-" by hand for debugging or to iterate on a chroot without a full mkimage "
+"make`` / ``urpm build`` ; exposing it here lets you reproduce the same steps "
+"by hand for debugging or to iterate on a chroot without a full mkimage "
 "cycle.  ``--allow-no-root`` is a legacy alias kept for backward "
 "compatibility."
 msgstr ""
 "Ohne Root-Rechte laufen: die euid=0-Prüfung übergehen und rpm über ``podman "
-"unshare`` leiten, damit ein gewöhnlicher Benutzer eine Installation in einen"
-" ihm gehörenden Chroot treiben kann (typischerweise ``--root ~/ein-"
-"chroot``).  Wird intern von ``urpm image make`` / ``urpm build`` verwendet ;"
-" hier offengelegt, um dieselben Schritte zur Fehlersuche von Hand "
+"unshare`` leiten, damit ein gewöhnlicher Benutzer eine Installation in einen "
+"ihm gehörenden Chroot treiben kann (typischerweise ``--root ~/ein-"
+"chroot``).  Wird intern von ``urpm image make`` / ``urpm build`` verwendet ; "
+"hier offengelegt, um dieselben Schritte zur Fehlersuche von Hand "
 "nachzuvollziehen oder an einem Chroot zu arbeiten, ohne einen vollständigen "
-"mkimage-Durchlauf.  ``--allow-no-root`` ist ein alter Aliasname, aus Gründen"
-" der Abwärtskompatibilität erhalten."
+"mkimage-Durchlauf.  ``--allow-no-root`` ist ein alter Aliasname, aus Gründen "
+"der Abwärtskompatibilität erhalten."
 
 #: urpm/cli/main.py:385
 msgid "JSON output for scripting"
@@ -163,8 +162,8 @@ msgstr "Flache Ausgabe (ein Eintrag pro Zeile, auswertbar)"
 
 #: urpm/cli/main.py:396
 msgid ""
-"Show all items without truncation. Defaults to the [display] show_all config"
-" key (false out of the box); pass --no-show-all to truncate again on a "
+"Show all items without truncation. Defaults to the [display] show_all config "
+"key (false out of the box); pass --no-show-all to truncate again on a "
 "machine where that key is set."
 msgstr ""
 "Zeigt alle Einträge ohne Kürzung. Vorgabe ist der Konfigurationsschlüssel "
@@ -240,12 +239,15 @@ msgid ""
 "Examples:\n"
 "  urpm --urpm-root /tmp/rootfs init --release 10\n"
 "  urpm --urpm-root /tmp/rootfs init --release cauldron --arch x86_64\n"
-"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/mageia.10.x86_64.list'\n"
-"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64\n"
+"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
+"mageia.10.x86_64.list'\n"
+"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/"
+"x86_64\n"
 msgstr ""
 "Eine neue urpm-Einrichtung mit Standard-Mageia-Medien initialisieren.\n"
 "\n"
-"Wird zum Erstellen von chroot-Umgebungen oder zum Bootstrapping neuer Systeme verwendet.\n"
+"Wird zum Erstellen von chroot-Umgebungen oder zum Bootstrapping neuer "
+"Systeme verwendet.\n"
 "\n"
 "Eine Version, die die API nicht mehr auflistet, vor allem eine\n"
 "archivierte, wird erreicht, indem ihr Baum mit --distrib benannt wird:\n"
@@ -255,8 +257,10 @@ msgstr ""
 "Beispiele:\n"
 "  urpm --urpm-root /tmp/rootfs init --release 10\n"
 "  urpm --urpm-root /tmp/rootfs init --release cauldron --arch x86_64\n"
-"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/mageia.10.x86_64.list'\n"
-"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64\n"
+"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
+"mageia.10.x86_64.list'\n"
+"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/"
+"x86_64\n"
 
 #: urpm/cli/main.py:511
 msgid ""
@@ -268,14 +272,14 @@ msgstr ""
 #: urpm/cli/main.py:516
 msgid ""
 "Use this distribution tree instead of discovering mirrors: the URL of the "
-"directory holding media/media_info/media.cfg, as in "
-"https://mirror.example/Mageia-archive/distrib/9/x86_64. The way in for a "
-"release the mirror API no longer lists."
+"directory holding media/media_info/media.cfg, as in https://mirror.example/"
+"Mageia-archive/distrib/9/x86_64. The way in for a release the mirror API no "
+"longer lists."
 msgstr ""
 "Diesen Distributionsbaum verwenden, anstatt Spiegel zu suchen: die URL des "
-"Verzeichnisses, das media/media_info/media.cfg enthält, etwa "
-"https://spiegel.beispiel/Mageia-archive/distrib/9/x86_64. Der Weg für eine "
-"Version, die die Spiegel-API nicht mehr auflistet."
+"Verzeichnisses, das media/media_info/media.cfg enthält, etwa https://"
+"spiegel.beispiel/Mageia-archive/distrib/9/x86_64. Der Weg für eine Version, "
+"die die Spiegel-API nicht mehr auflistet."
 
 #: urpm/cli/main.py:524
 msgid "Target Mageia version (default: detect from mirrorlist URL or system)"
@@ -326,8 +330,7 @@ msgstr ""
 
 #: urpm/cli/main.py:561
 msgid ""
-"Migrate history_scriptlet_output → history_scriptlets (SPEC_DISTUPGRADE "
-"§3.C)"
+"Migrate history_scriptlet_output → history_scriptlets (SPEC_DISTUPGRADE §3.C)"
 msgstr ""
 "history_scriptlet_output → history_scriptlets migrieren (SPEC_DISTUPGRADE "
 "§3.C)"
@@ -365,8 +368,7 @@ msgstr "Vorgeschlagene Pakete ebenfalls installieren"
 #: urpm/cli/main.py:605
 msgid "Install for all matching families (e.g., both php8.4 and php8.5)"
 msgstr ""
-"Für alle passenden Familien installieren (z.B. sowohl php8.4 als auch "
-"php8.5)"
+"Für alle passenden Familien installieren (z.B. sowohl php8.4 als auch php8.5)"
 
 #: urpm/cli/main.py:610
 msgid "Comma-separated preferences for alternatives (e.g., 8.5,fpm,nginx)"
@@ -415,16 +417,15 @@ msgstr "Quell-RPM installieren: .spec und Quellen nach ~/rpmbuild/ entpacken"
 
 #: urpm/cli/main.py:669
 msgid ""
-"Allow additional architectures (e.g., --allow-arch i686 for wine/steam). Can"
-" be repeated."
+"Allow additional architectures (e.g., --allow-arch i686 for wine/steam). Can "
+"be repeated."
 msgstr ""
 "Zusätzliche Architekturen erlauben (z.B. --allow-arch i686 für wine/steam). "
 "Kann wiederholt werden."
 
 #: urpm/cli/main.py:673 urpm/cli/main.py:1358 urpm/cli/main.py:1834
 msgid "Wait for full completion including post-install triggers"
-msgstr ""
-"Auf vollständige Beendigung einschließlich Post-Install-Trigger warten"
+msgstr "Auf vollständige Beendigung einschließlich Post-Install-Trigger warten"
 
 #: urpm/cli/main.py:678
 msgid ""
@@ -465,8 +466,8 @@ msgid ""
 "with # ignored) and merge them with the positional arguments. Pair with "
 "`urpm distupgrade --export-plan` to preload a neighbour peer."
 msgstr ""
-"Paketbezeichner aus FILE lesen (einer pro Zeile, leere Zeilen und Zeilen mit"
-" # am Anfang werden übergangen) und mit den Positionsargumenten "
+"Paketbezeichner aus FILE lesen (einer pro Zeile, leere Zeilen und Zeilen mit "
+"# am Anfang werden übergangen) und mit den Positionsargumenten "
 "zusammenführen. Zusammen mit `urpm distupgrade --export-plan` nutzbar, um "
 "einen Nachbar-Peer vorzubefüllen."
 
@@ -489,8 +490,7 @@ msgid "Download only specified packages, no dependencies"
 msgstr "Nur angegebene Pakete herunterladen, keine Abhängigkeiten"
 
 #: urpm/cli/main.py:759 urpm/cli/main.py:1824
-msgid ""
-"Allow additional architectures (e.g., --allow-arch i686 for wine/steam)"
+msgid "Allow additional architectures (e.g., --allow-arch i686 for wine/steam)"
 msgstr ""
 "Zusätzliche Architekturen erlauben (z.B. --allow-arch i686 für wine/steam)"
 
@@ -523,7 +523,8 @@ msgstr ""
 "Ein minimales Mageia Docker/Podman-Image für RPM-Builds erstellen.\n"
 "\n"
 "Das Image enthält ein minimales System mit urpmi, das für die Verwendung\n"
-"der offiziellen Mageia-Spiegel konfiguriert ist. Mit 'urpm build' für isolierte Builds verwenden.\n"
+"der offiziellen Mageia-Spiegel konfiguriert ist. Mit 'urpm build' für "
+"isolierte Builds verwenden.\n"
 "\n"
 "Profile werden geladen aus:\n"
 "  /usr/share/urpm/profiles/*.yaml (System)\n"
@@ -532,7 +533,8 @@ msgstr ""
 "Beispiele:\n"
 "  urpm mkimage --release 10 --tag mageia:10-build\n"
 "  urpm mkimage --release 10 --tag mageia:10-ci --profile ci\n"
-"  urpm mkimage --release cauldron --tag mageia:cauldron-build --runtime podman\n"
+"  urpm mkimage --release cauldron --tag mageia:cauldron-build --runtime "
+"podman\n"
 "  urpm image make -r 9 -t mga9-build \\\n"
 "      --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64\n"
 
@@ -560,8 +562,7 @@ msgstr "BuildRequires aus einer .spec- oder .src.rpm-Datei vorinstallieren"
 #: urpm/cli/main.py:978 urpm/cli/main.py:1090
 msgid "Container runtime (default: auto-detect, prefers podman)"
 msgstr ""
-"Container-Laufzeitumgebung (Standard: automatisch erkennen, bevorzugt "
-"podman)"
+"Container-Laufzeitumgebung (Standard: automatisch erkennen, bevorzugt podman)"
 
 #: urpm/cli/main.py:829
 msgid "Keep temporary chroot directory after image creation"
@@ -575,19 +576,19 @@ msgstr "Arbeitsverzeichnis für chroot (Standard: ~/.cache/urpm/mkimage)"
 msgid ""
 "Bootstrap phase 1 from this distribution tree instead of discovering "
 "mirrors: the URL of the directory holding media/media_info/media.cfg.  "
-"Required for a release the mirror API no longer lists, an archived one above"
-" all, since --addmedia only reaches phase 2."
+"Required for a release the mirror API no longer lists, an archived one above "
+"all, since --addmedia only reaches phase 2."
 msgstr ""
 "Phase 1 aus diesem Distributionsbaum aufbauen, anstatt Spiegel zu suchen: "
 "die URL des Verzeichnisses, das media/media_info/media.cfg enthält. "
-"Erforderlich für eine Version, die die Spiegel-API nicht mehr auflistet, vor"
-" allem eine archivierte, da --addmedia nur Phase 2 erreicht."
+"Erforderlich für eine Version, die die Spiegel-API nicht mehr auflistet, vor "
+"allem eine archivierte, da --addmedia nur Phase 2 erreicht."
 
 #: urpm/cli/main.py:850
 msgid "Add a custom media in phase 2 (repeatable): --addmedia NAME URL"
 msgstr ""
-"Ein benutzerdefiniertes Medium in Phase 2 hinzufügen (wiederholbar): "
-"--addmedia NAME URL"
+"Ein benutzerdefiniertes Medium in Phase 2 hinzufügen (wiederholbar): --"
+"addmedia NAME URL"
 
 #: urpm/cli/main.py:855
 msgid "Automatically import GPG keys for --addmedia repositories"
@@ -599,8 +600,7 @@ msgid ""
 "local (force a local RPM), media (force a host media).  Default: auto."
 msgstr ""
 "Herkunft von urpm-ng-core: auto (Kaskade: lokaler Treffer > Host-Medium), "
-"local (lokales RPM erzwingen), media (Host-Medium erzwingen). Standard: "
-"auto."
+"local (lokales RPM erzwingen), media (Host-Medium erzwingen). Standard: auto."
 
 #: urpm/cli/main.py:868 urpm/cli/main.py:939
 msgid ""
@@ -625,30 +625,30 @@ msgid ""
 "Forward the host proxy environment (http_proxy, HTTPS_PROXY, no_proxy, all "
 "variants) into the image chroot. Defaults to the [image] forward_proxy "
 "config key (false out of the box) — the chroot otherwise runs with a "
-"hermetic environment. Turn on when the machine can only reach Mageia mirrors"
-" through an outbound HTTP proxy."
+"hermetic environment. Turn on when the machine can only reach Mageia mirrors "
+"through an outbound HTTP proxy."
 msgstr ""
 "Die Proxy-Umgebung des Wirtsystems (http_proxy, HTTPS_PROXY, no_proxy, alle "
 "Varianten) in den Abbild-Chroot weiterreichen. Folgt standardmäßig dem "
-"Konfigurationsschlüssel [image] forward_proxy (ab Werk falsch) — andernfalls"
-" läuft der Chroot in einer abgeschlossenen Umgebung. Einschalten, wenn die "
+"Konfigurationsschlüssel [image] forward_proxy (ab Werk falsch) — andernfalls "
+"läuft der Chroot in einer abgeschlossenen Umgebung. Einschalten, wenn die "
 "Maschine die Mageia-Spiegelserver nur über einen ausgehenden HTTP-Proxy "
 "erreicht."
 
 # Image make --exclude / --allow-disttag-mismatch
 #: urpm/cli/main.py:895
 msgid ""
-"Remove PKG from the finished image via ``urpm erase --force --keep-orphans "
-"--sync``.  Repeatable.  Useful when a package a spec would refuse to build "
-"against ships as a hard dep of something we do want — canonical case: "
-"``--exclude python3-zstandard`` so firefox's mach does not trip on its own "
+"Remove PKG from the finished image via ``urpm erase --force --keep-orphans --"
+"sync``.  Repeatable.  Useful when a package a spec would refuse to build "
+"against ships as a hard dep of something we do want — canonical case: ``--"
+"exclude python3-zstandard`` so firefox's mach does not trip on its own "
 "version pin against the system-installed one."
 msgstr ""
 "Entfernt PKG aus dem fertigen Image via ``urpm erase --force --keep-orphans "
 "--sync``. Wiederholbar. Nützlich, wenn ein Paket, gegen das ein Spec sich "
 "nicht bauen ließe, als harte Abhängigkeit von etwas kommt, das wir wollen — "
-"kanonischer Fall: ``--exclude python3-zstandard``, damit firefox' mach nicht"
-" in seine eigene Versionsbindung gegen das systeminstallierte fällt."
+"kanonischer Fall: ``--exclude python3-zstandard``, damit firefox' mach nicht "
+"in seine eigene Versionsbindung gegen das systeminstallierte fällt."
 
 #: urpm/cli/main.py:908
 msgid "Update an existing image (sync media + upgrade packages)"
@@ -668,8 +668,10 @@ msgid ""
 msgstr ""
 "Ein Container-Image vor Ort aktualisieren.\n"
 "\n"
-"Startet einen temporären Container, synchronisiert Medien und aktualisiert Pakete,\n"
-"und schreibt das Ergebnis dann unter demselben Tag fest (ersetzt das alte Image).\n"
+"Startet einen temporären Container, synchronisiert Medien und aktualisiert "
+"Pakete,\n"
+"und schreibt das Ergebnis dann unter demselben Tag fest (ersetzt das alte "
+"Image).\n"
 "\n"
 "Beispiele:\n"
 "  urpm image update mga10-build\n"
@@ -785,7 +787,8 @@ msgid ""
 "\n"
 "Output locations:\n"
 "  - .spec files: results go to workspace/RPMS/ and workspace/SRPMS/\n"
-"  - .src.rpm files: results go to --output directory (default: ./build-output)\n"
+"  - .src.rpm files: results go to --output directory (default: ./build-"
+"output)\n"
 "\n"
 "Examples:\n"
 "  # Build a spec file (output to ./RPMS/ and ./SRPMS/)\n"
@@ -802,12 +805,15 @@ msgid ""
 msgstr ""
 "RPM-Pakete in isolierten Containern bauen.\n"
 "\n"
-"Jeder Build läuft in einem neuen Container, der nach Abschluss gelöscht wird,\n"
+"Jeder Build läuft in einem neuen Container, der nach Abschluss gelöscht "
+"wird,\n"
 "um eine saubere Build-Umgebung zu gewährleisten.\n"
 "\n"
 "Ausgabeverzeichnisse:\n"
-"  - .spec-Dateien: Ergebnisse gehen nach workspace/RPMS/ und workspace/SRPMS/\n"
-"  - .src.rpm-Dateien: Ergebnisse gehen in das --output-Verzeichnis (Standard: ./build-output)\n"
+"  - .spec-Dateien: Ergebnisse gehen nach workspace/RPMS/ und workspace/"
+"SRPMS/\n"
+"  - .src.rpm-Dateien: Ergebnisse gehen in das --output-Verzeichnis "
+"(Standard: ./build-output)\n"
 "\n"
 "Beispiele:\n"
 "  # Eine spec-Datei bauen (Ausgabe nach ./RPMS/ und ./SRPMS/)\n"
@@ -927,8 +933,8 @@ msgstr ""
 #: urpm/cli/main.py:1142
 #, python-format
 msgid ""
-"Cap the build parallelism at N threads (translated to rpmbuild %%_smp_mflags"
-" = -jN). Default: max(1, nproc - 2), so the host keeps two cores free for "
+"Cap the build parallelism at N threads (translated to rpmbuild %%_smp_mflags "
+"= -jN). Default: max(1, nproc - 2), so the host keeps two cores free for "
 "interactive work. Use --full-throttle for the whole CPU."
 msgstr ""
 "Die Bauparallelität auf N Threads begrenzen (wird zu rpmbuild %%_smp_mflags "
@@ -937,13 +943,13 @@ msgstr ""
 
 #: urpm/cli/main.py:1150
 msgid ""
-"Cap the build container memory (e.g. 8G, 12000M, 16GB). Enforced as podman "
-"--memory / --memory-swap. Default: max(2G, MemTotal - 2G), so the host keeps"
-" ~2 GB free. Use --full-throttle to remove the cap entirely."
+"Cap the build container memory (e.g. 8G, 12000M, 16GB). Enforced as podman --"
+"memory / --memory-swap. Default: max(2G, MemTotal - 2G), so the host keeps "
+"~2 GB free. Use --full-throttle to remove the cap entirely."
 msgstr ""
-"RAM-Deckel für den Build-Container (z.B. 8G, 12000M, 16GB). Weitergegeben an"
-" podman --memory / --memory-swap. Standard: max(2G, MemTotal - 2G), damit "
-"der Host ~2 GB frei hat. --full-throttle entfernt den Deckel."
+"RAM-Deckel für den Build-Container (z.B. 8G, 12000M, 16GB). Weitergegeben an "
+"podman --memory / --memory-swap. Standard: max(2G, MemTotal - 2G), damit der "
+"Host ~2 GB frei hat. --full-throttle entfernt den Deckel."
 
 #: urpm/cli/main.py:1158
 msgid ""
@@ -960,20 +966,20 @@ msgid ""
 "How to handle the network during the ``rpmbuild`` phase. ``auto`` (default) "
 "cuts it: the spec's %%prep / %%build / %%install / %%check run under "
 "``unshare --net`` so a stray curl / pip install cannot sneak unaudited "
-"content into the final RPM, and the build falls back to an open network with"
-" a warning on a runtime that cannot isolate. ``strict`` refuses to build in "
-"that case. ``off`` leaves the network open, for specs that legitimately need"
-" it (upstream snapshots, tarball mirroring, …). Media update and "
+"content into the final RPM, and the build falls back to an open network with "
+"a warning on a runtime that cannot isolate. ``strict`` refuses to build in "
+"that case. ``off`` leaves the network open, for specs that legitimately need "
+"it (upstream snapshots, tarball mirroring, …). Media update and "
 "BuildRequires install stay networked regardless."
 msgstr ""
 "Wie das Netzwerk während der ``rpmbuild``-Phase behandelt wird. ``auto`` "
-"(Standard) trennt es: %%prep / %%build / %%install / %%check des Spec laufen"
-" unter ``unshare --net``, damit ein verirrtes curl oder pip install keine "
+"(Standard) trennt es: %%prep / %%build / %%install / %%check des Spec laufen "
+"unter ``unshare --net``, damit ein verirrtes curl oder pip install keine "
 "ungeprüften Inhalte ins fertige RPM schmuggeln kann; kann die "
 "Laufzeitumgebung nicht isolieren, baut urpm mit offenem Netzwerk weiter und "
-"warnt. ``strict`` verweigert dann den Bau. ``off`` lässt das Netzwerk offen,"
-" für Specs, die es legitim brauchen (Upstream-Snapshots, Tarball-Spiegelung,"
-" …). Medienabgleich und BuildRequires-Installation behalten in jedem Fall "
+"warnt. ``strict`` verweigert dann den Bau. ``off`` lässt das Netzwerk offen, "
+"für Specs, die es legitim brauchen (Upstream-Snapshots, Tarball-Spiegelung, "
+"…). Medienabgleich und BuildRequires-Installation behalten in jedem Fall "
 "Netzwerk."
 
 #: urpm/cli/main.py:1181
@@ -986,8 +992,8 @@ msgid ""
 "the recommendation is still printed, the build just no longer stops to ask."
 msgstr ""
 "Beantwortet jede Rückfrage mit ja. Derzeit betrifft das die Warnung zur "
-"Delegation von Identifikatoren: die Empfehlung wird weiterhin angezeigt, der"
-" Bau hält nur nicht mehr zum Fragen an."
+"Delegation von Identifikatoren: die Empfehlung wird weiterhin angezeigt, der "
+"Bau hält nur nicht mehr zum Fragen an."
 
 #: urpm/cli/main.py:1193
 #, python-format
@@ -1001,10 +1007,10 @@ msgid ""
 msgstr ""
 "Überspringt die %%check-Sektion des Spec vollständig (als --nocheck an "
 "rpmbuild weitergereicht). Alles oder nichts: rpmbuild kennt keine einzelnen "
-"Tests. Zu verwenden, wenn eine Testsuite in einem Container ohne Root-Rechte"
-" nicht bestehen kann — pythons test_posix macht ein chown auf uid 2**31, das"
-" kein solcher User-Namensraum abbildet — oder um einen Entwicklungsdurchlauf"
-" zu verkürzen. Das erzeugte Paket ist ungetestet: bei Weitergabe dazusagen."
+"Tests. Zu verwenden, wenn eine Testsuite in einem Container ohne Root-Rechte "
+"nicht bestehen kann — pythons test_posix macht ein chown auf uid 2**31, das "
+"kein solcher User-Namensraum abbildet — oder um einen Entwicklungsdurchlauf "
+"zu verkürzen. Das erzeugte Paket ist ungetestet: bei Weitergabe dazusagen."
 
 #: urpm/cli/main.py:1204
 msgid ""
@@ -1033,8 +1039,8 @@ msgid ""
 "Disable a spec %%bcond, e.g. ``--without unified_build`` to force firefox's "
 "per-file translation units.  Passed to rpmbuild verbatim.  Repeatable."
 msgstr ""
-"Ein %%bcond der Spec-Datei abschalten, z. B. ``--without unified_build``, um"
-" bei Firefox je Datei eine Übersetzungseinheit zu erzwingen.  Wird "
+"Ein %%bcond der Spec-Datei abschalten, z. B. ``--without unified_build``, um "
+"bei Firefox je Datei eine Übersetzungseinheit zu erzwingen.  Wird "
 "unverändert an rpmbuild weitergereicht.  Wiederholbar."
 
 #: urpm/cli/main.py:1232
@@ -1123,8 +1129,8 @@ msgstr "Namen der zu entfernenden Pakete (optional bei --auto-orphans)"
 #: urpm/cli/main.py:1329
 msgid "Also remove orphan dependencies (implied by -y unless --keep-orphans)"
 msgstr ""
-"Verwaiste Abhängigkeiten ebenfalls entfernen (durch -y impliziert, außer bei"
-" --keep-orphans)"
+"Verwaiste Abhängigkeiten ebenfalls entfernen (durch -y impliziert, außer bei "
+"--keep-orphans)"
 
 #: urpm/cli/main.py:1334
 msgid "Do not remove orphan dependencies"
@@ -1187,14 +1193,14 @@ msgid ""
 "Run Stage 0 checks + refresh but skip Phase A upgrade and downstream "
 "mutations"
 msgstr ""
-"Die Prüfungen und die Auffrischung von Stufe 0 ausführen, die Aktualisierung"
-" der Phase A und die nachfolgenden Änderungen aber auslassen"
+"Die Prüfungen und die Auffrischung von Stufe 0 ausführen, die Aktualisierung "
+"der Phase A und die nachfolgenden Änderungen aber auslassen"
 
 #: urpm/cli/main.py:1403
 msgid ""
 "Show the full plan (installs, upgrades, removes, orphans...) without "
-"truncation to the first ~10 lines per bucket.  Handy on export-plan runs and"
-" for review before the Stage 2 confirmation prompt.  Defaults to the "
+"truncation to the first ~10 lines per bucket.  Handy on export-plan runs and "
+"for review before the Stage 2 confirmation prompt.  Defaults to the "
 "[display] show_all config key."
 msgstr ""
 "Den vollständigen Plan anzeigen (Installationen, Aktualisierungen, "
@@ -1205,8 +1211,7 @@ msgstr ""
 
 #: urpm/cli/main.py:1411
 msgid ""
-"Skip the Stage 2 confirmation prompt and proceed straight to "
-"download/install"
+"Skip the Stage 2 confirmation prompt and proceed straight to download/install"
 msgstr ""
 "Die Rückfrage in Stufe 2 überspringen und direkt mit Herunterladen und "
 "Installieren fortfahren"
@@ -1227,8 +1232,7 @@ msgid "Reconcile transactions interrupted by crash/SIGKILL"
 msgstr "Durch Absturz oder SIGKILL unterbrochene Transaktionen abgleichen"
 
 #: urpm/cli/main.py:1436
-msgid ""
-"Report broken symlinks in system directories, grouped by owning package"
+msgid "Report broken symlinks in system directories, grouped by owning package"
 msgstr ""
 "Defekte symbolische Verknüpfungen in Systemverzeichnissen melden, nach "
 "besitzendem Paket gruppiert"
@@ -1248,7 +1252,8 @@ msgstr ""
 "/usr/{lib,lib64,bin,sbin,libexec} nach symbolischen Verknüpfungen\n"
 "durchsuchen, deren Ziel fehlt, und jeden Befund nach dem besitzenden\n"
 "rpm-Paket gruppieren — dieses Paket neu zu installieren\n"
-"(``urpm i --reinstall <pkg>``) stellt meist die richtige Verknüpfung wieder her.\n"
+"(``urpm i --reinstall <pkg>``) stellt meist die richtige Verknüpfung wieder "
+"her.\n"
 "\n"
 "Auslösende Regression: eine Aktualisierung von mga9 auf mga10 ließ\n"
 "/usr/lib64/libproxy.so.1 auf einen Namen aus mga9-Zeiten zeigen, den\n"
@@ -1355,11 +1360,9 @@ msgstr "Rohe Fähigkeiten anzeigen (wie urpmq)"
 
 #: urpm/cli/main.py:1602
 msgid ""
-"Comma-separated list of preferences for alternatives (e.g., "
-"php8.5,nginx,fpm)"
+"Comma-separated list of preferences for alternatives (e.g., php8.5,nginx,fpm)"
 msgstr ""
-"Kommagetrennte Liste von Präferenzen für Alternativen (z.B. "
-"php8.5,nginx,fpm)"
+"Kommagetrennte Liste von Präferenzen für Alternativen (z.B. php8.5,nginx,fpm)"
 
 #: urpm/cli/main.py:1607
 msgid "Use pager for long output (less)"
@@ -1450,8 +1453,7 @@ msgstr "Eine zuvor unterbrochene Aktualisierung fortsetzen (Phase D)"
 #: urpm/cli/main.py:1797
 msgid "Install recommended packages (not installed by default for upgrades)"
 msgstr ""
-"Empfohlene Pakete installieren (bei Upgrades standardmäßig nicht "
-"installiert)"
+"Empfohlene Pakete installieren (bei Upgrades standardmäßig nicht installiert)"
 
 #: urpm/cli/main.py:1817
 msgid "Force upgrade despite dependency problems or conflicts"
@@ -1459,8 +1461,8 @@ msgstr "Upgrade trotz Abhängigkeitsproblemen oder Konflikten erzwingen"
 
 #: urpm/cli/main.py:1840
 msgid ""
-"Mode strict : annuler toute la transaction si un paquet ne peut pas être mis"
-" à jour. Par défaut, upgrade est best-effort : les paquets non mis à jour "
+"Mode strict : annuler toute la transaction si un paquet ne peut pas être mis "
+"à jour. Par défaut, upgrade est best-effort : les paquets non mis à jour "
 "sont listés avec leur raison (sortie 2 si écarts). Recommandé sur serveurs."
 msgstr ""
 "Strikter Modus: Bricht die gesamte Transaktion ab, wenn ein Paket nicht "
@@ -1495,9 +1497,9 @@ msgstr "als Abhängigkeit installiert"
 
 #: urpm/cli/main.py:1887
 msgid ""
-"Interactive triage of orphans: keep/remove/skip per package, with categories"
-" (previous-release relics, SONAME sublibs, userland) and composable filters."
-" Implies --orphans."
+"Interactive triage of orphans: keep/remove/skip per package, with categories "
+"(previous-release relics, SONAME sublibs, userland) and composable filters. "
+"Implies --orphans."
 msgstr ""
 "Interaktive Sichtung der Waisen: behalten/entfernen/überspringen pro Paket, "
 "mit Kategorien (Relikte der vorherigen Version, SONAME-Sublibs, Userland) "
@@ -1509,8 +1511,7 @@ msgid ""
 "Examples: disttag=mga9  kind=sublib  size>10M  installed<30d  name~=^lib64.*"
 msgstr ""
 "Filterausdruck für --interactive (wiederholbar, oder kommagetrennt). "
-"Beispiele: disttag=mga9  kind=sublib  size>10M  installed<30d  "
-"name~=^lib64.*"
+"Beispiele: disttag=mga9  kind=sublib  size>10M  installed<30d  name~=^lib64.*"
 
 #: urpm/cli/main.py:1908
 msgid "Mark packages as manual or auto-installed"
@@ -1594,8 +1595,8 @@ msgstr "Pakete nicht mehr ausblenden"
 
 #: urpm/cli/main.py:2012
 msgid ""
-"A package name, or a regular expression between slashes matched against "
-"name-version-release.arch"
+"A package name, or a regular expression between slashes matched against name-"
+"version-release.arch"
 msgstr ""
 "Ein Paketname oder ein regulärer Ausdruck zwischen Schrägstrichen, der mit "
 "name-version-release.arch verglichen wird"
@@ -1633,26 +1634,32 @@ msgid ""
 "Add a media source.\n"
 "\n"
 "For official Mageia media, just provide the URL:\n"
-"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/release/\n"
+"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/"
+"release/\n"
 "\n"
 "For custom/third-party media, --custom auto-generates a display\n"
 "name and short identifier from the URL :\n"
-"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/x86_64/\n"
+"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/"
+"x86_64/\n"
 "\n"
 "Both can be overridden explicitly :\n"
-"  urpm media add --custom https://example.com/repo/ --name \"My Repo\" --shortname myrepo\n"
+"  urpm media add --custom https://example.com/repo/ --name \"My Repo\" --"
+"shortname myrepo\n"
 msgstr ""
 "Eine Paketquelle hinzufügen.\n"
 "\n"
 "Für ein offizielles Mageia-Medium genügt die URL:\n"
-"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/release/\n"
+"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/"
+"release/\n"
 "\n"
 "Für ein benutzerdefiniertes oder fremdes Medium leitet --custom Anzeigename\n"
 "und Kurzbezeichner aus der URL ab :\n"
-"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/x86_64/\n"
+"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/"
+"x86_64/\n"
 "\n"
 "Beide lassen sich ausdrücklich vorgeben :\n"
-"  urpm media add --custom https://example.com/repo/ --name \"Meine Quelle\" --shortname meinequelle\n"
+"  urpm media add --custom https://example.com/repo/ --name \"Meine Quelle\" "
+"--shortname meinequelle\n"
 
 #: urpm/cli/main.py:2069
 msgid "Media URL"
@@ -1672,8 +1679,7 @@ msgid ""
 "from the URL unless --name / --shortname are given."
 msgstr ""
 "Als benutzerdefiniertes Medium hinzufügen ; Anzeigename und Kurzbezeichner "
-"werden aus der URL erzeugt, sofern --name / --shortname nicht angegeben "
-"sind."
+"werden aus der URL erzeugt, sofern --name / --shortname nicht angegeben sind."
 
 #: urpm/cli/main.py:2088
 msgid "Mark as update media"
@@ -1718,9 +1724,9 @@ msgid ""
 "counterpart (rows with disabled_by=distupgrade).  Orphan rows without a "
 "target counterpart are left alone."
 msgstr ""
-"Alle mga-N-Medien entfernen, die das distupgrade durch ihr "
-"mga-N+1-Gegenstück ersetzt hat (Zeilen mit disabled_by=distupgrade).  "
-"Verwaiste Zeilen ohne Gegenstück bleiben unangetastet."
+"Alle mga-N-Medien entfernen, die das distupgrade durch ihr mga-N+1-"
+"Gegenstück ersetzt hat (Zeilen mit disabled_by=distupgrade).  Verwaiste "
+"Zeilen ohne Gegenstück bleiben unangetastet."
 
 #: urpm/cli/main.py:2139 urpm/cli/main.py:2921
 msgid "Skip the confirmation prompt"
@@ -1771,8 +1777,7 @@ msgstr ""
 "release)"
 
 #: urpm/cli/main.py:2197
-msgid ""
-"Target architecture for mirrorlist-based entries (default: system arch)"
+msgid "Target architecture for mirrorlist-based entries (default: system arch)"
 msgstr ""
 "Zielarchitektur für mirrorlist-basierte Einträge (Standard: System-"
 "Architektur)"
@@ -1872,7 +1877,8 @@ msgid ""
 msgstr ""
 "Alle offiziellen Mageia-Medien für eine Version automatisch konfigurieren.\n"
 "\n"
-"Verwendet die offizielle Spiegelliste zum Auffinden von Spiegeln und fügt alle Standard-Medien hinzu:\n"
+"Verwendet die offizielle Spiegelliste zum Auffinden von Spiegeln und fügt "
+"alle Standard-Medien hinzu:\n"
 "- core/release, core/updates\n"
 "- nonfree/release, nonfree/updates\n"
 "- tainted/release, tainted/updates\n"
@@ -1897,8 +1903,7 @@ msgstr "Eingeschränkte Medien überspringen"
 #: urpm/cli/main.py:2324
 msgid "Use a mounted disc as a source for the media it carries"
 msgstr ""
-"Eine eingebundene Disc als Quelle für die darauf enthaltenen Medien "
-"verwenden"
+"Eine eingebundene Disc als Quelle für die darauf enthaltenen Medien verwenden"
 
 #: urpm/cli/main.py:2326
 msgid ""
@@ -1914,7 +1919,8 @@ msgid ""
 "rather than added again.  Media that are not configured yet are created,\n"
 "which is what makes an install or an upgrade possible with no network.\n"
 "\n"
-"  urpm media add-cdrom --dry-run    show what the disc carries, write nothing\n"
+"  urpm media add-cdrom --dry-run    show what the disc carries, write "
+"nothing\n"
 msgstr ""
 "Eine eingebundene Disc als Medienquelle verwenden.\n"
 "\n"
@@ -1955,28 +1961,37 @@ msgid ""
 "Categories: nonfree, tainted, 32bit, all\n"
 "\n"
 "Examples:\n"
-"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/media/\n"
-"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../media/\n"
-"  urpm media discover --without nonfree https://mirror.example.org/.../media/\n"
+"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/"
+"media/\n"
+"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../"
+"media/\n"
+"  urpm media discover --without nonfree https://mirror.example.org/.../"
+"media/\n"
 "  urpm media discover --with all https://mirror.example.org/.../media/\n"
 "  urpm media disc -n https://mirror.example.org/.../media/\n"
 msgstr ""
 "Alle Medien aus der media.cfg eines Repositorys erkennen und hinzufügen.\n"
 "\n"
-"Lädt media_info/media.cfg von der angegebenen URL und erstellt alle dort deklarierten\n"
+"Lädt media_info/media.cfg von der angegebenen URL und erstellt alle dort "
+"deklarierten\n"
 "Medien automatisch. Funktioniert mit offiziellen Mageia-Spiegeln und\n"
 "Community-Repositorys (z.B. MLO).\n"
 "\n"
-"Standardmäßig werden nonfree/tainted/32-Bit-Medien automatisch aktiviert, je\n"
-"nachdem was bereits installiert ist (wie bei urpmi). Mit --with / --without kann\n"
+"Standardmäßig werden nonfree/tainted/32-Bit-Medien automatisch aktiviert, "
+"je\n"
+"nachdem was bereits installiert ist (wie bei urpmi). Mit --with / --without "
+"kann\n"
 "dieses Verhalten überschrieben werden.\n"
 "\n"
 "Kategorien: nonfree, tainted, 32bit, all\n"
 "\n"
 "Beispiele:\n"
-"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/media/\n"
-"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../media/\n"
-"  urpm media discover --without nonfree https://mirror.example.org/.../media/\n"
+"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/"
+"media/\n"
+"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../"
+"media/\n"
+"  urpm media discover --without nonfree https://mirror.example.org/.../"
+"media/\n"
 "  urpm media discover --with all https://mirror.example.org/.../media/\n"
 "  urpm media disc -n https://mirror.example.org/.../media/\n"
 
@@ -2116,8 +2131,7 @@ msgstr ""
 
 #: urpm/cli/main.py:2523
 msgid ""
-"Clear the security blacklist on a server (root, requires manual "
-"confirmation)"
+"Clear the security blacklist on a server (root, requires manual confirmation)"
 msgstr ""
 "Die Sicherheits-Blacklist eines Servers leeren (root, manuelle Bestätigung "
 "erforderlich)"
@@ -2147,7 +2161,8 @@ msgstr ""
 "\n"
 "Geografische Filterung (Whitelist/Blacklist nach Land oder Kontinent) wird\n"
 "im Abschnitt [server] in /etc/urpm/conf.d/10-server.cfg konfiguriert.\n"
-"Mit auto_add = false wird das automatische Hinzufügen von Servern deaktiviert.\n"
+"Mit auto_add = false wird das automatische Hinzufügen von Servern "
+"deaktiviert.\n"
 
 #: urpm/cli/main.py:2553
 msgid "Override detected Mageia version (e.g., 9)"
@@ -2251,8 +2266,7 @@ msgstr "Alle verwaisten Dateien auflisten"
 
 #: urpm/cli/main.py:2672
 msgid "Remove every cached RPM payload (keeps metadata)"
-msgstr ""
-"Alle zwischengespeicherten RPM-Nutzdaten entfernen (Metadaten bleiben)"
+msgstr "Alle zwischengespeicherten RPM-Nutzdaten entfernen (Metadaten bleiben)"
 
 #: urpm/cli/main.py:2680
 msgid "Rebuild database from synthesis files"
@@ -2288,14 +2302,15 @@ msgstr "Transaktion(en) aus dem Verlauf löschen"
 
 #: urpm/cli/main.py:2717
 msgid ""
-"Rollback transactions: \"rollback 5\" (last 5), \"rollback to 42\" (to #42),"
-" \"rollback to 26/11/2025\""
+"Rollback transactions: \"rollback 5\" (last 5), \"rollback to 42\" (to #42), "
+"\"rollback to 26/11/2025\""
 msgstr ""
 "Transaktionen zurückrollen: \"rollback 5\" (letzte 5), \"rollback to 42\" "
 "(bis #42), \"rollback to 26/11/2025\""
 
 #: urpm/cli/main.py:2722
-msgid "N (last N transactions), or \"to N\" (to transaction #N), or \"to DATE\""
+msgid ""
+"N (last N transactions), or \"to N\" (to transaction #N), or \"to DATE\""
 msgstr ""
 "N (letzte N Transaktionen), oder \"to N\" (bis Transaktion #N), oder \"to "
 "DATUM\""
@@ -2310,8 +2325,8 @@ msgstr "Rückgängig zu machende Transaktions-ID (Standard: letzte)"
 
 #: urpm/cli/main.py:2751
 msgid ""
-"Remove orphan deps from interrupted transactions (alias: autoremove "
-"--faildeps)"
+"Remove orphan deps from interrupted transactions (alias: autoremove --"
+"faildeps)"
 msgstr ""
 "Verwaiste Abhängigkeiten aus unterbrochenen Transaktionen entfernen (Alias: "
 "autoremove --faildeps)"
@@ -2474,8 +2489,8 @@ msgstr "Den Plan anzeigen, aber nichts anwenden"
 
 #: urpm/cli/main.py:2933
 msgid ""
-"Keep local media/servers not in the profile (default: replace — remove local"
-" extras)"
+"Keep local media/servers not in the profile (default: replace — remove local "
+"extras)"
 msgstr ""
 "Lokale Medien und Server behalten, die nicht im Profil stehen (Vorgabe: "
 "ersetzen, also lokale Zusätze entfernen)"
@@ -2508,11 +2523,11 @@ msgstr ""
 msgid ""
 "Non-interactive mode : preserve hardware-specific packages (DKMS modules, "
 "X11 drivers, guest tools, firmware, microcode) even when they are absent "
-"from the source profile.  In interactive mode the same protection is already"
-" offered as a Y-default prompt ; this flag is the ``--auto`` counterpart.  "
-"Prevents the classic « cloned profile removes the target machine's vboxvideo"
-" / iwlwifi / nvidia driver, distupgrade brings a new kernel, no DKMS "
-"rebuild, graphics stack breaks » failure."
+"from the source profile.  In interactive mode the same protection is already "
+"offered as a Y-default prompt ; this flag is the ``--auto`` counterpart.  "
+"Prevents the classic « cloned profile removes the target machine's "
+"vboxvideo / iwlwifi / nvidia driver, distupgrade brings a new kernel, no "
+"DKMS rebuild, graphics stack breaks » failure."
 msgstr ""
 "Nicht interaktiver Modus: hardwarespezifische Pakete behalten (DKMS-Module, "
 "X11-Treiber, Gasterweiterungen, Firmware, Microcode), auch wenn sie im "
@@ -2569,8 +2584,7 @@ msgstr "Von der Sperrliste zu entfernender Peer-Host"
 
 #: urpm/cli/main.py:3028
 msgid "Delete RPMs downloaded from a peer (use after blacklist)"
-msgstr ""
-"Von einem Peer heruntergeladene RPMs löschen (nach Sperrung verwenden)"
+msgstr "Von einem Peer heruntergeladene RPMs löschen (nach Sperrung verwenden)"
 
 #: urpm/cli/main.py:3030
 msgid "Peer host to clean"
@@ -2600,8 +2614,7 @@ msgstr "AppStream-Katalog aus der Paketdatenbank generieren"
 
 #: urpm/cli/main.py:3063
 #, python-brace-format
-msgid ""
-"Output file (default: /var/cache/swcatalog/xml/mageia-{version}.xml.gz)"
+msgid "Output file (default: /var/cache/swcatalog/xml/mageia-{version}.xml.gz)"
 msgstr ""
 "Ausgabedatei (Standard: /var/cache/swcatalog/xml/mageia-{version}.xml.gz)"
 
@@ -2686,7 +2699,7 @@ msgstr "Unterbrochen"
 #: urpm/cli/main.py:3631 urpm/cli/commands/install.py:258
 #: urpm/cli/commands/install.py:261 urpm/cli/commands/install.py:1244
 #: urpm/cli/commands/install.py:1247 urpm/cli/commands/history.py:641
-#: urpm/cli/commands/config.py:480 urpm/cli/commands/build.py:2155
+#: urpm/cli/commands/config.py:480 urpm/cli/commands/build.py:2169
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "Fehler: {error}"
@@ -2729,8 +2742,7 @@ msgstr[1] "Die Sperren auf {holds} verhindern die Installation von {targets}."
 #, python-brace-format
 msgid "The hold on {holds} blocks the upgrade of {targets}."
 msgid_plural "The holds on {holds} block the upgrade of {targets}."
-msgstr[0] ""
-"Die Sperre auf {holds} verhindert die Aktualisierung von {targets}."
+msgstr[0] "Die Sperre auf {holds} verhindert die Aktualisierung von {targets}."
 msgstr[1] ""
 "Die Sperren auf {holds} verhindern die Aktualisierung von {targets}."
 
@@ -2860,7 +2872,7 @@ msgstr "Ungültige Wahl"
 #: urpm/cli/commands/distupgrade.py:568 urpm/cli/commands/distupgrade.py:793
 #: urpm/cli/commands/distupgrade.py:810 urpm/cli/commands/distupgrade.py:834
 #: urpm/cli/commands/system.py:720 urpm/cli/commands/system.py:776
-#: urpm/cli/commands/system.py:811 urpm/cli/commands/media.py:1897
+#: urpm/cli/commands/system.py:811 urpm/cli/commands/media.py:1902
 #: urpm/cli/commands/cleanup.py:288
 msgid ""
 "\n"
@@ -2914,8 +2926,7 @@ msgstr "Fehler: Signaturprüfung für {path} fehlgeschlagen"
 
 #: urpm/cli/commands/install.py:317 urpm/cli/commands/upgrade.py:107
 msgid "  Use --nosignature to skip verification (not recommended)"
-msgstr ""
-" --nosignature verwenden, um Prüfung zu überspringen (nicht empfohlen)"
+msgstr " --nosignature verwenden, um Prüfung zu überspringen (nicht empfohlen)"
 
 #: urpm/cli/commands/install.py:356
 #, python-brace-format
@@ -2932,7 +2943,7 @@ msgstr "Lokale RPM-Dateien ({count}):"
 #: urpm/cli/commands/upgrade.py:340 urpm/cli/commands/distupgrade.py:796
 #: urpm/cli/commands/distupgrade.py:813 urpm/cli/commands/distupgrade.py:837
 #: urpm/cli/commands/system.py:723 urpm/cli/commands/system.py:779
-#: urpm/cli/commands/media.py:1894 urpm/cli/commands/server.py:928
+#: urpm/cli/commands/media.py:1899 urpm/cli/commands/server.py:928
 #: urpm/cli/commands/cleanup.py:285 urpm/cli/helpers/hold.py:125
 msgid "Aborted."
 msgstr "Abgebrochen."
@@ -2943,7 +2954,7 @@ msgid "Packages not found ({count}):"
 msgstr "Pakete nicht gefunden ({count}):"
 
 #: urpm/cli/commands/install.py:474 urpm/cli/commands/history.py:143
-#: urpm/cli/commands/mirror.py:521 urpm/cli/helpers/failure_report.py:72
+#: urpm/cli/commands/mirror.py:525 urpm/cli/helpers/failure_report.py:72
 #, python-brace-format
 msgid "... and {count} more"
 msgstr "... und {count} weitere"
@@ -2954,11 +2965,11 @@ msgstr "Das oder die angeforderten Pakete können nicht installiert werden:"
 
 #: urpm/cli/commands/install.py:505
 msgid ""
-"Retry in partial mode (skip the unsolvable request(s) and install the rest) "
-"? [y/N] "
+"Retry in partial mode (skip the unsolvable request(s) and install the "
+"rest) ? [y/N] "
 msgstr ""
-"Im Teilmodus erneut versuchen (die unlösbaren Anforderungen überspringen und"
-" den Rest installieren)? [j/N] "
+"Im Teilmodus erneut versuchen (die unlösbaren Anforderungen überspringen und "
+"den Rest installieren)? [j/N] "
 
 #: urpm/cli/commands/install.py:629
 #, python-brace-format
@@ -2985,11 +2996,11 @@ msgstr "Empfohlene Pakete installieren? [J/n] "
 #: urpm/cli/commands/install.py:689 urpm/cli/commands/install.py:702
 #: urpm/cli/commands/install.py:875 urpm/cli/commands/media.py:592
 #: urpm/cli/commands/media.py:1014 urpm/cli/commands/media.py:1214
-#: urpm/cli/commands/media.py:1246 urpm/cli/commands/media.py:2790
-#: urpm/cli/commands/cache.py:104 urpm/cli/commands/history.py:298
+#: urpm/cli/commands/media.py:1246 urpm/cli/commands/media.py:2795
+#: urpm/cli/commands/cache.py:106 urpm/cli/commands/history.py:298
 #: urpm/cli/commands/history.py:763 urpm/cli/commands/config.py:535
 #: urpm/cli/commands/peer.py:206 urpm/cli/commands/cleanup.py:1041
-#: urpm/cli/commands/build.py:1102 urpm/cli/helpers/suggests.py:141
+#: urpm/cli/commands/build.py:1114 urpm/cli/helpers/suggests.py:141
 #: urpm/cli/helpers/suggests.py:158
 msgid ""
 "\n"
@@ -3067,12 +3078,12 @@ msgstr ""
 
 #: urpm/cli/commands/install.py:872 urpm/cli/commands/media.py:589
 #: urpm/cli/commands/media.py:1011 urpm/cli/commands/media.py:1217
-#: urpm/cli/commands/media.py:1249 urpm/cli/commands/media.py:2787
-#: urpm/cli/commands/cache.py:101 urpm/cli/commands/cache.py:314
+#: urpm/cli/commands/media.py:1249 urpm/cli/commands/media.py:2792
+#: urpm/cli/commands/cache.py:103 urpm/cli/commands/cache.py:328
 #: urpm/cli/commands/history.py:295 urpm/cli/commands/history.py:760
 #: urpm/cli/commands/config.py:532 urpm/cli/commands/peer.py:203
 #: urpm/cli/commands/depends.py:112 urpm/cli/commands/cleanup.py:1038
-#: urpm/cli/commands/build.py:1106 urpm/cli/helpers/alternatives.py:424
+#: urpm/cli/commands/build.py:1118 urpm/cli/helpers/alternatives.py:424
 #: urpm/cli/helpers/alternatives.py:564 urpm/cli/helpers/alternatives.py:949
 #: urpm/cli/helpers/alternatives.py:1048 urpm/cli/helpers/alternatives.py:1117
 msgid "Aborted"
@@ -3147,7 +3158,8 @@ msgid ""
 "Packages downloaded to cache. Use 'urpm install' to install them later."
 msgstr ""
 "\n"
-"Pakete in den Cache heruntergeladen. Verwenden Sie 'urpm install', um sie später zu installieren."
+"Pakete in den Cache heruntergeladen. Verwenden Sie 'urpm install', um sie "
+"später zu installieren."
 
 #: urpm/cli/commands/install.py:1004
 msgid "No packages to install"
@@ -3156,8 +3168,7 @@ msgstr "Keine Pakete zum Installieren"
 #: urpm/cli/commands/install.py:1029
 #, python-brace-format
 msgid ""
-"System restart required ({packages}) — triggers will run in synchronous "
-"mode."
+"System restart required ({packages}) — triggers will run in synchronous mode."
 msgstr ""
 "Systemneustart erforderlich ({packages}) — Trigger werden im synchronen "
 "Modus ausgeführt."
@@ -3209,8 +3220,8 @@ msgstr " ... (+{count} weitere)"
 #: urpm/cli/commands/install.py:1340
 #, python-brace-format
 msgid ""
-"Skipping {count} NEVRA(s) not found in the peer's pool (mirror divergence or"
-" disabled testing repos):"
+"Skipping {count} NEVRA(s) not found in the peer's pool (mirror divergence or "
+"disabled testing repos):"
 msgstr ""
 "{count} NEVRA(s) übersprungen, im Pool des Peers nicht gefunden (Mirror-"
 "Divergenz oder deaktivierte Testing-Repos):"
@@ -3295,8 +3306,7 @@ msgstr "Fehler: rpm -i ist für {srpm} fehlgeschlagen"
 
 #: urpm/cli/commands/install.py:1582
 #, python-brace-format
-msgid ""
-"  Extracted {specs} spec file(s) and {sources} source file(s) to {dest}"
+msgid "  Extracted {specs} spec file(s) and {sources} source file(s) to {dest}"
 msgstr ""
 "  {specs} Spec-Datei(en) und {sources} Quelldatei(en) nach {dest} entpackt"
 
@@ -3398,8 +3408,8 @@ msgstr "Unterbrechung angefordert – aktuelles Paket wird abgeschlossen..."
 #: urpm/cli/commands/remove.py:223
 msgid "Press Ctrl+C again to force abort (may leave system inconsistent)"
 msgstr ""
-"Drücken Sie erneut Strg+C, um Abbruch zu erzwingen (System kann inkonsistent"
-" bleiben)"
+"Drücken Sie erneut Strg+C, um Abbruch zu erzwingen (System kann inkonsistent "
+"bleiben)"
 
 #: urpm/cli/commands/remove.py:230
 #, python-brace-format
@@ -3425,8 +3435,7 @@ msgstr " Warte auf Sperre... (Strg+C zum Abbrechen)"
 #: urpm/cli/commands/remove.py:330 urpm/cli/commands/history.py:354
 #: urpm/cli/commands/history.py:546 urpm/cli/commands/history.py:819
 #: urpm/cli/commands/cleanup.py:376 urpm/cli/commands/cleanup.py:622
-#: urpm/cli/commands/cleanup.py:1150
-#: urpm/cli/commands/_install_pipeline.py:209
+#: urpm/cli/commands/cleanup.py:1150 urpm/cli/commands/_install_pipeline.py:209
 msgid "done"
 msgstr "fertig"
 
@@ -3537,7 +3546,7 @@ msgstr ""
 "\n"
 "Upgrade fortsetzen? [j/N] "
 
-#: urpm/cli/commands/upgrade.py:384 urpm/cli/commands/mirror.py:474
+#: urpm/cli/commands/upgrade.py:384 urpm/cli/commands/mirror.py:478
 #, python-brace-format
 msgid "Downloading {count} package..."
 msgid_plural "Downloading {count} packages..."
@@ -3555,7 +3564,8 @@ msgid ""
 "Packages downloaded to cache. Use 'urpm upgrade' to install them later."
 msgstr ""
 "\n"
-"Pakete in den Cache heruntergeladen. Verwenden Sie 'urpm upgrade', um sie später zu installieren."
+"Pakete in den Cache heruntergeladen. Verwenden Sie 'urpm upgrade', um sie "
+"später zu installieren."
 
 #: urpm/cli/commands/upgrade.py:525
 #, python-brace-format
@@ -3606,8 +3616,8 @@ msgstr "Systemaktualisierung wird ab Stufe „{stage}“ fortgesetzt …"
 
 #: urpm/cli/commands/distupgrade.py:143
 msgid ""
-"cannot resume : ``.state`` lacks ``version_to``.  Run ``urpm distupgrade "
-"--abort`` and start over."
+"cannot resume : ``.state`` lacks ``version_to``.  Run ``urpm distupgrade --"
+"abort`` and start over."
 msgstr ""
 "Fortsetzen nicht möglich : in ``.state`` fehlt ``version_to``.  ``urpm "
 "distupgrade --abort`` ausführen und neu beginnen."
@@ -3616,8 +3626,7 @@ msgstr ""
 #, python-brace-format
 msgid "  re-entering ``_cmd_run_to`` — skipping {parts} (already done)"
 msgstr ""
-"  Wiedereintritt in ``_cmd_run_to`` — {parts} übersprungen (bereits "
-"erledigt)"
+"  Wiedereintritt in ``_cmd_run_to`` — {parts} übersprungen (bereits erledigt)"
 
 #: urpm/cli/commands/distupgrade.py:168
 #, python-brace-format
@@ -3722,8 +3731,8 @@ msgstr ""
 
 #: urpm/cli/commands/distupgrade.py:422
 msgid ""
-"  No skipped-jobs record either — this is a resolver anomaly.  Please report"
-" with the output of :"
+"  No skipped-jobs record either — this is a resolver anomaly.  Please report "
+"with the output of :"
 msgstr ""
 "  Auch kein Eintrag über übersprungene Jobs — das ist eine Anomalie des "
 "Auflösers.  Bitte mit der Ausgabe von Folgendem melden :"
@@ -3802,8 +3811,8 @@ msgstr "Stufe 0 abgeschlossen : aktuell={cur}, Ziel={tgt}."
 #: urpm/cli/commands/distupgrade.py:654
 #, python-brace-format
 msgid ""
-"Stage 1 complete : {n_new} target catalogue(s) inserted (ephemeral — DB will"
-" be restored)."
+"Stage 1 complete : {n_new} target catalogue(s) inserted (ephemeral — DB will "
+"be restored)."
 msgstr ""
 "Stage 1 abgeschlossen : {n_new} Zielkataloge eingefügt (ephemer — DB wird "
 "wiederhergestellt)."
@@ -3858,8 +3867,8 @@ msgstr "  Ziel : mga{tgt} (Quelle : mga{cur})"
 #: urpm/cli/commands/distupgrade.py:784
 #, python-brace-format
 msgid ""
-"Could not verify target release maturity : {err}. Cannot tell if mga{tgt} is"
-" stable or still in Alpha / Beta / RC."
+"Could not verify target release maturity : {err}. Cannot tell if mga{tgt} is "
+"stable or still in Alpha / Beta / RC."
 msgstr ""
 "Konnte Zielrelease-Reife nicht überprüfen : {err}. Es ist nicht klar, ob "
 "mga{tgt} stabil oder noch in Alpha / Beta / RC ist."
@@ -3872,8 +3881,8 @@ msgstr "Ohne Reifeprüfung fortfahren ? [j/N] "
 #, python-brace-format
 msgid ""
 "WARNING : target mga{tgt} advertises `branch={br}` on its mirror — not "
-"`Official`.  This release is not yet stable (Cauldron / Alpha / Beta / RC) ;"
-" distupgrading now may hit breakage a final release would fix."
+"`Official`.  This release is not yet stable (Cauldron / Alpha / Beta / RC) ; "
+"distupgrading now may hit breakage a final release would fix."
 msgstr ""
 "WARNUNG : Ziel mga{tgt} meldet `branch={br}` auf seinem Spiegel — nicht "
 "`Official`.  Diese Release ist noch nicht stabil (Cauldron / Alpha / Beta / "
@@ -3909,9 +3918,8 @@ msgid ""
 "  Bringing the source release up to date first (applies pending mga N "
 "updates ; can take a few minutes on a stale system)..."
 msgstr ""
-"  Bringe zuerst die Quell-Release auf den neuesten Stand (wendet ausstehende"
-" mga-N-Updates an ; kann bei einem veralteten System einige Minuten "
-"dauern)..."
+"  Bringe zuerst die Quell-Release auf den neuesten Stand (wendet ausstehende "
+"mga-N-Updates an ; kann bei einem veralteten System einige Minuten dauern)..."
 
 # distupgrade i18n restore (idempotent)
 #: urpm/cli/commands/distupgrade.py:857
@@ -3928,8 +3936,8 @@ msgid ""
 "  Phase A : {n} pending mga N update(s) to install first (download {dl}, "
 "installed footprint {inst})."
 msgstr ""
-"  Phase A : {n} ausstehende mga-N-Update(s) zuerst zu installieren (Download"
-" {dl}, installierte Größe {inst})."
+"  Phase A : {n} ausstehende mga-N-Update(s) zuerst zu installieren (Download "
+"{dl}, installierte Größe {inst})."
 
 #: urpm/cli/commands/distupgrade.py:871
 #, python-brace-format
@@ -3938,16 +3946,16 @@ msgstr "Phase-A-Upgrade ({count} Pakete)"
 
 #: urpm/cli/commands/distupgrade.py:912
 msgid ""
-"Bringing the machine up to date replaced a package the running system cannot"
-" swap while it runs."
+"Bringing the machine up to date replaced a package the running system cannot "
+"swap while it runs."
 msgstr ""
 "Beim Aktualisieren der Maschine wurde ein Paket ersetzt, das das laufende "
 "System im Betrieb nicht austauschen kann."
 
 #: urpm/cli/commands/distupgrade.py:915
 msgid ""
-"Nothing of the new release has been installed and no repository has changed,"
-" so rebooting now costs nothing."
+"Nothing of the new release has been installed and no repository has changed, "
+"so rebooting now costs nothing."
 msgstr ""
 "Von der neuen Veröffentlichung wurde nichts installiert und keine "
 "Paketquelle geändert — ein Neustart kostet jetzt nichts."
@@ -4026,8 +4034,8 @@ msgstr[1] ""
 #: urpm/cli/commands/distupgrade.py:1035
 #, python-brace-format
 msgid ""
-"  Third-party repositories with no mga{tgt} counterpart (will be unavailable"
-" after the upgrade) :"
+"  Third-party repositories with no mga{tgt} counterpart (will be unavailable "
+"after the upgrade) :"
 msgstr ""
 "  Drittanbieter-Repositories ohne mga{tgt}-Entsprechung (nach dem Upgrade "
 "nicht mehr verfügbar) :"
@@ -4071,14 +4079,14 @@ msgid ""
 "distupgrade cancelled at the Stage 2 prompt — nothing downloaded, state not "
 "persisted.  Re-run to re-solve."
 msgstr ""
-"Distupgrade an der Stage-2-Bestätigung abgebrochen — nichts heruntergeladen,"
-" kein Zustand gespeichert.  Erneut ausführen zum Neuauflösen."
+"Distupgrade an der Stage-2-Bestätigung abgebrochen — nichts heruntergeladen, "
+"kein Zustand gespeichert.  Erneut ausführen zum Neuauflösen."
 
 #: urpm/cli/commands/distupgrade.py:1173
 #, python-brace-format
 msgid ""
-"{n} critical package(s) would be missing once the core transaction commits :"
-" {names}"
+"{n} critical package(s) would be missing once the core transaction commits : "
+"{names}"
 msgstr ""
 "{n} kritische(s) Paket(e) würden nach der Kern-Transaktion fehlen : {names}"
 
@@ -4088,15 +4096,14 @@ msgid ""
 "urpm restarts under the newly installed rpm and python at that point, and "
 "cannot without them.  The {target} repositories have to provide each one."
 msgstr ""
-"urpm startet an dieser Stelle unter dem neu installierten rpm und python neu"
-" und kann das ohne sie nicht.  Die {target}-Repositories müssen jedes davon "
+"urpm startet an dieser Stelle unter dem neu installierten rpm und python neu "
+"und kann das ohne sie nicht.  Die {target}-Repositories müssen jedes davon "
 "bereitstellen."
 
 #: urpm/cli/commands/distupgrade.py:1197
 #, python-brace-format
 msgid "{n_dl} downloaded ({sources}, {n_cached} from cache) in {time}"
-msgstr ""
-"{n_dl} heruntergeladen ({sources}, {n_cached} aus dem Cache) in {time}"
+msgstr "{n_dl} heruntergeladen ({sources}, {n_cached} aus dem Cache) in {time}"
 
 #: urpm/cli/commands/distupgrade.py:1205
 #, python-brace-format
@@ -4154,8 +4161,8 @@ msgstr "Kein Aktualisierungsstatus auf der Platte : nichts fortzusetzen."
 
 #: urpm/cli/commands/distupgrade.py:1438
 msgid ""
-"no Tx B plan persisted : nothing to install in phase B.  Continuing to Stage"
-" 4."
+"no Tx B plan persisted : nothing to install in phase B.  Continuing to Stage "
+"4."
 msgstr ""
 "Kein Tx-B-Plan gespeichert : in Phase B ist nichts zu installieren.  Weiter "
 "zu Stufe 4."
@@ -4197,11 +4204,10 @@ msgstr "    (+ {n} weitere — siehe `urpm history --scriptlets`)"
 
 #: urpm/cli/commands/distupgrade.py:1544
 #, python-brace-format
-msgid ""
-".rpmnew files ({n}) - config files where mga {tgt} ships a new default:"
+msgid ".rpmnew files ({n}) - config files where mga {tgt} ships a new default:"
 msgstr ""
-".rpmnew-Dateien ({n}) - Konfigurationsdateien, für die mga {tgt} einen neuen"
-" Standard mitliefert :"
+".rpmnew-Dateien ({n}) - Konfigurationsdateien, für die mga {tgt} einen neuen "
+"Standard mitliefert :"
 
 #: urpm/cli/commands/distupgrade.py:1550
 msgid "    Review each with :  vimdiff <file> <file>.rpmnew"
@@ -4218,8 +4224,8 @@ msgid ""
 "    Most are SONAME-versioned libs waiting for a mga{tgt} rebuild — kept "
 "intentionally."
 msgstr ""
-"    Die meisten sind SONAME-versionierte Libs, die auf einen "
-"mga{tgt}-Rebuild warten — absichtlich behalten."
+"    Die meisten sind SONAME-versionierte Libs, die auf einen mga{tgt}-"
+"Rebuild warten — absichtlich behalten."
 
 #: urpm/cli/commands/distupgrade.py:1563
 msgid "    Review orphan candidates with :  urpm autoremove --show-all"
@@ -4231,8 +4237,7 @@ msgid "Third-party media without a mga{tgt} equivalent ({n}) - disabled:"
 msgstr "Drittanbieter-Medien ohne mga{tgt}-Entsprechung ({n}) - deaktiviert :"
 
 #: urpm/cli/commands/distupgrade.py:1581
-msgid ""
-"    Wait for a maintainer rebuild, or `urpm media remove <short_name>`."
+msgid "    Wait for a maintainer rebuild, or `urpm media remove <short_name>`."
 msgstr ""
 "    Warten Sie auf einen Maintainer-Rebuild oder `urpm media remove "
 "<short_name>`."
@@ -4240,11 +4245,11 @@ msgstr ""
 #: urpm/cli/commands/distupgrade.py:1587
 #, python-brace-format
 msgid ""
-"Old mga{src} repositories replaced by their mga{tgt} counterpart ({n}) - now"
-" obsolete:"
+"Old mga{src} repositories replaced by their mga{tgt} counterpart ({n}) - now "
+"obsolete:"
 msgstr ""
-"Alte mga{src}-Repositories, die durch ihr mga{tgt}-Gegenstück ersetzt wurden"
-" ({n}) - jetzt obsolet :"
+"Alte mga{src}-Repositories, die durch ihr mga{tgt}-Gegenstück ersetzt wurden "
+"({n}) - jetzt obsolet :"
 
 #: urpm/cli/commands/distupgrade.py:1618
 msgid ""
@@ -4267,8 +4272,8 @@ msgstr "{n} verwaiste Pakete nach dem distupgrade erkannt."
 
 #: urpm/cli/commands/distupgrade.py:1664
 msgid ""
-"  A mix of previous-release relics (safe to remove), SONAME sublibs (usually"
-" safe), and user-facing packages worth reviewing one by one."
+"  A mix of previous-release relics (safe to remove), SONAME sublibs (usually "
+"safe), and user-facing packages worth reviewing one by one."
 msgstr ""
 "  Eine Mischung aus Überbleibseln der vorigen Release (gefahrlos "
 "entfernbar), SONAME-Unterbibliotheken (meist gefahrlos) und "
@@ -4280,22 +4285,20 @@ msgstr "  Jetzt die interaktive Sichtung starten? [j/N] "
 
 #: urpm/cli/commands/distupgrade.py:1675
 msgid "    Skipped ; run later with :  urpm autoremove --interactive"
-msgstr ""
-"    Übersprungen; später ausführen mit:  urpm autoremove --interactive"
+msgstr "    Übersprungen; später ausführen mit:  urpm autoremove --interactive"
 
 #: urpm/cli/commands/distupgrade.py:1700
 #, python-brace-format
 msgid ""
-"Interactive triage failed : {err}. Run manually with :  urpm autoremove "
-"--interactive"
+"Interactive triage failed : {err}. Run manually with :  urpm autoremove --"
+"interactive"
 msgstr ""
 "Interaktive Sichtung fehlgeschlagen : {err}. Von Hand ausführen mit :  urpm "
 "autoremove --interactive"
 
 #: urpm/cli/commands/distupgrade.py:1721
 #, python-brace-format
-msgid ""
-"  --yes / --auto : dropping the {n} old repositories without prompting."
+msgid "  --yes / --auto : dropping the {n} old repositories without prompting."
 msgstr ""
 "  --yes / --auto : die {n} alten Repositories werden ohne Rückfrage "
 "verworfen."
@@ -4410,8 +4413,7 @@ msgstr ""
 
 #: urpm/cli/commands/recover.py:51
 #, python-brace-format
-msgid ""
-"  transaction #{tid}: interrupted (rpmdb diverges from recorded intent)"
+msgid "  transaction #{tid}: interrupted (rpmdb diverges from recorded intent)"
 msgstr ""
 "  Transaktion Nr. {tid}: unterbrochen (die rpmdb weicht von der "
 "aufgezeichneten Absicht ab)"
@@ -4483,8 +4485,7 @@ msgstr "  Pakete"
 #: urpm/cli/commands/system.py:119
 #, python-brace-format
 msgid "    + install ({n} = {e} explicit + {d} deps + {b} BR)"
-msgstr ""
-"    + installieren ({n} = {e} explizite + {d} Abhängigkeiten + {b} BR)"
+msgstr "    + installieren ({n} = {e} explizite + {d} Abhängigkeiten + {b} BR)"
 
 #: urpm/cli/commands/system.py:133
 #, python-brace-format
@@ -4551,8 +4552,8 @@ msgstr "Lücke bei der Vorabprüfung erkannt"
 #: urpm/cli/commands/system.py:380
 #, python-brace-format
 msgid ""
-"  {n} package(s) in the profile are not in any enabled medium's pool (cannot"
-" be installed) :"
+"  {n} package(s) in the profile are not in any enabled medium's pool (cannot "
+"be installed) :"
 msgstr ""
 "  {n} Paket(e) des Profils sind in keinem Pool eines aktiven Mediums (nicht "
 "installierbar):"
@@ -4631,8 +4632,8 @@ msgstr "Sicherung des aktuellen Zustands nach {path} geschrieben"
 #: urpm/cli/commands/system.py:694
 #, python-brace-format
 msgid ""
-"Cannot write backup ({err}). Refusing to proceed. Re-run with --no-backup to"
-" override."
+"Cannot write backup ({err}). Refusing to proceed. Re-run with --no-backup to "
+"override."
 msgstr ""
 "Die Sicherung kann nicht geschrieben werden ({err}). Abbruch. Mit --no-"
 "backup erneut ausführen, um dies zu übergehen."
@@ -4664,8 +4665,8 @@ msgstr "Metadaten der neu hinzugefügten Medien werden synchronisiert..."
 msgid ""
 "  media sync returned {rc} — some packages may not resolve on install below"
 msgstr ""
-"  die Mediensynchronisation lieferte {rc}; einige Pakete lassen sich bei der"
-" folgenden Installation womöglich nicht auflösen"
+"  die Mediensynchronisation lieferte {rc}; einige Pakete lassen sich bei der "
+"folgenden Installation womöglich nicht auflösen"
 
 #: urpm/cli/commands/system.py:765
 msgid ""
@@ -4706,8 +4707,8 @@ msgstr "{n} Paket(e) werden installiert..."
 #: urpm/cli/commands/system.py:840
 #, python-brace-format
 msgid ""
-"install refused (exit {rc}) — dep conflict, insufficient space, or signature"
-" issue ; see the urpm output above."
+"install refused (exit {rc}) — dep conflict, insufficient space, or signature "
+"issue ; see the urpm output above."
 msgstr ""
 "Installation abgelehnt (Code {rc}): Abhängigkeitskonflikt, zu wenig Platz "
 "oder Signaturproblem; siehe die urpm-Ausgabe oben."
@@ -4715,8 +4716,7 @@ msgstr ""
 #: urpm/cli/commands/system.py:882
 msgid "  Waiting for background install to finish committing rpmdb..."
 msgstr ""
-"  Warte darauf, dass die Hintergrundinstallation die rpmdb fertig "
-"schreibt..."
+"  Warte darauf, dass die Hintergrundinstallation die rpmdb fertig schreibt..."
 
 #: urpm/cli/commands/system.py:899
 msgid ""
@@ -4749,11 +4749,11 @@ msgstr "{n} Paket(e) werden entfernt, die nicht mehr im Zielprofil stehen..."
 #: urpm/cli/commands/system.py:949
 #, python-brace-format
 msgid ""
-"erase refused (exit {rc}) — see urpm output above ; resolve manually then "
-"re-run."
+"erase refused (exit {rc}) — see urpm output above ; resolve manually then re-"
+"run."
 msgstr ""
-"Entfernen abgelehnt (Code {rc}): siehe die urpm-Ausgabe oben; von Hand lösen"
-" und erneut ausführen."
+"Entfernen abgelehnt (Code {rc}): siehe die urpm-Ausgabe oben; von Hand lösen "
+"und erneut ausführen."
 
 #: urpm/cli/commands/query.py:58
 msgid "All installed packages are available in configured media"
@@ -4811,12 +4811,12 @@ msgstr "Version:"
 msgid "Architecture:"
 msgstr "Architektur:"
 
-#: urpm/cli/commands/query.py:243 urpm/cli/commands/cache.py:21
-#: urpm/cli/commands/cache.py:187
+#: urpm/cli/commands/query.py:243 urpm/cli/commands/cache.py:20
+#: urpm/cli/commands/cache.py:198
 msgid "Size:"
 msgstr "Größe:"
 
-#: urpm/cli/commands/query.py:251 urpm/cli/commands/cache.py:25
+#: urpm/cli/commands/query.py:251 urpm/cli/commands/cache.py:24
 msgid "Media:"
 msgstr "Medium:"
 
@@ -4824,7 +4824,7 @@ msgstr "Medium:"
 msgid "Group:"
 msgstr "Gruppe:"
 
-#: urpm/cli/commands/query.py:256 urpm/cli/commands/media.py:1959
+#: urpm/cli/commands/query.py:256 urpm/cli/commands/media.py:1964
 msgid "Summary:"
 msgstr "Zusammenfassung:"
 
@@ -4878,8 +4878,8 @@ msgstr ""
 #: urpm/cli/commands/query.py:375
 #, python-brace-format
 msgid ""
-"Files: NEVRA '{nevra}' not found in '{name}'.files.xml.lzma (metadata drift;"
-" try 'urpm media update {name}')"
+"Files: NEVRA '{nevra}' not found in '{name}'.files.xml.lzma (metadata drift; "
+"try 'urpm media update {name}')"
 msgstr ""
 "Dateien: NEVRA „{nevra}“ nicht in „{name}“.files.xml.lzma gefunden "
 "(Metadaten-Abweichung; führen Sie „urpm media update {name}“ aus)"
@@ -5028,7 +5028,7 @@ msgid "{count} files hidden (use --show-all to see all)"
 msgstr ""
 "{count} Dateien ausgeblendet (verwenden Sie --show-all, um alle zu sehen)"
 
-#: urpm/cli/commands/media.py:154 urpm/cli/commands/cache.py:143
+#: urpm/cli/commands/media.py:154 urpm/cli/commands/cache.py:145
 #: urpm/cli/commands/appstream.py:91
 msgid "No media configured"
 msgstr "Keine Medien konfiguriert"
@@ -5038,7 +5038,7 @@ msgid "No enabled media (use --all to see disabled)"
 msgstr ""
 "Keine aktivierten Medien (verwenden Sie --all, um deaktivierte anzuzeigen)"
 
-#: urpm/cli/commands/media.py:177 urpm/cli/commands/media.py:2331
+#: urpm/cli/commands/media.py:177 urpm/cli/commands/media.py:2336
 msgid "[x]"
 msgstr "[x]"
 
@@ -5091,11 +5091,11 @@ msgstr "  urpm init --release cauldron:11  (expliziter Numeriker)"
 
 #: urpm/cli/commands/media.py:270
 msgid ""
-"  urpm init --mirrorlist "
-"'https://mirrors.mageia.org/api/mageia.10.x86_64.list'"
+"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
+"mageia.10.x86_64.list'"
 msgstr ""
-" urpm init --mirrorlist "
-"'https://mirrors.mageia.org/api/mageia.10.x86_64.list'"
+" urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
+"mageia.10.x86_64.list'"
 
 #: urpm/cli/commands/media.py:295
 msgid "Cannot determine Mageia version"
@@ -5214,9 +5214,9 @@ msgstr "Ziel-Numerikversion: {n} (aus {url} sondiert)"
 
 #: urpm/cli/commands/media.py:627
 msgid ""
-"Could not probe cauldron numeric — build/mkimage will fall back to "
-"/etc/mageia-release at read time.  Re-run with '--release cauldron:N' when "
-"online to set it explicitly."
+"Could not probe cauldron numeric — build/mkimage will fall back to /etc/"
+"mageia-release at read time.  Re-run with '--release cauldron:N' when online "
+"to set it explicitly."
 msgstr ""
 "Die Cauldron-Nummer konnte nicht ermittelt werden — build/mkimage greift "
 "beim Lesen auf /etc/mageia-release zurück.  Mit „--release cauldron:N“ "
@@ -5274,7 +5274,7 @@ msgstr ""
 msgid "  Syncing {name}..."
 msgstr " Synchronisiere {name}..."
 
-#: urpm/cli/commands/media.py:740 urpm/cli/commands/mirror.py:434
+#: urpm/cli/commands/media.py:740 urpm/cli/commands/mirror.py:438
 #, python-brace-format
 msgid "{count} package"
 msgid_plural "{count} packages"
@@ -5282,7 +5282,7 @@ msgstr[0] "{count} Paket"
 msgstr[1] "{count} Pakete"
 
 #: urpm/cli/commands/media.py:744 urpm/cli/commands/media.py:747
-#: urpm/cli/commands/media.py:2389 urpm/cli/commands/server.py:633
+#: urpm/cli/commands/media.py:2394 urpm/cli/commands/server.py:633
 #, python-brace-format
 msgid "failed: {error}"
 msgstr "fehlgeschlagen: {error}"
@@ -5291,16 +5291,17 @@ msgstr "fehlgeschlagen: {error}"
 #, python-brace-format
 msgid ""
 "\n"
-"Probing mirror availability for {n} disabled media ({s} mirrors, HEAD only, no download)..."
+"Probing mirror availability for {n} disabled media ({s} mirrors, HEAD only, "
+"no download)..."
 msgstr ""
 "\n"
-"Prüfe Spiegel-Verfügbarkeit für {n} deaktivierte Medien ({s} Spiegel, nur HEAD, kein Download)..."
+"Prüfe Spiegel-Verfügbarkeit für {n} deaktivierte Medien ({s} Spiegel, nur "
+"HEAD, kein Download)..."
 
 #: urpm/cli/commands/media.py:819
 #, python-brace-format
 msgid "{n}/{total} disabled media covered by at least one mirror"
-msgstr ""
-"{n}/{total} deaktivierte Medien von mindestens einem Spiegel abgedeckt"
+msgstr "{n}/{total} deaktivierte Medien von mindestens einem Spiegel abgedeckt"
 
 #: urpm/cli/commands/media.py:828
 #, python-brace-format
@@ -5337,8 +5338,7 @@ msgstr "Fehler: URL konnte nicht geparst werden: {url}"
 #: urpm/cli/commands/media.py:897
 #, python-brace-format
 msgid "Error: could not derive a name/short_name from URL: {url}"
-msgstr ""
-"Fehler: aus der URL ließ sich kein Name/Kurzbezeichner ableiten: {url}"
+msgstr "Fehler: aus der URL ließ sich kein Name/Kurzbezeichner ableiten: {url}"
 
 #: urpm/cli/commands/media.py:900
 msgid "Pass --name and --shortname explicitly to bypass the auto-generator."
@@ -5374,8 +5374,8 @@ msgstr "Fehler: URL nicht als offizielles Mageia-Medium erkannt"
 msgid ""
 "For official media, URL must contain: .../version/arch/media/class/type/"
 msgstr ""
-"Für offizielle Medien muss die URL enthalten: "
-".../version/arch/media/class/type/"
+"Für offizielle Medien muss die URL enthalten: .../version/arch/media/class/"
+"type/"
 
 #: urpm/cli/commands/media.py:938 urpm/cli/commands/media.py:1075
 msgid ""
@@ -5411,27 +5411,27 @@ msgstr "Fehler: Kein pubkey im Medium gefunden"
 msgid "Error: could not parse pubkey"
 msgstr "Fehler: pubkey konnte nicht geparst werden"
 
-#: urpm/cli/commands/media.py:994 urpm/cli/commands/media.py:2771
+#: urpm/cli/commands/media.py:994 urpm/cli/commands/media.py:2776
 #, python-brace-format
 msgid "  Key ID:      {keyid}"
 msgstr " Schlüssel-ID: {keyid}"
 
-#: urpm/cli/commands/media.py:998 urpm/cli/commands/media.py:2776
+#: urpm/cli/commands/media.py:998 urpm/cli/commands/media.py:2781
 #, python-brace-format
 msgid "  Fingerprint: {fingerprint}"
 msgstr " Fingerabdruck: {fingerprint}"
 
-#: urpm/cli/commands/media.py:1000 urpm/cli/commands/media.py:2779
+#: urpm/cli/commands/media.py:1000 urpm/cli/commands/media.py:2784
 #, python-brace-format
 msgid "  User ID:     {uid}"
 msgstr " Benutzer-ID: {uid}"
 
-#: urpm/cli/commands/media.py:1003 urpm/cli/commands/media.py:2782
+#: urpm/cli/commands/media.py:1003 urpm/cli/commands/media.py:2787
 #, python-brace-format
 msgid "  Key {keyid} already in keyring"
 msgstr " Schlüssel {keyid} bereits im Schlüsselbund"
 
-#: urpm/cli/commands/media.py:1009 urpm/cli/commands/media.py:2785
+#: urpm/cli/commands/media.py:1009 urpm/cli/commands/media.py:2790
 msgid ""
 "\n"
 "Import this key? [y/N] "
@@ -5439,19 +5439,19 @@ msgstr ""
 "\n"
 "Diesen Schlüssel importieren? [j/N] "
 
-#: urpm/cli/commands/media.py:1020 urpm/cli/commands/media.py:2794
+#: urpm/cli/commands/media.py:1020 urpm/cli/commands/media.py:2799
 #, python-brace-format
 msgid "  Key {keyid} imported"
 msgstr " Schlüssel {keyid} importiert"
 
-#: urpm/cli/commands/media.py:1022 urpm/cli/commands/media.py:2796
+#: urpm/cli/commands/media.py:1022 urpm/cli/commands/media.py:2801
 msgid "  Failed to import key"
 msgstr " Import des Schlüssels fehlgeschlagen"
 
 #: urpm/cli/commands/media.py:1039
 msgid ""
-"Error: media name {name!r} already taken by media #{id} ({existing}); pass a"
-" different --name"
+"Error: media name {name!r} already taken by media #{id} ({existing}); pass a "
+"different --name"
 msgstr ""
 "Fehler: Medienname {name!r} wird bereits von Medium #{id} ({existing}) "
 "verwendet; geben Sie ein anderes --name an"
@@ -5573,12 +5573,11 @@ msgid ""
 "or --distupgraded to remove migrated media only"
 msgstr ""
 "Medienname fehlt; geben Sie einen oder mehrere Namen an, oder --all, um "
-"alles zu entfernen, oder --distupgraded, um nur migrierte Medien zu "
-"entfernen"
+"alles zu entfernen, oder --distupgraded, um nur migrierte Medien zu entfernen"
 
 #: urpm/cli/commands/media.py:1263 urpm/cli/commands/media.py:1298
-#: urpm/cli/commands/media.py:1476 urpm/cli/commands/media.py:2013
-#: urpm/cli/commands/media.py:2107 urpm/cli/commands/media.py:2241
+#: urpm/cli/commands/media.py:1476 urpm/cli/commands/media.py:2018
+#: urpm/cli/commands/media.py:2112 urpm/cli/commands/media.py:2246
 #, python-brace-format
 msgid "Media '{name}' not found"
 msgstr "Medium '{name}' nicht gefunden"
@@ -5672,80 +5671,79 @@ msgid_plural "packages"
 msgstr[0] "Paket"
 msgstr[1] "Pakete"
 
-#: urpm/cli/commands/media.py:1609 urpm/cli/commands/media.py:1611
-#: urpm/cli/commands/media.py:1613
+#: urpm/cli/commands/media.py:1614 urpm/cli/commands/media.py:1616
+#: urpm/cli/commands/media.py:1618
 msgid "Total"
 msgstr "Gesamt"
 
-#: urpm/cli/commands/media.py:1609
+#: urpm/cli/commands/media.py:1614
 #, python-brace-format
 msgid "packages from {count} media in {elapsed} ({errors} errors)"
 msgstr "Pakete von {count} Medien in {elapsed} ({errors} Fehler)"
 
-#: urpm/cli/commands/media.py:1611
+#: urpm/cli/commands/media.py:1616
 #, python-brace-format
 msgid "all {count} media up-to-date in {elapsed}"
 msgstr "alle {count} Medien aktuell in {elapsed}"
 
-#: urpm/cli/commands/media.py:1613
+#: urpm/cli/commands/media.py:1618
 #, python-brace-format
 msgid "packages from {count} media in {elapsed}"
 msgstr "Pakete von {count} Medien in {elapsed}"
 
-#: urpm/cli/commands/media.py:1784 urpm/cli/commands/config.py:279
+#: urpm/cli/commands/media.py:1789 urpm/cli/commands/config.py:279
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "Datei nicht gefunden: {path}"
 
-#: urpm/cli/commands/media.py:1790
+#: urpm/cli/commands/media.py:1795
 #, python-brace-format
 msgid "Failed to parse {path}: {error}"
 msgstr "Parsen von {path} fehlgeschlagen: {error}"
 
-#: urpm/cli/commands/media.py:1794
+#: urpm/cli/commands/media.py:1799
 msgid "No media found in file"
 msgstr "Kein Medium in der Datei gefunden"
 
-#: urpm/cli/commands/media.py:1847
+#: urpm/cli/commands/media.py:1852
 msgid "Import from:"
 msgstr "Importieren von:"
 
-#: urpm/cli/commands/media.py:1848
+#: urpm/cli/commands/media.py:1853
 #, python-brace-format
-msgid ""
-"Found: {total} media ({direct} with URL, {mirrorlist} mirrorlist-based)"
+msgid "Found: {total} media ({direct} with URL, {mirrorlist} mirrorlist-based)"
 msgstr ""
 "Gefunden: {total} Medien ({direct} mit URL, {mirrorlist} mirrorlist-basiert)"
 
-#: urpm/cli/commands/media.py:1851
+#: urpm/cli/commands/media.py:1856
 #, python-brace-format
 msgid "Cannot resolve version for {n} mirrorlist media"
 msgstr "Kann Version für {n} mirrorlist-Medien nicht auflösen"
 
-#: urpm/cli/commands/media.py:1852
+#: urpm/cli/commands/media.py:1857
 msgid "    Pass --release <version> so the target Mageia version is known."
 msgstr ""
-"    Übergeben Sie --release <Version>, damit die Ziel-Mageia-Version bekannt"
-" ist."
+"    Übergeben Sie --release <Version>, damit die Ziel-Mageia-Version bekannt "
+"ist."
 
-#: urpm/cli/commands/media.py:1855
+#: urpm/cli/commands/media.py:1860
 msgid "Mirrorlist-based to add (server links via `urpm server autoconfig`):"
 msgstr ""
 "Mirrorlist-basiert hinzuzufügen (Server-Links via `urpm server autoconfig`):"
 
-#: urpm/cli/commands/media.py:1865
+#: urpm/cli/commands/media.py:1870
 msgid "To add:"
 msgstr "Hinzufügen:"
 
-#: urpm/cli/commands/media.py:1875
+#: urpm/cli/commands/media.py:1880
 msgid "To replace:"
 msgstr "Ersetzen:"
 
-#: urpm/cli/commands/media.py:1880
+#: urpm/cli/commands/media.py:1885
 msgid "Skipped (already exist):"
 msgstr "Übersprungen (bereits vorhanden):"
 
-#: urpm/cli/commands/media.py:1885
+#: urpm/cli/commands/media.py:1890
 msgid ""
 "\n"
 "Nothing to import"
@@ -5753,37 +5751,37 @@ msgstr ""
 "\n"
 "Nichts zu importieren"
 
-#: urpm/cli/commands/media.py:1892
+#: urpm/cli/commands/media.py:1897
 #, python-brace-format
 msgid "Import {count} media? [y/N] "
 msgstr "{count} Medien importieren? [j/N] "
 
-#: urpm/cli/commands/media.py:1912
+#: urpm/cli/commands/media.py:1917
 msgid "Replaced:"
 msgstr "Ersetzt:"
 
-#: urpm/cli/commands/media.py:1914 urpm/cli/commands/media.py:1923
-#: urpm/cli/commands/media.py:1956
+#: urpm/cli/commands/media.py:1919 urpm/cli/commands/media.py:1928
+#: urpm/cli/commands/media.py:1961
 msgid "Error:"
 msgstr "Fehler:"
 
-#: urpm/cli/commands/media.py:1921
+#: urpm/cli/commands/media.py:1926
 msgid "Added:"
 msgstr "Hinzugefügt:"
 
-#: urpm/cli/commands/media.py:1948
+#: urpm/cli/commands/media.py:1953
 msgid "Pending:"
 msgstr "Ausstehend:"
 
-#: urpm/cli/commands/media.py:1950
+#: urpm/cli/commands/media.py:1955
 msgid "Already present:"
 msgstr "Bereits vorhanden:"
 
-#: urpm/cli/commands/media.py:1952
+#: urpm/cli/commands/media.py:1957
 msgid "Skipped:"
 msgstr "Übersprungen:"
 
-#: urpm/cli/commands/media.py:1960
+#: urpm/cli/commands/media.py:1965
 #, python-brace-format
 msgid ""
 "{added} added, {mirrorlist} mirrorlist-based, {replaced} replaced, {errors} "
@@ -5792,7 +5790,7 @@ msgstr ""
 "{added} hinzugefügt, {mirrorlist} mirrorlist-basiert, {replaced} ersetzt, "
 "{errors} Fehler"
 
-#: urpm/cli/commands/media.py:1967
+#: urpm/cli/commands/media.py:1972
 #, python-brace-format
 msgid ""
 "Next step: run 'urpm server autoconfig' to attach servers to the {n} "
@@ -5801,12 +5799,12 @@ msgstr ""
 "Nächster Schritt: führen Sie 'urpm server autoconfig' aus, um Server an die "
 "{n} mirrorlist-basierten Medien anzuhängen"
 
-#: urpm/cli/commands/media.py:1980
+#: urpm/cli/commands/media.py:1985
 #, python-brace-format
 msgid "Probing {count} servers..."
 msgstr "Prüfe {count} Server..."
 
-#: urpm/cli/commands/media.py:1992
+#: urpm/cli/commands/media.py:1997
 msgid ""
 "\n"
 "Run 'urpm media update' to fetch package lists"
@@ -5814,68 +5812,67 @@ msgstr ""
 "\n"
 "Führen Sie 'urpm media update' aus, um Paketlisten zu holen"
 
-#: urpm/cli/commands/media.py:2008
+#: urpm/cli/commands/media.py:2013
 msgid "Media name required"
 msgstr "Medienname erforderlich"
 
-#: urpm/cli/commands/media.py:2031
+#: urpm/cli/commands/media.py:2036
 #, python-brace-format
 msgid "Invalid replication policy: {policy}"
 msgstr "Ungültige Replikationsrichtlinie: {policy}"
 
-#: urpm/cli/commands/media.py:2032
+#: urpm/cli/commands/media.py:2037
 msgid "Valid values: none, on_demand, seed"
 msgstr "Gültige Werte: none, on_demand, seed"
 
-#: urpm/cli/commands/media.py:2055 urpm/cli/commands/mirror.py:127
+#: urpm/cli/commands/media.py:2060 urpm/cli/commands/mirror.py:129
 #, python-brace-format
 msgid "Invalid size format: {size}"
 msgstr "Ungültiges Größenformat: {size}"
 
-#: urpm/cli/commands/media.py:2067
+#: urpm/cli/commands/media.py:2072
 msgid "No changes specified"
 msgstr "Keine Änderungen angegeben"
 
-#: urpm/cli/commands/media.py:2068
+#: urpm/cli/commands/media.py:2073
 msgid ""
 "Use --shared, --replication, --seeds, --quota, --retention or --priority"
 msgstr ""
-"Verwenden Sie --shared, --replication, --seeds, --quota, --retention oder "
-"--priority"
+"Verwenden Sie --shared, --replication, --seeds, --quota, --retention oder --"
+"priority"
 
-#: urpm/cli/commands/media.py:2091
+#: urpm/cli/commands/media.py:2096
 #, python-brace-format
 msgid "Updated '{name}':"
 msgstr "Aktualisiert '{name}':"
 
-#: urpm/cli/commands/media.py:2112
+#: urpm/cli/commands/media.py:2117
 #, python-brace-format
 msgid "Media '{name}' has replication_policy='{policy}', not 'seed'"
 msgstr "Medium '{name}' hat replication_policy='{policy}', nicht 'seed'"
 
-#: urpm/cli/commands/media.py:2113
+#: urpm/cli/commands/media.py:2118
 msgid ""
-"Use: urpm media set <name> --replication=seed "
-"--seeds=INSTALL,CAT_PLASMA5,..."
+"Use: urpm media set <name> --replication=seed --seeds=INSTALL,CAT_PLASMA5,..."
 msgstr ""
-"Verwenden Sie: urpm media set <name> --replication=seed "
-"--seeds=INSTALL,CAT_PLASMA5,..."
+"Verwenden Sie: urpm media set <name> --replication=seed --"
+"seeds=INSTALL,CAT_PLASMA5,..."
 
-#: urpm/cli/commands/media.py:2145
+#: urpm/cli/commands/media.py:2150
 msgid "Invalid replication_seeds JSON in database"
 msgstr "Ungültiges replication_seeds-JSON in der Datenbank"
 
-#: urpm/cli/commands/media.py:2150
+#: urpm/cli/commands/media.py:2155
 #, python-brace-format
 msgid "Media: {name}"
 msgstr "Medium: {name}"
 
-#: urpm/cli/commands/media.py:2151
+#: urpm/cli/commands/media.py:2156
 #, python-brace-format
 msgid "Sections: {sections}"
 msgstr "Abschnitte: {sections}"
 
-#: urpm/cli/commands/media.py:2155
+#: urpm/cli/commands/media.py:2160
 #, python-brace-format
 msgid ""
 "\n"
@@ -5884,38 +5881,38 @@ msgstr ""
 "\n"
 "rpmsrate-raw nicht gefunden unter {path}"
 
-#: urpm/cli/commands/media.py:2156 urpm/cli/commands/mirror.py:305
+#: urpm/cli/commands/media.py:2161 urpm/cli/commands/mirror.py:309
 msgid "Install the meta-task package to enable seed-based replication"
 msgstr ""
 "Installieren Sie das meta-task-Paket, um seed-basierte Replikation zu "
 "aktivieren"
 
-#: urpm/cli/commands/media.py:2164 urpm/cli/commands/mirror.py:312
+#: urpm/cli/commands/media.py:2169 urpm/cli/commands/mirror.py:316
 #, python-brace-format
 msgid "Error parsing rpmsrate-raw: {error}"
 msgstr "Fehler beim Parsen von rpmsrate-raw: {error}"
 
-#: urpm/cli/commands/media.py:2178
+#: urpm/cli/commands/media.py:2183
 #, python-brace-format
 msgid "Packages from rpmsrate: {count}"
 msgstr "Pakete von rpmsrate: {count}"
 
-#: urpm/cli/commands/media.py:2185
+#: urpm/cli/commands/media.py:2190
 #, python-brace-format
 msgid "Matching in this media: {count}"
 msgstr "Übereinstimmungen in diesem Medium: {count}"
 
-#: urpm/cli/commands/media.py:2189
+#: urpm/cli/commands/media.py:2194
 #, python-brace-format
 msgid "Installed size (seeds only): {size} GB"
 msgstr "Installierte Größe (nur Seeds): {size} GB"
 
-#: urpm/cli/commands/media.py:2194
+#: urpm/cli/commands/media.py:2199
 #, python-brace-format
 msgid "{count} seeds not in media: {names}..."
 msgstr "{count} Seeds nicht im Medium: {names}..."
 
-#: urpm/cli/commands/media.py:2196
+#: urpm/cli/commands/media.py:2201
 msgid ""
 "\n"
 "Collecting dependencies..."
@@ -5923,165 +5920,164 @@ msgstr ""
 "\n"
 "Sammle Abhängigkeiten..."
 
-#: urpm/cli/commands/media.py:2205 urpm/cli/commands/mirror.py:344
+#: urpm/cli/commands/media.py:2210 urpm/cli/commands/mirror.py:348
 #, python-brace-format
 msgid "With dependencies: {count} packages"
 msgstr "Mit Abhängigkeiten: {count} Pakete"
 
-#: urpm/cli/commands/media.py:2207
+#: urpm/cli/commands/media.py:2212
 #, python-brace-format
 msgid "Estimated download: ~{download} GB (installed: {installed:.1f} GB)"
-msgstr ""
-"Geschätzter Download: ~{download} GB (installiert: {installed:.1f} GB)"
+msgstr "Geschätzter Download: ~{download} GB (installiert: {installed:.1f} GB)"
 
-#: urpm/cli/commands/media.py:2211
+#: urpm/cli/commands/media.py:2216
 #, python-brace-format
 msgid "  - Seeds: {seeds}, Dependencies: {deps}"
 msgstr " - Seeds: {seeds}, Abhängigkeiten: {deps}"
 
-#: urpm/cli/commands/media.py:2214
+#: urpm/cli/commands/media.py:2219
 #, python-brace-format
 msgid "Not found: {count} ({names}...)"
 msgstr "Nicht gefunden: {count} ({names}...)"
 
-#: urpm/cli/commands/media.py:2217
+#: urpm/cli/commands/media.py:2222
 #, python-brace-format
 msgid "Dependency collection failed: {error}"
 msgstr "Sammeln der Abhängigkeiten fehlgeschlagen: {error}"
 
-#: urpm/cli/commands/media.py:2223
+#: urpm/cli/commands/media.py:2228
 #, python-brace-format
 msgid "Example seed packages: {packages}..."
 msgstr "Beispiel-Seed-Pakete: {packages}..."
 
-#: urpm/cli/commands/media.py:2272
+#: urpm/cli/commands/media.py:2277
 #, python-brace-format
 msgid "Checking {count} servers..."
 msgstr "Prüfe {count} Server..."
 
-#: urpm/cli/commands/media.py:2316
+#: urpm/cli/commands/media.py:2321
 #, python-brace-format
 msgid "Added: {names}"
 msgstr "Hinzugefügt: {names}"
 
-#: urpm/cli/commands/media.py:2318
+#: urpm/cli/commands/media.py:2323
 #, python-brace-format
 msgid "Removed: {names}"
 msgstr "Entfernt: {names}"
 
-#: urpm/cli/commands/media.py:2320
+#: urpm/cli/commands/media.py:2325
 #, python-brace-format
 msgid "Skipped (media not available): {names}"
 msgstr "Übersprungen (Medium nicht verfügbar): {names}"
 
-#: urpm/cli/commands/media.py:2329
+#: urpm/cli/commands/media.py:2334
 #, python-brace-format
 msgid "Servers for '{name}':"
 msgstr "Server für '{name}':"
 
-#: urpm/cli/commands/media.py:2331
+#: urpm/cli/commands/media.py:2336
 msgid "[ ]"
 msgstr "[ ]"
 
-#: urpm/cli/commands/media.py:2334
+#: urpm/cli/commands/media.py:2339
 #, python-brace-format
 msgid "No servers linked to '{name}'"
 msgstr "Keine Server mit '{name}' verknüpft"
 
-#: urpm/cli/commands/media.py:2364
+#: urpm/cli/commands/media.py:2369
 #, python-brace-format
 msgid "Auto-configuring media for Mageia {release} ({arch})"
 msgstr "Autokonfiguration von Medien für Mageia {release} ({arch})"
 
-#: urpm/cli/commands/media.py:2384
+#: urpm/cli/commands/media.py:2389
 msgid "Fetching mirrorlist..."
 msgstr "Hole Mirrorliste..."
 
-#: urpm/cli/commands/media.py:2393
+#: urpm/cli/commands/media.py:2398
 msgid "no http/https mirrors found"
 msgstr "Keine http/https-Mirrors gefunden"
 
-#: urpm/cli/commands/media.py:2398
+#: urpm/cli/commands/media.py:2403
 #, python-brace-format
 msgid "{count} http(s) mirror"
 msgid_plural "{count} http(s) mirrors"
 msgstr[0] "{count} http(s)-Mirror"
 msgstr[1] "{count} http(s)-Mirrors"
 
-#: urpm/cli/commands/media.py:2401
+#: urpm/cli/commands/media.py:2406
 msgid "Testing mirror latency..."
 msgstr "Spiegellatenz wird getestet..."
 
-#: urpm/cli/commands/media.py:2432
+#: urpm/cli/commands/media.py:2437
 msgid "all mirrors unreachable"
 msgstr "Alle Mirrors unerreichbar"
 
-#: urpm/cli/commands/media.py:2439
+#: urpm/cli/commands/media.py:2444
 #, python-brace-format
 msgid "best: {latency:.0f}ms"
 msgstr "bester: {latency:.0f} ms"
 
-#: urpm/cli/commands/media.py:2483
+#: urpm/cli/commands/media.py:2488
 #, python-brace-format
 msgid "Failed to fetch catalogue: {error}"
 msgstr "Konnte Katalog nicht abrufen: {error}"
 
-#: urpm/cli/commands/media.py:2489
+#: urpm/cli/commands/media.py:2494
 #, python-brace-format
 msgid "Dry run — would attach {n} media from {n_mirrors} mirror(s):"
 msgstr "Testlauf — würde {n} Medien von {n_mirrors} Spiegel(n) anhängen:"
 
-#: urpm/cli/commands/media.py:2512
+#: urpm/cli/commands/media.py:2517
 #, python-brace-format
 msgid "  Skipping {url}: {exc}"
 msgstr "  Überspringe {url}: {exc}"
 
-#: urpm/cli/commands/media.py:2516
+#: urpm/cli/commands/media.py:2521
 #, python-brace-format
 msgid "  Skipping {url}: missing {field}"
 msgstr "  Überspringe {url}: {field} fehlt"
 
-#: urpm/cli/commands/media.py:2522
+#: urpm/cli/commands/media.py:2527
 #, python-brace-format
 msgid "  Added server: {name} ({lat:.0f}ms)"
 msgstr "  Server hinzugefügt: {name} ({lat:.0f}ms)"
 
-#: urpm/cli/commands/media.py:2536
+#: urpm/cli/commands/media.py:2541
 #, python-brace-format
 msgid "Added {servers} server(s), {added} new media, {relinked} re-linked"
 msgstr ""
 "{servers} Server hinzugefügt, {added} neue Medien, {relinked} neu verknüpft"
 
-#: urpm/cli/commands/media.py:2539 urpm/cli/commands/media.py:2879
+#: urpm/cli/commands/media.py:2544 urpm/cli/commands/media.py:2884
 msgid "Run 'urpm media update' to sync metadata"
 msgstr "Führen Sie 'urpm media update' aus, um Metadaten zu synchronisieren"
 
-#: urpm/cli/commands/media.py:2618
+#: urpm/cli/commands/media.py:2623
 #, python-brace-format
 msgid "Fetching media.cfg from {url}..."
 msgstr "Hole Mirrorliste von {url}..."
 
-#: urpm/cli/commands/media.py:2630
+#: urpm/cli/commands/media.py:2635
 msgid "media.cfg has no version — cannot proceed"
 msgstr "media.cfg hat keine Version — kann nicht fortfahren"
 
-#: urpm/cli/commands/media.py:2648
+#: urpm/cli/commands/media.py:2653
 msgid "No media found in media.cfg"
 msgstr "Kein Medium in der Datei gefunden"
 
-#: urpm/cli/commands/media.py:2656
+#: urpm/cli/commands/media.py:2661
 msgid "  Detected nonfree packages installed"
 msgstr "  nonfree-Pakete als installiert erkannt"
 
-#: urpm/cli/commands/media.py:2658
+#: urpm/cli/commands/media.py:2663
 msgid "  Detected tainted packages installed"
 msgstr "  tainted-Pakete als installiert erkannt"
 
-#: urpm/cli/commands/media.py:2660
+#: urpm/cli/commands/media.py:2665
 msgid "  Detected 32-bit packages installed"
 msgstr "  32-Bit-Pakete als installiert erkannt"
 
-#: urpm/cli/commands/media.py:2678
+#: urpm/cli/commands/media.py:2683
 #, python-brace-format
 msgid ""
 "Warning: these media are for Mageia {repo_ver}, this system runs Mageia "
@@ -6090,38 +6086,38 @@ msgstr ""
 "Warnung: diese Medien sind für Mageia {repo_ver}, dieses System läuft mit "
 "Mageia {local_ver}"
 
-#: urpm/cli/commands/media.py:2682
+#: urpm/cli/commands/media.py:2687
 msgid "  They will only be served to LAN peers, not used locally."
 msgstr "  Sie werden nur an LAN-Peers ausgeliefert, nicht lokal verwendet."
 
-#: urpm/cli/commands/media.py:2686
+#: urpm/cli/commands/media.py:2691
 #, python-brace-format
 msgid "Found {n} media for {branch} {version} ({arch}):"
 msgstr "{n} Medien für {branch} {version} ({arch}) gefunden:"
 
-#: urpm/cli/commands/media.py:2704 urpm/cli/commands/server.py:40
-#: urpm/cli/commands/server.py:1012 urpm/cli/commands/cache.py:204
-#: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:23
+#: urpm/cli/commands/media.py:2709 urpm/cli/commands/server.py:40
+#: urpm/cli/commands/server.py:1012 urpm/cli/commands/cache.py:215
+#: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:24
 msgid "enabled"
 msgstr "aktiviert"
 
-#: urpm/cli/commands/media.py:2704 urpm/cli/commands/server.py:42
-#: urpm/cli/commands/server.py:1014 urpm/cli/commands/cache.py:204
-#: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:23
+#: urpm/cli/commands/media.py:2709 urpm/cli/commands/server.py:42
+#: urpm/cli/commands/server.py:1014 urpm/cli/commands/cache.py:215
+#: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:24
 msgid "disabled"
 msgstr "deaktiviert"
 
-#: urpm/cli/commands/media.py:2714
+#: urpm/cli/commands/media.py:2719
 #, python-brace-format
 msgid "  ({n} source media hidden, use --sources to include)"
 msgstr "  ({n} Quell-Medien ausgeblendet, mit --sources einbeziehen)"
 
-#: urpm/cli/commands/media.py:2716
+#: urpm/cli/commands/media.py:2721
 #, python-brace-format
 msgid "  ({n} debug media hidden, use --debug to include)"
 msgstr "  ({n} Debug-Medien ausgeblendet, mit --debug einbeziehen)"
 
-#: urpm/cli/commands/media.py:2719
+#: urpm/cli/commands/media.py:2724
 msgid ""
 "\n"
 "Dry run — no changes made"
@@ -6129,29 +6125,29 @@ msgstr ""
 "\n"
 "(Trockenlauf – keine Änderungen vorgenommen)"
 
-#: urpm/cli/commands/media.py:2744
+#: urpm/cli/commands/media.py:2749
 msgid "--import-keys: no enabled media to sample a pubkey from"
 msgstr ""
 "--import-keys: kein aktiviertes Medium zum Abrufen eines öffentlichen "
 "Schlüssels"
 
-#: urpm/cli/commands/media.py:2753
+#: urpm/cli/commands/media.py:2758
 #, python-brace-format
 msgid "  {media}: could not fetch pubkey ({error})"
 msgstr ""
 "  {media}: öffentlicher Schlüssel konnte nicht abgerufen werden ({error})"
 
-#: urpm/cli/commands/media.py:2758
+#: urpm/cli/commands/media.py:2763
 #, python-brace-format
 msgid "  {media}: no pubkey published"
 msgstr "  {media}: kein öffentlicher Schlüssel veröffentlicht"
 
-#: urpm/cli/commands/media.py:2763
+#: urpm/cli/commands/media.py:2768
 #, python-brace-format
 msgid "  {media}: could not parse pubkey"
 msgstr "  {media}: öffentlicher Schlüssel konnte nicht ausgewertet werden"
 
-#: urpm/cli/commands/media.py:2770
+#: urpm/cli/commands/media.py:2775
 #, python-brace-format
 msgid ""
 "\n"
@@ -6160,27 +6156,27 @@ msgstr ""
 "\n"
 "Von {media} angekündigter Schlüssel:"
 
-#: urpm/cli/commands/media.py:2827
+#: urpm/cli/commands/media.py:2832
 #, python-brace-format
 msgid "Cannot determine {field} for media — {exc}"
 msgstr "Kann {field} für Medium nicht ermitteln — {exc}"
 
-#: urpm/cli/commands/media.py:2833
+#: urpm/cli/commands/media.py:2838
 #, python-brace-format
 msgid "  Server: {name} (new)"
 msgstr " Server hinzugefügt: {name}"
 
-#: urpm/cli/commands/media.py:2835
+#: urpm/cli/commands/media.py:2840
 #, python-brace-format
 msgid "  Server: {name} (existing)"
 msgstr "  Server: {name} (vorhanden)"
 
-#: urpm/cli/commands/media.py:2871
+#: urpm/cli/commands/media.py:2876
 #, python-brace-format
 msgid "{count} additional server-media links (MD5 verified)"
 msgstr "{count} zusätzliche Server-Medien-Verknüpfungen (MD5-verifiziert)"
 
-#: urpm/cli/commands/media.py:2876
+#: urpm/cli/commands/media.py:2881
 #, python-brace-format
 msgid ""
 "\n"
@@ -6189,62 +6185,62 @@ msgstr ""
 "\n"
 "{added} Medien hinzugefügt, {existed} existierten bereits"
 
-#: urpm/cli/commands/media.py:2917
+#: urpm/cli/commands/media.py:2922
 msgid "No disc is mounted."
 msgstr "Es ist keine Disc eingebunden."
 
-#: urpm/cli/commands/media.py:2919
+#: urpm/cli/commands/media.py:2924
 msgid ""
-"Insert the disc. On a desktop session it is mounted for you; otherwise mount"
-" it yourself, then run this command again."
+"Insert the disc. On a desktop session it is mounted for you; otherwise mount "
+"it yourself, then run this command again."
 msgstr ""
 "Legen Sie die Disc ein. In einer Desktop-Sitzung wird sie für Sie "
 "eingebunden; andernfalls binden Sie sie selbst ein und führen diesen Befehl "
 "erneut aus."
 
-#: urpm/cli/commands/media.py:2935
+#: urpm/cli/commands/media.py:2940
 #, python-brace-format
 msgid "{path}: not a Mageia media disc ({reason})"
 msgstr "{path}: keine Mageia-Mediendisc ({reason})"
 
-#: urpm/cli/commands/media.py:2939
+#: urpm/cli/commands/media.py:2944
 msgid "No mounted disc carries Mageia media."
 msgstr "Keine eingebundene Disc enthält Mageia-Medien."
 
-#: urpm/cli/commands/media.py:2944
+#: urpm/cli/commands/media.py:2949
 msgid "Several media discs are mounted; add them one at a time:"
 msgstr "Mehrere Mediendiscs sind eingebunden; fügen Sie sie einzeln hinzu:"
 
-#: urpm/cli/commands/media.py:2950
+#: urpm/cli/commands/media.py:2955
 #, python-brace-format
 msgid "{label}, Mageia {version} {arch}"
 msgstr "{label}, Mageia {version} {arch}"
 
-#: urpm/cli/commands/media.py:2955
+#: urpm/cli/commands/media.py:2960
 #, python-brace-format
 msgid "{name} at {path}"
 msgstr "{name} in {path}"
 
-#: urpm/cli/commands/media.py:2960
+#: urpm/cli/commands/media.py:2965
 msgid "Nothing written (--dry-run)."
 msgstr "Nichts geschrieben (--dry-run)."
 
-#: urpm/cli/commands/media.py:2970
+#: urpm/cli/commands/media.py:2975
 #, python-brace-format
 msgid "{name} created, served by this disc"
 msgstr "{name} angelegt, wird von dieser Disc bereitgestellt"
 
-#: urpm/cli/commands/media.py:2974
+#: urpm/cli/commands/media.py:2979
 #, python-brace-format
 msgid "{name} is now also served by this disc"
 msgstr "{name} wird jetzt auch von dieser Disc bereitgestellt"
 
-#: urpm/cli/commands/media.py:2977
+#: urpm/cli/commands/media.py:2982
 #, python-brace-format
 msgid "{name} skipped: {reason}"
 msgstr "{name} übersprungen: {reason}"
 
-#: urpm/cli/commands/media.py:2983
+#: urpm/cli/commands/media.py:2988
 msgid "Run 'urpm media update' to read the metadata off the disc"
 msgstr ""
 "Führen Sie 'urpm media update' aus, um die Metadaten von der Disc zu lesen"
@@ -6520,11 +6516,10 @@ msgstr "Kein Distributionsbaum: {url}"
 
 #: urpm/cli/commands/server.py:614
 msgid ""
-"Expected the http(s) URL of the directory holding "
-"media/media_info/media.cfg."
+"Expected the http(s) URL of the directory holding media/media_info/media.cfg."
 msgstr ""
-"Erwartet wird die http(s)-URL des Verzeichnisses, das "
-"media/media_info/media.cfg enthält."
+"Erwartet wird die http(s)-URL des Verzeichnisses, das media/media_info/"
+"media.cfg enthält."
 
 #: urpm/cli/commands/server.py:618
 #, python-brace-format
@@ -6537,8 +6532,8 @@ msgstr "leer"
 
 #: urpm/cli/commands/server.py:644
 msgid ""
-"The mirror API lists no mirror for this release.  That is what a release not"
-" yet published looks like, and what an archived one looks like too."
+"The mirror API lists no mirror for this release.  That is what a release not "
+"yet published looks like, and what an archived one looks like too."
 msgstr ""
 "Die Spiegel-API listet keinen Spiegel für diese Version auf. So sieht eine "
 "noch nicht veröffentlichte Version aus, und eine archivierte ebenso."
@@ -6546,12 +6541,12 @@ msgstr ""
 #: urpm/cli/commands/server.py:648
 msgid ""
 "An archived release is still served from the archive trees: give one as a "
-"whole with --distrib, as in 'urpm init --release 9 --distrib "
-"https://<mirror>/<archive>/distrib/9/x86_64'."
+"whole with --distrib, as in 'urpm init --release 9 --distrib https://"
+"<mirror>/<archive>/distrib/9/x86_64'."
 msgstr ""
 "Eine archivierte Version wird weiterhin aus den Archivbäumen ausgeliefert: "
-"einen davon ganz mit --distrib angeben, etwa „urpm init --release 9 "
-"--distrib https://<spiegel>/<archiv>/distrib/9/x86_64“."
+"einen davon ganz mit --distrib angeben, etwa „urpm init --release 9 --"
+"distrib https://<spiegel>/<archiv>/distrib/9/x86_64“."
 
 #: urpm/cli/commands/server.py:654
 #, python-brace-format
@@ -6715,8 +6710,8 @@ msgstr " (persistente Erinnerung stummgeschaltet)"
 #: urpm/cli/commands/server.py:990
 #, python-brace-format
 msgid ""
-"    Run 'urpm server ack-blacklist {name}' to silence the reminder while you"
-" investigate."
+"    Run 'urpm server ack-blacklist {name}' to silence the reminder while you "
+"investigate."
 msgstr ""
 "    Führen Sie 'urpm server ack-blacklist {name}' aus, um die Erinnerung "
 "stummzuschalten, während Sie die Ursache untersuchen."
@@ -6762,148 +6757,148 @@ msgstr ""
 "stummgeschaltet; der Server bleibt aus allen Mirror-Pools ausgeschlossen, "
 "bis Sie 'urpm server unblacklist {name}' ausführen."
 
-#: urpm/cli/commands/cache.py:20
+#: urpm/cli/commands/cache.py:19
 msgid "Cache:"
 msgstr "Cache:"
 
-#: urpm/cli/commands/cache.py:22 urpm/cli/commands/cache.py:188
+#: urpm/cli/commands/cache.py:21 urpm/cli/commands/cache.py:199
 msgid "Packages:"
 msgstr "Pakete:"
 
-#: urpm/cli/commands/cache.py:23 urpm/cli/commands/cache.py:189
+#: urpm/cli/commands/cache.py:22 urpm/cli/commands/cache.py:200
 msgid "Provides:"
 msgstr "Stellt bereit:"
 
-#: urpm/cli/commands/cache.py:24 urpm/cli/commands/cache.py:190
+#: urpm/cli/commands/cache.py:23 urpm/cli/commands/cache.py:201
 msgid "Requires:"
 msgstr "Erfordert:"
 
-#: urpm/cli/commands/cache.py:45
+#: urpm/cli/commands/cache.py:47
 msgid "No RPM cache found"
 msgstr "Kein RPM-Cache gefunden"
 
-#: urpm/cli/commands/cache.py:77
+#: urpm/cli/commands/cache.py:79
 msgid "No orphan RPMs found in cache"
 msgstr "Keine verwaisten RPMs im Cache gefunden"
 
-#: urpm/cli/commands/cache.py:88
+#: urpm/cli/commands/cache.py:90
 #, python-brace-format
 msgid "Found {count} orphan RPMs ({size}):"
 msgstr "{count} verwaiste RPMs gefunden ({size}):"
 
-#: urpm/cli/commands/cache.py:94
+#: urpm/cli/commands/cache.py:96
 #, python-brace-format
 msgid "Dry run: would remove {count} files ({size})"
 msgstr "Trockenlauf: würde {count} Dateien entfernen ({size})"
 
-#: urpm/cli/commands/cache.py:99
+#: urpm/cli/commands/cache.py:101
 #, python-brace-format
 msgid "Remove {count} files ({size})? [y/N] "
 msgstr "{count} Dateien ({size}) entfernen? [j/N] "
 
-#: urpm/cli/commands/cache.py:117
+#: urpm/cli/commands/cache.py:119
 #, python-brace-format
 msgid "Warning: could not remove {file}: {error}"
 msgstr "Warnung: {file} konnte nicht entfernt werden: {error}"
 
-#: urpm/cli/commands/cache.py:126
+#: urpm/cli/commands/cache.py:128
 #, python-brace-format
 msgid "Removed {count} files, freed {size}"
 msgstr "{count} Dateien entfernt, {size} freigegeben"
 
-#: urpm/cli/commands/cache.py:137
+#: urpm/cli/commands/cache.py:139
 msgid "Rebuilding cache database..."
 msgstr "Baue Cache-Datenbank neu auf..."
 
-#: urpm/cli/commands/cache.py:147
+#: urpm/cli/commands/cache.py:149
 #, python-brace-format
 msgid "Clearing {count} packages..."
 msgstr "Lösche {count} Pakete..."
 
-#: urpm/cli/commands/cache.py:157
+#: urpm/cli/commands/cache.py:159
 #, python-brace-format
 msgid "Re-importing {count} enabled media..."
 msgstr "Importiere {count} aktivierte Medien erneut..."
 
-#: urpm/cli/commands/cache.py:165
+#: urpm/cli/commands/cache.py:167
 #, python-brace-format
 msgid "{count} packages"
 msgstr "{count} Pakete"
 
-#: urpm/cli/commands/cache.py:167 urpm/cli/commands/cache.py:169
+#: urpm/cli/commands/cache.py:169 urpm/cli/commands/cache.py:171
 msgid "ERROR:"
 msgstr "FEHLER:"
 
-#: urpm/cli/commands/cache.py:172
+#: urpm/cli/commands/cache.py:174
 #, python-brace-format
 msgid "Done: {packages} packages, {provides} provides"
 msgstr "Fertig: {packages} Pakete, {provides} bereitgestellt"
 
-#: urpm/cli/commands/cache.py:184
+#: urpm/cli/commands/cache.py:195
 msgid "DATABASE"
 msgstr "DATENBANK"
 
-#: urpm/cli/commands/cache.py:186
+#: urpm/cli/commands/cache.py:197
 msgid "Path:"
 msgstr "Pfad:"
 
-#: urpm/cli/commands/cache.py:195
+#: urpm/cli/commands/cache.py:206
 msgid "MEDIA"
 msgstr "MEDIEN"
 
-#: urpm/cli/commands/cache.py:205
+#: urpm/cli/commands/cache.py:216
 #, python-brace-format
 msgid "{count} packages ({status})"
 msgstr "{count} Pakete ({status})"
 
-#: urpm/cli/commands/cache.py:210
+#: urpm/cli/commands/cache.py:221
 msgid "RPM CACHE"
 msgstr "RPM-CACHE"
 
-#: urpm/cli/commands/cache.py:214
+#: urpm/cli/commands/cache.py:225
 msgid "  No RPM cache found"
 msgstr " Kein RPM-Cache gefunden"
 
-#: urpm/cli/commands/cache.py:250
+#: urpm/cli/commands/cache.py:261
 #, python-brace-format
 msgid "{count} RPMs ({size})"
 msgstr "{count} RPMs ({size})"
 
-#: urpm/cli/commands/cache.py:259
+#: urpm/cli/commands/cache.py:270
 #, python-brace-format
 msgid "Total: {count} RPMs ({size})"
 msgstr "Gesamt: {count} RPMs ({size})"
 
-#: urpm/cli/commands/cache.py:268
+#: urpm/cli/commands/cache.py:279
 msgid "HISTORY"
 msgstr "VERLAUF"
 
-#: urpm/cli/commands/cache.py:270
+#: urpm/cli/commands/cache.py:281
 msgid "Transactions:"
 msgstr "Transaktionen:"
 
-#: urpm/cli/commands/cache.py:271
+#: urpm/cli/commands/cache.py:282
 msgid "Package records:"
 msgstr "Paket-Einträge:"
 
-#: urpm/cli/commands/cache.py:295
+#: urpm/cli/commands/cache.py:309
 msgid "No cached RPM to flush"
 msgstr "Keine zwischengespeicherten RPM zu entfernen"
 
-#: urpm/cli/commands/cache.py:298
+#: urpm/cli/commands/cache.py:312
 #, python-brace-format
 msgid "{count} cached RPM to remove ({size})"
 msgstr "{count} zwischengespeicherte RPM zu entfernen ({size})"
 
-#: urpm/cli/commands/cache.py:301
+#: urpm/cli/commands/cache.py:315
 msgid "  Metadata is kept ; only the package payloads go."
 msgstr "  Die Metadaten bleiben ; nur die Paket-Nutzdaten werden entfernt."
 
-#: urpm/cli/commands/cache.py:304
+#: urpm/cli/commands/cache.py:318
 msgid "  --dry-run : nothing removed."
 msgstr "  --dry-run : nichts wurde entfernt."
 
-#: urpm/cli/commands/cache.py:309 urpm/cli/commands/history.py:293
+#: urpm/cli/commands/cache.py:323 urpm/cli/commands/history.py:293
 #: urpm/cli/commands/history.py:758
 msgid ""
 "\n"
@@ -6912,7 +6907,7 @@ msgstr ""
 "\n"
 "Fortfahren? [j/N] "
 
-#: urpm/cli/commands/cache.py:318
+#: urpm/cli/commands/cache.py:332
 #, python-brace-format
 msgid "Freed {size} ({count} file(s))"
 msgstr "{size} freigegeben ({count} Datei(en))"
@@ -7012,8 +7007,7 @@ msgstr "Transaktion #{tid} ist nicht abgeschlossen (Status: {status})"
 #: urpm/cli/commands/history.py:248
 #, python-brace-format
 msgid "Transaction #{tid} was already undone by #{undone_by}"
-msgstr ""
-"Transaktion #{tid} wurde bereits durch #{undone_by} rückgängig gemacht"
+msgstr "Transaktion #{tid} wurde bereits durch #{undone_by} rückgängig gemacht"
 
 #: urpm/cli/commands/history.py:275
 #, python-brace-format
@@ -7366,8 +7360,7 @@ msgstr "Unbekannter Modus '{mode}' — verwenden Sie system|cauldron|auto"
 #: urpm/cli/commands/config.py:100
 #, python-brace-format
 msgid ""
-"No enabled media carry identity {id} — nothing for the resolver to pick "
-"from."
+"No enabled media carry identity {id} — nothing for the resolver to pick from."
 msgstr ""
 "Kein aktiviertes Medium trägt die Identität {id} — der Resolver hat nichts "
 "auszuwählen."
@@ -7380,8 +7373,8 @@ msgstr "    Fügen Sie sie zuerst hinzu: urpm media autoconfig -r {id}"
 #: urpm/cli/commands/config.py:109
 #, python-brace-format
 msgid ""
-"{n} enabled media stay tagged with a different identity and will drop out of"
-" the resolver's view:"
+"{n} enabled media stay tagged with a different identity and will drop out of "
+"the resolver's view:"
 msgstr ""
 "{n} aktivierte Medien behalten eine andere Identität und fallen aus der "
 "Sicht des Resolvers heraus:"
@@ -7851,7 +7844,7 @@ msgstr "{deleted} Dateien gelöscht ({errors} Fehler)"
 msgid "Unknown peer command: {command}"
 msgstr "Unbekannter peer-Befehl: {command}"
 
-#: urpm/cli/commands/mirror.py:21
+#: urpm/cli/commands/mirror.py:22
 msgid ""
 "\n"
 "Mirror Status"
@@ -7859,32 +7852,32 @@ msgstr ""
 "\n"
 "Mirror-Status"
 
-#: urpm/cli/commands/mirror.py:23
+#: urpm/cli/commands/mirror.py:24
 msgid "Mirror mode:"
 msgstr "Mirror-Modus:"
 
-#: urpm/cli/commands/mirror.py:25
+#: urpm/cli/commands/mirror.py:26
 msgid "Disabled versions:"
 msgstr "Deaktivierte Versionen:"
 
-#: urpm/cli/commands/mirror.py:27
+#: urpm/cli/commands/mirror.py:28
 msgid "Global quota:"
 msgstr "Globales Kontingent:"
 
-#: urpm/cli/commands/mirror.py:28 urpm/cli/commands/mirror.py:541
-#: urpm/cli/commands/mirror.py:543
+#: urpm/cli/commands/mirror.py:29 urpm/cli/commands/mirror.py:545
+#: urpm/cli/commands/mirror.py:547
 msgid "Rate limiting:"
 msgstr "Ratenbegrenzung:"
 
-#: urpm/cli/commands/mirror.py:28
+#: urpm/cli/commands/mirror.py:29
 msgid "on"
 msgstr "ein"
 
-#: urpm/cli/commands/mirror.py:28
+#: urpm/cli/commands/mirror.py:29
 msgid "off"
 msgstr "aus"
 
-#: urpm/cli/commands/mirror.py:34
+#: urpm/cli/commands/mirror.py:36
 msgid ""
 "\n"
 "Cache Statistics"
@@ -7892,32 +7885,32 @@ msgstr ""
 "\n"
 "Cache-Statistiken"
 
-#: urpm/cli/commands/mirror.py:36
+#: urpm/cli/commands/mirror.py:38
 msgid "Total files:"
 msgstr "Gesamtdateien:"
 
-#: urpm/cli/commands/mirror.py:37
+#: urpm/cli/commands/mirror.py:39
 msgid "Total size:"
 msgstr "Gesamtgröße:"
 
-#: urpm/cli/commands/mirror.py:38
+#: urpm/cli/commands/mirror.py:40
 msgid "Referenced:"
 msgstr "Referenziert:"
 
-#: urpm/cli/commands/mirror.py:38 urpm/cli/commands/mirror.py:39
+#: urpm/cli/commands/mirror.py:40 urpm/cli/commands/mirror.py:41
 #, python-brace-format
 msgid "{count} files ({size})"
 msgstr "{count} Dateien ({size})"
 
-#: urpm/cli/commands/mirror.py:39
+#: urpm/cli/commands/mirror.py:41
 msgid "Unreferenced:"
 msgstr "Nicht referenziert:"
 
-#: urpm/cli/commands/mirror.py:48
+#: urpm/cli/commands/mirror.py:50
 msgid "Quota used:"
 msgstr "Verwendetes Kontingent:"
 
-#: urpm/cli/commands/mirror.py:51
+#: urpm/cli/commands/mirror.py:53
 msgid ""
 "\n"
 "Media with mirror settings"
@@ -7925,113 +7918,113 @@ msgstr ""
 "\n"
 "Medien mit Mirror-Einstellungen"
 
-#: urpm/cli/commands/mirror.py:58
+#: urpm/cli/commands/mirror.py:60
 msgid "Y"
 msgstr "J"
 
-#: urpm/cli/commands/mirror.py:58
+#: urpm/cli/commands/mirror.py:60
 msgid "N"
 msgstr "N"
 
-#: urpm/cli/commands/mirror.py:64
+#: urpm/cli/commands/mirror.py:66
 msgid "  (all media using defaults)"
 msgstr " (alle Medien verwenden Standardwerte)"
 
-#: urpm/cli/commands/mirror.py:77
+#: urpm/cli/commands/mirror.py:79
 msgid "Mirror mode enabled"
 msgstr "Mirror-Modus aktiviert"
 
-#: urpm/cli/commands/mirror.py:78
+#: urpm/cli/commands/mirror.py:80
 msgid "This urpmd will now serve packages to peers on the network."
 msgstr "Dieser urpmd stellt jetzt Pakete für Peers im Netzwerk bereit."
 
-#: urpm/cli/commands/mirror.py:90
+#: urpm/cli/commands/mirror.py:92
 msgid "Mirror mode disabled"
 msgstr "Mirror-Modus deaktiviert"
 
-#: urpm/cli/commands/mirror.py:91
+#: urpm/cli/commands/mirror.py:93
 msgid "This urpmd will no longer serve packages to peers."
 msgstr "Dieser urpmd stellt keine Pakete mehr für Peers bereit."
 
-#: urpm/cli/commands/mirror.py:110
+#: urpm/cli/commands/mirror.py:112
 #, python-brace-format
 msgid "Global quota: {quota} MB ({size})"
 msgstr "Globales Kontingent: {quota} MB ({size})"
 
-#: urpm/cli/commands/mirror.py:112
+#: urpm/cli/commands/mirror.py:114
 msgid "No global quota set"
 msgstr "Kein globales Kontingent festgelegt"
 
-#: urpm/cli/commands/mirror.py:131
+#: urpm/cli/commands/mirror.py:133
 #, python-brace-format
 msgid "Global quota set to {quota} MB ({size})"
 msgstr "Globales Kontingent auf {quota} MB gesetzt ({size})"
 
-#: urpm/cli/commands/mirror.py:149
+#: urpm/cli/commands/mirror.py:151
 #, python-brace-format
 msgid "Disabled mirroring for Mageia version(s): {versions}"
 msgstr "Spiegelung für Mageia-Version(en) deaktiviert: {versions}"
 
-#: urpm/cli/commands/mirror.py:151
+#: urpm/cli/commands/mirror.py:153
 #, python-brace-format
 msgid "Previously disabled: {versions}"
 msgstr "Zuvor deaktiviert: {versions}"
 
-#: urpm/cli/commands/mirror.py:152
+#: urpm/cli/commands/mirror.py:154
 #, python-brace-format
 msgid "Now disabled: {versions}"
 msgstr "Jetzt deaktiviert: {versions}"
 
-#: urpm/cli/commands/mirror.py:172
+#: urpm/cli/commands/mirror.py:174
 #, python-brace-format
 msgid "Re-enabled mirroring for Mageia version(s): {versions}"
 msgstr "Spiegelung für Mageia-Version(en) wieder aktiviert: {versions}"
 
-#: urpm/cli/commands/mirror.py:174
+#: urpm/cli/commands/mirror.py:176
 #, python-brace-format
 msgid "Version(s) {versions} were not disabled"
 msgstr "Version(en) {versions} waren nicht deaktiviert"
 
-#: urpm/cli/commands/mirror.py:177
+#: urpm/cli/commands/mirror.py:179
 #, python-brace-format
 msgid "Still disabled: {versions}"
 msgstr "Noch deaktiviert: {versions}"
 
-#: urpm/cli/commands/mirror.py:196
+#: urpm/cli/commands/mirror.py:200
 msgid "Dry run mode - no files will be deleted\n"
 msgstr "Trockenlauf-Modus – keine Dateien werden gelöscht\n"
 
-#: urpm/cli/commands/mirror.py:201
+#: urpm/cli/commands/mirror.py:205
 msgid "Cleanup results:"
 msgstr "Bereinigungsergebnisse:"
 
-#: urpm/cli/commands/mirror.py:202
+#: urpm/cli/commands/mirror.py:206
 #, python-brace-format
 msgid "Unreferenced files: {count} ({size})"
 msgstr "Nicht referenzierte Dateien: {count} ({size})"
 
-#: urpm/cli/commands/mirror.py:203
+#: urpm/cli/commands/mirror.py:207
 #, python-brace-format
 msgid "Retention policy:   {count} ({size})"
 msgstr "Aufbewahrungsrichtlinie: {count} ({size})"
 
-#: urpm/cli/commands/mirror.py:204
+#: urpm/cli/commands/mirror.py:208
 #, python-brace-format
 msgid "Quota enforcement:  {count} ({size})"
 msgstr "Kontingentdurchsetzung: {count} ({size})"
 
-#: urpm/cli/commands/mirror.py:205
+#: urpm/cli/commands/mirror.py:209
 msgid "Total:"
 msgstr "Gesamt:"
 
-#: urpm/cli/commands/mirror.py:209
+#: urpm/cli/commands/mirror.py:213
 #, python-brace-format
 msgid "{count} error occurred"
 msgid_plural "{count} errors occurred"
 msgstr[0] "{count} Fehler aufgetreten"
 msgstr[1] "{count} Fehler aufgetreten"
 
-#: urpm/cli/commands/mirror.py:214
+#: urpm/cli/commands/mirror.py:218
 msgid ""
 "\n"
 "Run without --dry-run to actually delete files"
@@ -8039,26 +8032,26 @@ msgstr ""
 "\n"
 "Starten Sie ohne --dry-run, um Dateien wirklich zu löschen"
 
-#: urpm/cli/commands/mirror.py:276
+#: urpm/cli/commands/mirror.py:280
 #, python-brace-format
 msgid "Media '{media}' not found or doesn't have replication_policy='seed'"
 msgstr ""
 "Medium '{media}' nicht gefunden oder hat keine replication_policy='seed'"
 
-#: urpm/cli/commands/mirror.py:278
+#: urpm/cli/commands/mirror.py:282
 msgid "No media with replication_policy='seed'"
 msgstr "Kein Medium mit replication_policy='seed'"
 
-#: urpm/cli/commands/mirror.py:279
+#: urpm/cli/commands/mirror.py:283
 msgid "Use: urpm media set <name> --replication=seed"
 msgstr "Verwenden Sie: urpm media set <name> --replication=seed"
 
-#: urpm/cli/commands/mirror.py:282
+#: urpm/cli/commands/mirror.py:286
 #, python-brace-format
 msgid "Media to sync: {count}"
 msgstr "Zu synchronisierende Medien: {count}"
 
-#: urpm/cli/commands/mirror.py:287
+#: urpm/cli/commands/mirror.py:291
 msgid ""
 "\n"
 "Computing seed set..."
@@ -8066,50 +8059,50 @@ msgstr ""
 "\n"
 "Berechne Seed-Set..."
 
-#: urpm/cli/commands/mirror.py:298
+#: urpm/cli/commands/mirror.py:302
 #, python-brace-format
 msgid "Invalid replication_seeds JSON for {media}"
 msgstr "Ungültiges replication_seeds-JSON für {media}"
 
-#: urpm/cli/commands/mirror.py:304
+#: urpm/cli/commands/mirror.py:308
 #, python-brace-format
 msgid "rpmsrate-raw not found at {path}"
 msgstr "rpmsrate-raw nicht gefunden unter {path}"
 
-#: urpm/cli/commands/mirror.py:323
+#: urpm/cli/commands/mirror.py:327
 #, python-brace-format
 msgid "Seed packages from rpmsrate: {count}"
 msgstr "Seed-Pakete von rpmsrate: {count}"
 
-#: urpm/cli/commands/mirror.py:327
+#: urpm/cli/commands/mirror.py:331
 #, python-brace-format
 msgid "Locale patterns to expand: {count}"
 msgstr "Zu erweiternde Locale-Muster: {count}"
 
-#: urpm/cli/commands/mirror.py:339
+#: urpm/cli/commands/mirror.py:343
 #, python-brace-format
 msgid "Expanded locale packages: +{count}"
 msgstr "Erweiterte Locale-Pakete: +{count}"
 
-#: urpm/cli/commands/mirror.py:377
+#: urpm/cli/commands/mirror.py:381
 #, python-brace-format
 msgid "Unique packages to mirror: {count} (--latest-only)"
 msgstr "Einzigartige Pakete zum Spiegeln: {count} (--latest-only)"
 
-#: urpm/cli/commands/mirror.py:419
+#: urpm/cli/commands/mirror.py:423
 #, python-brace-format
 msgid "Total packages to mirror: {count} (release + updates, latest versions)"
 msgstr ""
 "Gesamtzahl zu spiegelnder Pakete: {count} (Release + Updates, neueste "
 "Versionen)"
 
-#: urpm/cli/commands/mirror.py:424
+#: urpm/cli/commands/mirror.py:428
 #, python-brace-format
 msgid "{media}: {total} packages ({cached} cached, {missing} to download)"
 msgstr ""
 "{media}: {total} Pakete ({cached} im Cache, {missing} zum Herunterladen)"
 
-#: urpm/cli/commands/mirror.py:427
+#: urpm/cli/commands/mirror.py:431
 msgid ""
 "\n"
 "All seed packages are already cached!"
@@ -8117,16 +8110,16 @@ msgstr ""
 "\n"
 "Alle Seed-Pakete sind bereits im Cache!"
 
-#: urpm/cli/commands/mirror.py:434
+#: urpm/cli/commands/mirror.py:438
 msgid "To download"
 msgstr "Zum Herunterladen"
 
-#: urpm/cli/commands/mirror.py:435
+#: urpm/cli/commands/mirror.py:439
 #, python-brace-format
 msgid "Estimated download: ~{download} GB (installed: {installed} GB)"
 msgstr "Geschätzter Download: ~{download} GB (installiert: {installed} GB)"
 
-#: urpm/cli/commands/mirror.py:438
+#: urpm/cli/commands/mirror.py:442
 msgid ""
 "\n"
 "Preparing downloads..."
@@ -8134,65 +8127,65 @@ msgstr ""
 "\n"
 "Bereite Downloads vor..."
 
-#: urpm/cli/commands/mirror.py:471
+#: urpm/cli/commands/mirror.py:475
 msgid "No items to download (no servers configured?)"
 msgstr "Keine Elemente zum Herunterladen (keine Server konfiguriert?)"
 
-#: urpm/cli/commands/mirror.py:510
+#: urpm/cli/commands/mirror.py:514
 msgid "Done"
 msgstr "Fertig"
 
-#: urpm/cli/commands/mirror.py:510
+#: urpm/cli/commands/mirror.py:514
 #, python-brace-format
 msgid "{downloaded} downloaded, {cached} cached, {failed} failed"
 msgstr ""
 "{downloaded} heruntergeladen, {cached} im Cache, {failed} fehlgeschlagen"
 
-#: urpm/cli/commands/mirror.py:517
+#: urpm/cli/commands/mirror.py:521
 msgid "Failed downloads:"
 msgstr "Fehlgeschlagene Downloads:"
 
-#: urpm/cli/commands/mirror.py:541
+#: urpm/cli/commands/mirror.py:545
 msgid "OFF"
 msgstr "AUS"
 
-#: urpm/cli/commands/mirror.py:541
+#: urpm/cli/commands/mirror.py:545
 msgid "(install party mode)"
 msgstr "(Install-Party-Modus)"
 
-#: urpm/cli/commands/mirror.py:543
+#: urpm/cli/commands/mirror.py:547
 msgid "ON"
 msgstr "EIN"
 
-#: urpm/cli/commands/mirror.py:543
+#: urpm/cli/commands/mirror.py:547
 #, python-brace-format
 msgid "({rate} requests/min)"
 msgstr "({rate} Anfragen/min)"
 
-#: urpm/cli/commands/mirror.py:549
+#: urpm/cli/commands/mirror.py:553
 msgid "Rate limiting disabled (install party mode)"
 msgstr "Ratenbegrenzung deaktiviert (Install-Party-Modus)"
 
-#: urpm/cli/commands/mirror.py:553
+#: urpm/cli/commands/mirror.py:557
 #, python-brace-format
 msgid "Rate limiting enabled ({rate} requests/min)"
 msgstr "Ratenbegrenzung aktiviert ({rate} Anfragen/min)"
 
-#: urpm/cli/commands/mirror.py:560
+#: urpm/cli/commands/mirror.py:564
 #, python-brace-format
 msgid "Rate limiting set to {rate} requests/min"
 msgstr "Ratenbegrenzung auf {rate} Anfragen/min gesetzt"
 
-#: urpm/cli/commands/mirror.py:562
+#: urpm/cli/commands/mirror.py:566
 #, python-brace-format
 msgid "Invalid rate format: {setting}"
 msgstr "Ungültiges Ratenformat: {setting}"
 
-#: urpm/cli/commands/mirror.py:563 urpm/cli/commands/mirror.py:567
+#: urpm/cli/commands/mirror.py:567 urpm/cli/commands/mirror.py:571
 msgid "Use: on, off, or N/min (e.g., 60/min)"
 msgstr "Verwenden: on, off oder N/min (z. B. 60/min)"
 
-#: urpm/cli/commands/mirror.py:566
+#: urpm/cli/commands/mirror.py:570
 #, python-brace-format
 msgid "Invalid setting: {setting}"
 msgstr "Ungültige Einstellung: {setting}"
@@ -8425,11 +8418,11 @@ msgstr[1] "{count} Pakete ebenfalls behalten, von den Paketen oben benötigt:"
 
 #: urpm/cli/commands/cleanup.py:108
 msgid ""
-"--interactive only triages orphans ; drop --kernels / --faildeps / "
-"--buildrequires / --all."
+"--interactive only triages orphans ; drop --kernels / --faildeps / --"
+"buildrequires / --all."
 msgstr ""
-"--interactive sichtet nur Waisen; entferne --kernels / --faildeps / "
-"--buildrequires / --all."
+"--interactive sichtet nur Waisen; entferne --kernels / --faildeps / --"
+"buildrequires / --all."
 
 #: urpm/cli/commands/cleanup.py:134 urpm/cli/commands/cleanup.py:461
 msgid "Searching for orphaned packages..."
@@ -8597,8 +8590,7 @@ msgstr ""
 "Diese Pakete entfernen? [j/N] "
 
 #: urpm/cli/commands/cleanup.py:322 urpm/cli/commands/cleanup.py:577
-#: urpm/cli/commands/cleanup.py:1057
-#: urpm/cli/commands/_install_pipeline.py:151
+#: urpm/cli/commands/cleanup.py:1057 urpm/cli/commands/_install_pipeline.py:151
 msgid ""
 "\n"
 "\n"
@@ -8609,8 +8601,7 @@ msgstr ""
 "Abbruch erzwingen!"
 
 #: urpm/cli/commands/cleanup.py:328 urpm/cli/commands/cleanup.py:583
-#: urpm/cli/commands/cleanup.py:1063
-#: urpm/cli/commands/_install_pipeline.py:156
+#: urpm/cli/commands/cleanup.py:1063 urpm/cli/commands/_install_pipeline.py:156
 msgid ""
 "\n"
 "\n"
@@ -8971,8 +8962,8 @@ msgstr "Aktualisiere Image {tag}..."
 msgid "  Exposing {path} to the container (read-only)"
 msgstr "  {path} wird dem Container bereitgestellt (schreibgeschützt)"
 
-#: urpm/cli/commands/build.py:423 urpm/cli/commands/build.py:1437
-#: urpm/cli/commands/build.py:2058 urpm/cli/helpers/build_chain.py:823
+#: urpm/cli/commands/build.py:423 urpm/cli/commands/build.py:1449
+#: urpm/cli/commands/build.py:2070 urpm/cli/helpers/build_chain.py:823
 #, python-brace-format
 msgid "  Container: {cid}"
 msgstr " Container: {cid}"
@@ -8987,8 +8978,8 @@ msgstr " Medium hinzugefügt: {name}"
 msgid "Failed to add media {name} ({url})"
 msgstr "Hinzufügen des Mediums {name} ({url}) fehlgeschlagen"
 
-#: urpm/cli/commands/build.py:447 urpm/cli/commands/build.py:1544
-#: urpm/cli/commands/build.py:2061 urpm/cli/helpers/build_chain.py:480
+#: urpm/cli/commands/build.py:447 urpm/cli/commands/build.py:1556
+#: urpm/cli/commands/build.py:2073 urpm/cli/helpers/build_chain.py:480
 msgid "  Updating media..."
 msgstr "  Aktualisiere Medien..."
 
@@ -9029,7 +9020,7 @@ msgstr " Synchronisiere {name}..."
 msgid "Failed to copy BuildRequires source"
 msgstr "Kopieren der BuildRequires-Quelle fehlgeschlagen"
 
-#: urpm/cli/commands/build.py:499 urpm/cli/commands/build.py:1583
+#: urpm/cli/commands/build.py:499 urpm/cli/commands/build.py:1595
 #: urpm/cli/helpers/build_chain.py:662
 msgid "  Installing BuildRequires..."
 msgstr " Installiere BuildRequires..."
@@ -9066,12 +9057,12 @@ msgstr "- urpm erase {pkg} fehlgeschlagen: {msg}"
 msgid "  Committing image {tag}..."
 msgstr "Aktualisiere Image {tag}..."
 
-#: urpm/cli/commands/build.py:544 urpm/cli/commands/build.py:2136
+#: urpm/cli/commands/build.py:544 urpm/cli/commands/build.py:2150
 msgid "Failed to commit image"
 msgstr "Image-Speicherung fehlgeschlagen"
 
 #: urpm/cli/commands/build.py:546 urpm/cli/commands/build.py:893
-#: urpm/cli/commands/build.py:1027 urpm/cli/commands/build.py:2138
+#: urpm/cli/commands/build.py:1039 urpm/cli/commands/build.py:2152
 msgid " done"
 msgstr " fertig"
 
@@ -9185,8 +9176,7 @@ msgstr "  Warnung: update-ca-trust lieferte {rc}: {err} zurück"
 #: urpm/cli/commands/build.py:880
 msgid "  Warning: update-ca-trust not found in chroot (TLS may fail)"
 msgstr ""
-"  Warnung: update-ca-trust im Chroot nicht gefunden (TLS könnte "
-"fehlschlagen)"
+"  Warnung: update-ca-trust im Chroot nicht gefunden (TLS könnte fehlschlagen)"
 
 #: urpm/cli/commands/build.py:882
 msgid "  Cleaning up chroot..."
@@ -9211,165 +9201,165 @@ msgstr "fehlgeschlagen: {error}"
 msgid "Chroot kept at: {path}"
 msgstr "Chroot beibehalten unter: {path}"
 
-#: urpm/cli/commands/build.py:989
+#: urpm/cli/commands/build.py:1001
 #, python-brace-format
 msgid "  Compacting {db}..."
 msgstr "  Verdichte {db}..."
 
-#: urpm/cli/commands/build.py:1002
+#: urpm/cli/commands/build.py:1014
 #, python-brace-format
 msgid "  Warning: WAL flush failed on {db}: {err}"
 msgstr "  Warnung: WAL-Flush auf {db} fehlgeschlagen: {err}"
 
-#: urpm/cli/commands/build.py:1030
+#: urpm/cli/commands/build.py:1042
 #, python-brace-format
 msgid "  Removed {count} cache/log entry"
 msgid_plural "  Removed {count} cache/log entries"
 msgstr[0] " {count} Cache-/Log-Eintrag entfernt"
 msgstr[1] " {count} Cache-/Log-Einträge entfernt"
 
-#: urpm/cli/commands/build.py:1038
+#: urpm/cli/commands/build.py:1050
 msgid "  Created /var/tmp"
 msgstr " /var/tmp erstellt"
 
-#: urpm/cli/commands/build.py:1052
+#: urpm/cli/commands/build.py:1064
 msgid "  Added PATH fix to /etc/bashrc"
 msgstr " PATH-Fix zu /etc/bashrc hinzugefügt"
 
-#: urpm/cli/commands/build.py:1064
+#: urpm/cli/commands/build.py:1076
 msgid "  Created /etc/machine-id"
 msgstr " /etc/machine-id erstellt"
 
-#: urpm/cli/commands/build.py:1096
+#: urpm/cli/commands/build.py:1108
 msgid "Continuing anyway."
 msgstr "Es wird trotzdem fortgefahren."
 
-#: urpm/cli/commands/build.py:1100
+#: urpm/cli/commands/build.py:1112
 msgid "Build anyway? [y/N] "
 msgstr "Trotzdem bauen? [j/N] "
 
-#: urpm/cli/commands/build.py:1146
+#: urpm/cli/commands/build.py:1158
 #, python-brace-format
 msgid "rpmmacros file not found: {path}"
 msgstr "rpmmacros-Datei nicht gefunden: {path}"
 
-#: urpm/cli/commands/build.py:1180
+#: urpm/cli/commands/build.py:1192
 #, python-brace-format
 msgid "No RPMs found matching: {pattern}"
 msgstr "Keine passenden RPMs gefunden: {pattern}"
 
-#: urpm/cli/commands/build.py:1190
+#: urpm/cli/commands/build.py:1202
 #, python-brace-format
 msgid "Using {name} {version}"
 msgstr "Verwende {name} {version}"
 
-#: urpm/cli/commands/build.py:1194
+#: urpm/cli/commands/build.py:1206
 #, python-brace-format
 msgid "Image not found: {image}"
 msgstr "Image nicht gefunden: {image}"
 
-#: urpm/cli/commands/build.py:1195
+#: urpm/cli/commands/build.py:1207
 msgid "Create one with: urpm mkimage --release 10 --tag <tag>"
 msgstr "Erstellen Sie eines mit: urpm mkimage --release 10 --tag <tag>"
 
-#: urpm/cli/commands/build.py:1203
+#: urpm/cli/commands/build.py:1215
 #, python-brace-format
 msgid "Source not found: {source}"
 msgstr "Quelle nicht gefunden: {source}"
 
-#: urpm/cli/commands/build.py:1211
+#: urpm/cli/commands/build.py:1223
 #, python-brace-format
 msgid "Binary RPM cannot be built: {source}"
 msgstr "Binäres RPM kann nicht gebaut werden: {source}"
 
-#: urpm/cli/commands/build.py:1212
+#: urpm/cli/commands/build.py:1224
 msgid "  Use a .src.rpm or .spec file instead"
 msgstr " Verwenden Sie stattdessen eine .src.rpm- oder .spec-Datei"
 
-#: urpm/cli/commands/build.py:1215
+#: urpm/cli/commands/build.py:1227
 #, python-brace-format
 msgid "Unsupported source type: {source}"
 msgstr "Nicht unterstützter Quelltyp: {source}"
 
-#: urpm/cli/commands/build.py:1219
+#: urpm/cli/commands/build.py:1231
 msgid "No valid sources to build"
 msgstr "Keine gültigen Quellen zum Bauen"
 
-#: urpm/cli/commands/build.py:1223
+#: urpm/cli/commands/build.py:1235
 #, python-brace-format
 msgid "Building {count} package"
 msgid_plural "Building {count} packages"
 msgstr[0] "Baue {count} Paket"
 msgstr[1] "Baue {count} Pakete"
 
-#: urpm/cli/commands/build.py:1226
+#: urpm/cli/commands/build.py:1238
 #, python-brace-format
 msgid "Image:  {image}"
 msgstr "Image: {image}"
 
-#: urpm/cli/commands/build.py:1229
+#: urpm/cli/commands/build.py:1241
 #, python-brace-format
 msgid "Pre-install: {count} local RPM"
 msgid_plural "Pre-install: {count} local RPMs"
 msgstr[0] "Vorinstallation: {count} lokales RPM"
 msgstr[1] "Vorinstallation: {count} lokale RPMs"
 
-#: urpm/cli/commands/build.py:1233
+#: urpm/cli/commands/build.py:1245
 #, python-brace-format
 msgid "Parallel: {parallel}"
 msgstr "Parallel: {parallel}"
 
-#: urpm/cli/commands/build.py:1235
+#: urpm/cli/commands/build.py:1247
 msgid "no swap"
 msgstr "kein Swap"
 
-#: urpm/cli/commands/build.py:1236
+#: urpm/cli/commands/build.py:1248
 msgid "swap free"
 msgstr "Swap frei"
 
-#: urpm/cli/commands/build.py:1239 urpm/cli/commands/build.py:1241
+#: urpm/cli/commands/build.py:1251 urpm/cli/commands/build.py:1253
 msgid "unlimited"
 msgstr "unbegrenzt"
 
 # Build cap display
-#: urpm/cli/commands/build.py:1240
+#: urpm/cli/commands/build.py:1252
 #, python-brace-format
 msgid "Build cap: {cpus} CPUs, {memory} memory"
 msgstr "Build-Deckel: {cpus} CPUs, {memory} Speicher"
 
-#: urpm/cli/commands/build.py:1247
+#: urpm/cli/commands/build.py:1259
 #, python-format
 msgid "Skipping %check: the packages produced are untested"
 msgstr "%check übersprungen: die erzeugten Pakete sind ungetestet"
 
-#: urpm/cli/commands/build.py:1277
+#: urpm/cli/commands/build.py:1289
 msgid "OK"
 msgstr "OK"
 
-#: urpm/cli/commands/build.py:1277
+#: urpm/cli/commands/build.py:1289
 msgid "FAIL"
 msgstr "FEHLER"
 
-#: urpm/cli/commands/build.py:1310
+#: urpm/cli/commands/build.py:1322
 msgid "Build Summary"
 msgstr "Build-Zusammenfassung"
 
-#: urpm/cli/commands/build.py:1312
+#: urpm/cli/commands/build.py:1324
 #, python-brace-format
 msgid "Success: {count}"
 msgstr "Erfolg: {count}"
 
-#: urpm/cli/commands/build.py:1313
+#: urpm/cli/commands/build.py:1325
 #, python-brace-format
 msgid "Failed:  {count}"
 msgstr "Fehlgeschlagen: {count}"
 
-#: urpm/cli/commands/build.py:1314
+#: urpm/cli/commands/build.py:1326
 #, python-brace-format
 msgid "Output:  {path}"
 msgstr "Ausgabe: {path}"
 
-#: urpm/cli/commands/build.py:1317
+#: urpm/cli/commands/build.py:1329
 msgid ""
 "\n"
 "Failed packages:"
@@ -9377,131 +9367,131 @@ msgstr ""
 "\n"
 "Fehlgeschlagene Pakete:"
 
-#: urpm/cli/commands/build.py:1460 urpm/cli/helpers/build_chain.py:453
+#: urpm/cli/commands/build.py:1472 urpm/cli/helpers/build_chain.py:453
 #, python-brace-format
 msgid "  rpmmacros: {path}"
 msgstr "  rpmmacros: {path}"
 
-#: urpm/cli/commands/build.py:1465 urpm/cli/helpers/build_chain.py:458
+#: urpm/cli/commands/build.py:1477 urpm/cli/helpers/build_chain.py:458
 #, python-brace-format
 msgid "  Sub-release tag: {tag}"
 msgstr "  Sub-Release-Tag: {tag}"
 
-#: urpm/cli/commands/build.py:1490
+#: urpm/cli/commands/build.py:1502
 msgid "  Copying source..."
 msgstr " Kopiere Quelle..."
 
-#: urpm/cli/commands/build.py:1497 urpm/cli/helpers/build_chain.py:599
+#: urpm/cli/commands/build.py:1509 urpm/cli/helpers/build_chain.py:599
 msgid "  Installing SRPM..."
 msgstr " Installiere SRPM..."
 
-#: urpm/cli/commands/build.py:1523 urpm/cli/helpers/build_chain.py:632
+#: urpm/cli/commands/build.py:1535 urpm/cli/helpers/build_chain.py:632
 #, python-brace-format
 msgid "  Copying {count} source file from {path}..."
 msgid_plural "  Copying {count} source files from {path}..."
 msgstr[0] " Kopiere {count} Quelldatei von {path}..."
 msgstr[1] " Kopiere {count} Quelldateien von {path}..."
 
-#: urpm/cli/commands/build.py:1529 urpm/cli/helpers/build_chain.py:639
+#: urpm/cli/commands/build.py:1541 urpm/cli/helpers/build_chain.py:639
 msgid "  Warning: No SOURCES directory found"
 msgstr " Warnung: Kein SOURCES-Verzeichnis gefunden"
 
-#: urpm/cli/commands/build.py:1547 urpm/cli/helpers/build_chain.py:484
+#: urpm/cli/commands/build.py:1559 urpm/cli/helpers/build_chain.py:484
 msgid "  Warning: media update failed, continuing..."
 msgstr "  Warnung: Medien-Update fehlgeschlagen, fahre fort..."
 
-#: urpm/cli/commands/build.py:1548 urpm/cli/helpers/build_chain.py:485
+#: urpm/cli/commands/build.py:1560 urpm/cli/helpers/build_chain.py:485
 msgid "  Updating packages..."
 msgstr "  Aktualisiere Pakete..."
 
-#: urpm/cli/commands/build.py:1551 urpm/cli/helpers/build_chain.py:489
+#: urpm/cli/commands/build.py:1563 urpm/cli/helpers/build_chain.py:489
 msgid "  Warning: package update failed, continuing..."
 msgstr "  Warnung: Paket-Update fehlgeschlagen, fahre fort..."
 
-#: urpm/cli/commands/build.py:1554 urpm/cli/helpers/build_chain.py:491
+#: urpm/cli/commands/build.py:1566 urpm/cli/helpers/build_chain.py:491
 msgid "  Installing rpm-build..."
 msgstr " Installiere rpm-build..."
 
-#: urpm/cli/commands/build.py:1564
+#: urpm/cli/commands/build.py:1576
 #, python-brace-format
 msgid "  Installing {count} local RPM..."
 msgid_plural "  Installing {count} local RPMs..."
 msgstr[0] " Installiere {count} lokales RPM..."
 msgstr[1] " Installiere {count} lokale RPMs..."
 
-#: urpm/cli/commands/build.py:1654 urpm/cli/helpers/build_chain.py:689
+#: urpm/cli/commands/build.py:1666 urpm/cli/helpers/build_chain.py:689
 #, python-brace-format
 msgid "rpmbuild -br failed before %build (rc={rc}, see log)"
 msgstr "rpmbuild -br ist vor %build fehlgeschlagen (rc={rc}, siehe Log)"
 
-#: urpm/cli/commands/build.py:1661 urpm/cli/helpers/build_chain.py:699
+#: urpm/cli/commands/build.py:1673 urpm/cli/helpers/build_chain.py:699
 msgid ""
 "rpmbuild reported missing BRs but .buildreqs.nosrc.rpm could not be read"
 msgstr ""
 "rpmbuild meldete fehlende BRs, aber .buildreqs.nosrc.rpm konnte nicht "
 "gelesen werden"
 
-#: urpm/cli/commands/build.py:1680 urpm/cli/helpers/build_chain.py:709
+#: urpm/cli/commands/build.py:1692 urpm/cli/helpers/build_chain.py:709
 msgid "rpmbuild requested more BRs but emitted no installable requirements"
 msgstr ""
 "rpmbuild forderte weitere BRs an, gab aber keine installierbaren "
 "Anforderungen aus"
 
-#: urpm/cli/commands/build.py:1688 urpm/cli/helpers/build_chain.py:712
+#: urpm/cli/commands/build.py:1700 urpm/cli/helpers/build_chain.py:712
 #, python-brace-format
 msgid "Getting dynamic buildrequires (round {n}), found :"
 msgstr "Hole dynamische BuildRequires (Runde {n}), gefunden:"
 
-#: urpm/cli/commands/build.py:1706 urpm/cli/helpers/build_chain.py:725
+#: urpm/cli/commands/build.py:1718 urpm/cli/helpers/build_chain.py:725
 msgid "Dynamic BuildRequires install failed"
 msgstr " Neuinstallation fehlgeschlagen:"
 
-#: urpm/cli/commands/build.py:1709 urpm/cli/helpers/build_chain.py:728
+#: urpm/cli/commands/build.py:1721 urpm/cli/helpers/build_chain.py:728
 #, python-brace-format
 msgid "Dynamic BuildRequires did not converge in {n} passes"
 msgstr "Dynamische BuildRequires konvergierten nicht in {n} Durchläufen"
 
-#: urpm/cli/commands/build.py:1712 urpm/cli/helpers/build_chain.py:732
+#: urpm/cli/commands/build.py:1724 urpm/cli/helpers/build_chain.py:732
 msgid "  Building..."
 msgstr " Baue..."
 
-#: urpm/cli/commands/build.py:1739 urpm/cli/helpers/build_chain.py:759
+#: urpm/cli/commands/build.py:1751 urpm/cli/helpers/build_chain.py:759
 #, python-brace-format
 msgid "  Build log: {path}"
 msgstr " Build-Log: {path}"
 
-#: urpm/cli/commands/build.py:1744 urpm/cli/helpers/build_chain.py:765
+#: urpm/cli/commands/build.py:1756 urpm/cli/helpers/build_chain.py:765
 #, python-brace-format
 msgid "  Copying RPMs to {path}/"
 msgstr " Kopiere RPMs nach {path}/"
 
-#: urpm/cli/commands/build.py:1747 urpm/cli/helpers/build_chain.py:767
+#: urpm/cli/commands/build.py:1759 urpm/cli/helpers/build_chain.py:767
 #, python-brace-format
 msgid "  Copying SRPMs to {path}/"
 msgstr " Kopiere SRPMs nach {path}/"
 
-#: urpm/cli/commands/build.py:1793
+#: urpm/cli/commands/build.py:1805
 msgid "Dynamic BuildRequires cannot be satisfied:"
 msgstr "Dynamische BuildRequires können nicht erfüllt werden:"
 
-#: urpm/cli/commands/build.py:1812 urpm/cli/commands/build.py:1859
+#: urpm/cli/commands/build.py:1824 urpm/cli/commands/build.py:1871
 msgid "want"
 msgstr "benötigt"
 
-#: urpm/cli/commands/build.py:1813 urpm/cli/commands/build.py:1873
-#: urpm/cli/commands/build.py:1875
+#: urpm/cli/commands/build.py:1825 urpm/cli/commands/build.py:1885
+#: urpm/cli/commands/build.py:1887
 msgid "have"
 msgstr "vorhanden"
 
-#: urpm/cli/commands/build.py:1819 urpm/cli/commands/build.py:1876
+#: urpm/cli/commands/build.py:1831 urpm/cli/commands/build.py:1888
 msgid "no provider in any enabled medium"
 msgstr "kein Anbieter in einem aktivierten Medium"
 
-#: urpm/cli/commands/build.py:1966
+#: urpm/cli/commands/build.py:1978
 msgid "No container images found."
 msgstr "Keine Container-Images gefunden."
 
-#: urpm/cli/commands/build.py:1979
+#: urpm/cli/commands/build.py:1991
 #, python-brace-format
 msgid ""
 "\n"
@@ -9516,52 +9506,52 @@ msgstr[1] ""
 "\n"
 "{count} Images"
 
-#: urpm/cli/commands/build.py:2006 urpm/cli/commands/build.py:2043
+#: urpm/cli/commands/build.py:2018 urpm/cli/commands/build.py:2055
 #, python-brace-format
 msgid "Image not found: {tag}"
 msgstr "Image nicht gefunden: {tag}"
 
-#: urpm/cli/commands/build.py:2011
+#: urpm/cli/commands/build.py:2023
 #, python-brace-format
 msgid "Deleted: {tag}"
 msgstr "Gelöscht: {tag}"
 
-#: urpm/cli/commands/build.py:2014
+#: urpm/cli/commands/build.py:2026
 #, python-brace-format
 msgid "Failed to delete: {tag}"
 msgstr "Löschen fehlgeschlagen: {tag}"
 
-#: urpm/cli/commands/build.py:2050
+#: urpm/cli/commands/build.py:2062
 #, python-brace-format
 msgid "Updating image {tag}..."
 msgstr "Aktualisiere Image {tag}..."
 
-#: urpm/cli/commands/build.py:2065
+#: urpm/cli/commands/build.py:2077
 msgid "  Warning: media update failed"
 msgstr "  Warnung: Medien-Update fehlgeschlagen"
 
-#: urpm/cli/commands/build.py:2083
+#: urpm/cli/commands/build.py:2095
 msgid "  Upgrading packages..."
 msgstr "  Aktualisiere Pakete..."
 
-#: urpm/cli/commands/build.py:2087
+#: urpm/cli/commands/build.py:2099
 #, python-brace-format
 msgid "  Warning: package update returned {code}"
 msgstr "  Warnung: Paket-Update lieferte {code} zurück"
 
-#: urpm/cli/commands/build.py:2094
+#: urpm/cli/commands/build.py:2108
 msgid "  Cleaning caches..."
 msgstr "  Bereinige Caches..."
 
-#: urpm/cli/commands/build.py:2106
+#: urpm/cli/commands/build.py:2120
 msgid "  Compacting SQLite databases..."
 msgstr "  Verdichte SQLite-Datenbanken..."
 
-#: urpm/cli/commands/build.py:2132
+#: urpm/cli/commands/build.py:2146
 msgid "  Committing (squashed)..."
 msgstr "  Commit (squashed)..."
 
-#: urpm/cli/commands/build.py:2149
+#: urpm/cli/commands/build.py:2163
 #, python-brace-format
 msgid ""
 "\n"
@@ -9662,8 +9652,7 @@ msgstr "Führe AppStream-Kataloge zusammen..."
 
 #: urpm/cli/commands/appstream.py:150
 msgid "No components found. Run 'urpm media update' first."
-msgstr ""
-"Keine Komponenten gefunden. Führen Sie zuerst 'urpm media update' aus."
+msgstr "Keine Komponenten gefunden. Führen Sie zuerst 'urpm media update' aus."
 
 #: urpm/cli/commands/appstream.py:158
 msgid ""
@@ -9738,8 +9727,8 @@ msgstr[0] ""
 "{count} Paket konnte aufgrund von Verifizierungsfehlern nicht aktualisiert "
 "werden:"
 msgstr[1] ""
-"{count} Pakete konnten aufgrund von Verifizierungsfehlern nicht aktualisiert"
-" werden:"
+"{count} Pakete konnten aufgrund von Verifizierungsfehlern nicht aktualisiert "
+"werden:"
 
 #: urpm/cli/commands/_install_pipeline.py:232
 msgid "These packages will be retried on the next update."
@@ -9805,16 +9794,20 @@ msgstr "unbekannter Grund"
 #, python-brace-format
 msgid ""
 "Network isolation is unavailable in this container ({reason}).\n"
-"The runtime would not grant SYS_ADMIN / NET_ADMIN. Build with --net-isolation=auto to continue with the network open, or --net-isolation=off to stop asking."
+"The runtime would not grant SYS_ADMIN / NET_ADMIN. Build with --net-"
+"isolation=auto to continue with the network open, or --net-isolation=off to "
+"stop asking."
 msgstr ""
 "Netzwerkisolation ist in diesem Container nicht verfügbar ({reason}).\n"
-"Die Laufzeitumgebung hat SYS_ADMIN / NET_ADMIN nicht gewährt. Mit --net-isolation=auto bauen, um mit offenem Netzwerk fortzufahren, oder mit --net-isolation=off, um nicht mehr danach zu fragen."
+"Die Laufzeitumgebung hat SYS_ADMIN / NET_ADMIN nicht gewährt. Mit --net-"
+"isolation=auto bauen, um mit offenem Netzwerk fortzufahren, oder mit --net-"
+"isolation=off, um nicht mehr danach zu fragen."
 
 #: urpm/cli/helpers/build_chain.py:247
 #, python-brace-format
 msgid ""
-"  Warning: building with the network OPEN — this container cannot isolate it"
-" ({reason}). The spec's %prep / %build / %install / %check can reach the "
+"  Warning: building with the network OPEN — this container cannot isolate it "
+"({reason}). The spec's %prep / %build / %install / %check can reach the "
 "outside."
 msgstr ""
 "  Achtung: Bau mit OFFENEM Netzwerk, dieser Container kann es nicht "
@@ -9833,9 +9826,9 @@ msgid ""
 "container knows it — an older image may only accept the exact display name, "
 "not the short name."
 msgstr ""
-"Medium „{name}“ kann im Build-Container nicht {verb} werden. Benennen Sie es"
-" so, wie der Container es kennt — ein älteres Abbild akzeptiert womöglich "
-"nur den exakten Anzeigenamen, nicht den Kurznamen."
+"Medium „{name}“ kann im Build-Container nicht {verb} werden. Benennen Sie es "
+"so, wie der Container es kennt — ein älteres Abbild akzeptiert womöglich nur "
+"den exakten Anzeigenamen, nicht den Kurznamen."
 
 #: urpm/cli/helpers/build_chain.py:497
 msgid "Failed to install rpm-build in shared container"
@@ -10427,15 +10420,24 @@ msgstr ""
 #: urpm/cli/helpers/distupgrade_mesh.py:181
 #, python-brace-format
 msgid ""
-"WARNING: a Mageia distupgrade is at stage '{stage}' and currently suspended (no live process).\n"
-"This operation will touch the source rpmdb while the distupgrade is suspended.\n"
+"WARNING: a Mageia distupgrade is at stage '{stage}' and currently suspended "
+"(no live process).\n"
+"This operation will touch the source rpmdb while the distupgrade is "
+"suspended.\n"
 "\n"
-"The install/erase escape hatch is meant for targeted repair — removing a package that crashed Tx A, installing a missing dependency.  Anything else risks leaving the distupgrade unresumable."
+"The install/erase escape hatch is meant for targeted repair — removing a "
+"package that crashed Tx A, installing a missing dependency.  Anything else "
+"risks leaving the distupgrade unresumable."
 msgstr ""
-"ACHTUNG: Eine Mageia-Distributionsaktualisierung steht bei Stufe „{stage}“ und ist derzeit ausgesetzt (kein laufender Prozess).\n"
-"Dieser Vorgang greift auf die Quell-rpmdb zu, während die Aktualisierung ausgesetzt ist.\n"
+"ACHTUNG: Eine Mageia-Distributionsaktualisierung steht bei Stufe „{stage}“ "
+"und ist derzeit ausgesetzt (kein laufender Prozess).\n"
+"Dieser Vorgang greift auf die Quell-rpmdb zu, während die Aktualisierung "
+"ausgesetzt ist.\n"
 "\n"
-"Der install/erase-Notausgang ist für gezielte Reparaturen gedacht — ein Paket entfernen, das Tx A zum Absturz brachte, eine fehlende Abhängigkeit installieren.  Alles andere kann die Aktualisierung unwiederaufnehmbar machen."
+"Der install/erase-Notausgang ist für gezielte Reparaturen gedacht — ein "
+"Paket entfernen, das Tx A zum Absturz brachte, eine fehlende Abhängigkeit "
+"installieren.  Alles andere kann die Aktualisierung unwiederaufnehmbar "
+"machen."
 
 #: urpm/cli/helpers/distupgrade_mesh.py:194
 #, python-brace-format
@@ -10450,10 +10452,13 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "a Mageia distupgrade is at stage '{stage}' (transaction interrupted).\n"
-"Continue with `urpm distupgrade --resume`, or give it up with `urpm distupgrade --abort`."
+"Continue with `urpm distupgrade --resume`, or give it up with `urpm "
+"distupgrade --abort`."
 msgstr ""
-"Eine Mageia-Distributionsaktualisierung steht bei Stufe „{stage}“ (Transaktion unterbrochen).\n"
-"Mit `urpm distupgrade --resume` fortsetzen, oder mit `urpm distupgrade --abort` aufgeben."
+"Eine Mageia-Distributionsaktualisierung steht bei Stufe „{stage}“ "
+"(Transaktion unterbrochen).\n"
+"Mit `urpm distupgrade --resume` fortsetzen, oder mit `urpm distupgrade --"
+"abort` aufgeben."
 
 #: urpm/cli/helpers/hook_report.py:119
 #, python-brace-format
@@ -10664,12 +10669,12 @@ msgstr ""
 msgid "Total : {n} package(s), download {dl}, installed footprint {inst}."
 msgstr "Insgesamt : {n} Paket(e), Download {dl}, installierte Größe {inst}."
 
-#: urpm/core/resolver.py:998
+#: urpm/core/resolver.py:991
 #, python-brace-format
 msgid "probe solve failed: {err}"
 msgstr "Sondierungsauflösung fehlgeschlagen: {err}"
 
-#: urpm/core/resolver.py:1005
+#: urpm/core/resolver.py:998
 #, python-brace-format
 msgid ""
 "candidate {name}-{evr} from {repo} installs fine in isolation but the "
@@ -10682,12 +10687,12 @@ msgstr ""
 "eine Paketpriorität oder eine Obsoletes-Kette; bitte die Ausgabe von `urpm "
 "distupgrade --to N --dry-run --verbose` dem Fehlerbericht beilegen)."
 
-#: urpm/core/resolver.py:1124
+#: urpm/core/resolver.py:1117
 #, python-brace-format
 msgid "rdep of {pkg} (silently held)"
 msgstr "rdep von {pkg} (stillschweigend zurückgehalten)"
 
-#: urpm/core/resolver.py:1153
+#: urpm/core/resolver.py:1146
 msgid "resolver anomaly; see log for details"
 msgstr "Resolver-Anomalie; Details siehe Log"
 
@@ -10695,10 +10700,15 @@ msgstr "Resolver-Anomalie; Details siehe Log"
 #, python-brace-format
 msgid ""
 "Not enough space in {directory}: {required} needed, {available} available.\n"
-"Free some space, or point the download elsewhere with --download-dir, or set 'payload_dir' in the [download] section of /etc/urpm/conf.d/ to move it for good."
+"Free some space, or point the download elsewhere with --download-dir, or set "
+"'payload_dir' in the [download] section of /etc/urpm/conf.d/ to move it for "
+"good."
 msgstr ""
-"Nicht genug Platz in {directory}: {required} benötigt, {available} verfügbar.\n"
-"Geben Sie Platz frei, leiten Sie den Download mit --download-dir um, oder setzen Sie „payload_dir“ im Abschnitt [download] von /etc/urpm/conf.d/, um ihn dauerhaft zu verschieben."
+"Nicht genug Platz in {directory}: {required} benötigt, {available} "
+"verfügbar.\n"
+"Geben Sie Platz frei, leiten Sie den Download mit --download-dir um, oder "
+"setzen Sie „payload_dir“ im Abschnitt [download] von /etc/urpm/conf.d/, um "
+"ihn dauerhaft zu verschieben."
 
 #: urpm/core/download.py:209
 msgid "the URL does not name an .rpm file"
@@ -10815,10 +10825,12 @@ msgstr "Führe aus: {package}"
 #: urpm/core/userns.py:253
 #, python-brace-format
 msgid ""
-"    give '{user}' a single range of at least {needed} ids in /etc/subuid and /etc/subgid,\n"
+"    give '{user}' a single range of at least {needed} ids in /etc/subuid "
+"and /etc/subgid,\n"
 "    keeping the start it has today"
 msgstr ""
-"    '{user}' einen einzigen Bereich von mindestens {needed} Identifikatoren in /etc/subuid und /etc/subgid geben,\n"
+"    '{user}' einen einzigen Bereich von mindestens {needed} Identifikatoren "
+"in /etc/subuid und /etc/subgid geben,\n"
 "    unter Beibehaltung des heutigen Anfangs"
 
 #: urpm/core/userns.py:281
@@ -10826,35 +10838,53 @@ msgstr ""
 msgid ""
 "The delegated id range is too narrow for a faithful build.\n"
 "\n"
-"'{user}' has {count} delegated ids. A spec's %check is ordinary code and may name any uid the kernel accepts: python's test_posix chowns to {needed} on purpose, to exercise large values. Past the delegated range the kernel answers EINVAL, and the build dies in the middle of the test suite on an error that never mentions identifier delegation.\n"
+"'{user}' has {count} delegated ids. A spec's %check is ordinary code and may "
+"name any uid the kernel accepts: python's test_posix chowns to {needed} on "
+"purpose, to exercise large values. Past the delegated range the kernel "
+"answers EINVAL, and the build dies in the middle of the test suite on an "
+"error that never mentions identifier delegation.\n"
 "\n"
 "To widen it, in a root shell (not sudo):\n"
 "{commands}\n"
 "\n"
-"Leave the range start where it is: the first ids keep the same translation, so images and layers already on disk stay valid. Then, back as '{user}' and with no container running:\n"
+"Leave the range start where it is: the first ids keep the same translation, "
+"so images and layers already on disk stay valid. Then, back as '{user}' and "
+"with no container running:\n"
 "\n"
 "    podman system migrate\n"
 "\n"
-"The pause process holds the old map alive until then, which is why the change looks ignored if a container is up."
+"The pause process holds the old map alive until then, which is why the "
+"change looks ignored if a container is up."
 msgstr ""
 "Der delegierte Identifikatorbereich ist für einen getreuen Bau zu schmal.\n"
 "\n"
-"'{user}' hat {count} delegierte Identifikatoren. Das %check eines Spec ist gewöhnlicher Code und darf jede uid nennen, die der Kernel akzeptiert: pythons test_posix chownt absichtlich auf {needed}, um große Werte zu prüfen. Jenseits des delegierten Bereichs antwortet der Kernel mit EINVAL, und der Bau stirbt mitten in der Testsuite an einem Fehler, der die Delegation von Identifikatoren nie erwähnt.\n"
+"'{user}' hat {count} delegierte Identifikatoren. Das %check eines Spec ist "
+"gewöhnlicher Code und darf jede uid nennen, die der Kernel akzeptiert: "
+"pythons test_posix chownt absichtlich auf {needed}, um große Werte zu "
+"prüfen. Jenseits des delegierten Bereichs antwortet der Kernel mit EINVAL, "
+"und der Bau stirbt mitten in der Testsuite an einem Fehler, der die "
+"Delegation von Identifikatoren nie erwähnt.\n"
 "\n"
 "Zum Erweitern, in einer Root-Shell (nicht sudo):\n"
 "{commands}\n"
 "\n"
-"Den Bereichsanfang unverändert lassen: die ersten Identifikatoren behalten dieselbe Übersetzung, sodass Images und Layer auf der Platte gültig bleiben. Danach, wieder als '{user}' und ohne laufenden Container:\n"
+"Den Bereichsanfang unverändert lassen: die ersten Identifikatoren behalten "
+"dieselbe Übersetzung, sodass Images und Layer auf der Platte gültig bleiben. "
+"Danach, wieder als '{user}' und ohne laufenden Container:\n"
 "\n"
 "    podman system migrate\n"
 "\n"
-"Bis dahin hält der Pause-Prozess die alte Abbildung am Leben, weshalb die Änderung ignoriert wirkt, wenn ein Container läuft."
+"Bis dahin hält der Pause-Prozess die alte Abbildung am Leben, weshalb die "
+"Änderung ignoriert wirkt, wenn ein Container läuft."
 
 #: urpm/core/userns.py:320
 #, python-brace-format
 msgid ""
-"User '{user}' has no usable subuid/subgid range (subuid_count={subuid}, subgid_count={subgid}).\n"
-"Rootless container operations (podman, podman unshare, rpm chroot install) will fail silently or with confusing cpio errors like 'chown failed - Directory not empty'.\n"
+"User '{user}' has no usable subuid/subgid range (subuid_count={subuid}, "
+"subgid_count={subgid}).\n"
+"Rootless container operations (podman, podman unshare, rpm chroot install) "
+"will fail silently or with confusing cpio errors like 'chown failed - "
+"Directory not empty'.\n"
 "\n"
 "Fix — as root :\n"
 "    usermod --add-subuids 100000-165535 --add-subgids 100000-165535 {user}\n"
@@ -10863,8 +10893,11 @@ msgid ""
 "To force through anyway (not recommended, silent failures expected) :\n"
 "    {bypass}=1 <your command>"
 msgstr ""
-"Der Benutzer '{user}' hat keinen nutzbaren subuid/subgid-Bereich (subuid_count={subuid}, subgid_count={subgid}).\n"
-"Rootless-Container-Operationen (podman, podman unshare, rpm chroot install) werden stillschweigend fehlschlagen oder mit verwirrenden cpio-Fehlern wie 'chown failed - Directory not empty'.\n"
+"Der Benutzer '{user}' hat keinen nutzbaren subuid/subgid-Bereich "
+"(subuid_count={subuid}, subgid_count={subgid}).\n"
+"Rootless-Container-Operationen (podman, podman unshare, rpm chroot install) "
+"werden stillschweigend fehlschlagen oder mit verwirrenden cpio-Fehlern wie "
+"'chown failed - Directory not empty'.\n"
 "\n"
 "Behebung — als root :\n"
 "    usermod --add-subuids 100000-165535 --add-subgids 100000-165535 {user}\n"
@@ -10905,8 +10938,8 @@ msgstr "dann `urpm distupgrade` erneut ausführen."
 #: urpm/core/distupgrade/checks.py:222
 #, python-brace-format
 msgid ""
-"The running kernel ({rk}) is too old for the target glibc (which requires at"
-" least kernel {mk})."
+"The running kernel ({rk}) is too old for the target glibc (which requires at "
+"least kernel {mk})."
 msgstr ""
 "Der laufende Kernel ({rk}) ist zu alt für die Ziel-glibc (die mindestens "
 "Kernel {mk} verlangt)."
@@ -10918,8 +10951,8 @@ msgid ""
 "longer supports, leaving it unbootable."
 msgstr ""
 "Nachdem Tx A die neue glibc installiert hat, würde die Maschine bei einem "
-"Abbruch des distupgrade versuchen, mit dem aktuellen Kernel zu starten — den"
-" die neue glibc nicht mehr unterstützt, womit sie nicht mehr bootet."
+"Abbruch des distupgrade versuchen, mit dem aktuellen Kernel zu starten — den "
+"die neue glibc nicht mehr unterstützt, womit sie nicht mehr bootet."
 
 #: urpm/core/distupgrade/checks.py:229
 msgid "Upgrade the kernel in the current release first:"
@@ -11056,8 +11089,8 @@ msgid ""
 "These figures do not count what the system regenerates while installing — "
 "the initramfs, the font and icon caches. Allow for more than they show."
 msgstr ""
-"Diese Zahlen enthalten nicht, was das System beim Installieren neu erzeugt —"
-" die initramfs, die Schrift- und Symbol-Caches. Mehr einplanen, als sie "
+"Diese Zahlen enthalten nicht, was das System beim Installieren neu erzeugt — "
+"die initramfs, die Schrift- und Symbol-Caches. Mehr einplanen, als sie "
 "anzeigen."
 
 #: urpm/core/image_urpm_ng.py:927
@@ -11066,7 +11099,8 @@ msgid ""
 "  Local urpm-ng-core is newer ({local}) than the media version ({media}).\n"
 "  Use the local build?  [y/N] "
 msgstr ""
-"  Das lokale urpm-ng-core ist neuer ({local}) als die Version im Medium ({media}).\n"
+"  Das lokale urpm-ng-core ist neuer ({local}) als die Version im Medium "
+"({media}).\n"
 "  Den lokalen Build verwenden?  [j/N] "
 
 #: urpm/core/resolution/diagnose.py:203
@@ -11142,7 +11176,8 @@ msgstr "Versuchen Sie eines von:"
 
 #, python-brace-format
 #~ msgid ""
-#~ "({peers} from peers, {upstream} from mirrors), {cached} from cache in {time}"
+#~ "({peers} from peers, {upstream} from mirrors), {cached} from cache in "
+#~ "{time}"
 #~ msgstr ""
 #~ "({peers} von Peers, {upstream} von Mirrors), {cached} aus Cache in {time}"
 
@@ -11155,8 +11190,8 @@ msgstr "Versuchen Sie eines von:"
 #~ "{downloaded} ({from_peers} from peers, {from_upstream} from mirrors), "
 #~ "{cached} from cache in {time}"
 #~ msgstr ""
-#~ "{downloaded} ({from_peers} von Peers, {from_upstream} von Mirrors), {cached}"
-#~ " aus Cache in {time}"
+#~ "{downloaded} ({from_peers} von Peers, {from_upstream} von Mirrors), "
+#~ "{cached} aus Cache in {time}"
 
 # distupgrade i18n restore (idempotent)
 #, python-brace-format
@@ -11164,8 +11199,8 @@ msgstr "Versuchen Sie eines von:"
 #~ "{n_dl} downloaded ({n_peers} from peers, {n_up} from mirrors, {n_cached} "
 #~ "from cache) in {time}"
 #~ msgstr ""
-#~ "{n_dl} heruntergeladen ({n_peers} von Peers, {n_up} von Mirrors, {n_cached} "
-#~ "aus dem Cache) in {time}"
+#~ "{n_dl} heruntergeladen ({n_peers} von Peers, {n_up} von Mirrors, "
+#~ "{n_cached} aus dem Cache) in {time}"
 
 #, python-brace-format
 #~ msgid "No masked package ({path})"
@@ -11188,7 +11223,8 @@ msgstr "Versuchen Sie eines von:"
 #~ "Pakete sperren (Upgrades und Ersatz durch neuere Versionen verhindern)"
 
 #~ msgid "Package names to hold (or list holds if empty)"
-#~ msgstr "Zu sperrende Paketnamen (oder gesperrte Pakete auflisten, wenn leer)"
+#~ msgstr ""
+#~ "Zu sperrende Paketnamen (oder gesperrte Pakete auflisten, wenn leer)"
 
 #~ msgid "  sudo appstreamcli refresh-cache --force"
 #~ msgstr " sudo appstreamcli refresh-cache --force"
@@ -11202,13 +11238,13 @@ msgstr "Versuchen Sie eines von:"
 #~ msgid ""
 #~ "No files.xml.lzma available on disk. Run 'sudo urpm media update' first."
 #~ msgstr ""
-#~ "Keine files.xml.lzma auf der Festplatte verfügbar. Führen Sie zuerst 'sudo "
-#~ "urpm media update' aus."
+#~ "Keine files.xml.lzma auf der Festplatte verfügbar. Führen Sie zuerst "
+#~ "'sudo urpm media update' aus."
 
 #, python-brace-format
 #~ msgid ""
-#~ "Note: {count} enabled media have no files.xml.lzma on disk (run 'urpm media "
-#~ "update' to fetch)."
+#~ "Note: {count} enabled media have no files.xml.lzma on disk (run 'urpm "
+#~ "media update' to fetch)."
 #~ msgstr ""
 #~ "Hinweis: {count} aktivierte Medien haben keine files.xml.lzma auf der "
 #~ "Festplatte (mit 'urpm media update' abrufen)."
@@ -11241,7 +11277,8 @@ msgstr "Versuchen Sie eines von:"
 
 #~ msgid "Add as custom media with display name and short identifier"
 #~ msgstr ""
-#~ "Als benutzerdefinierte Medien mit Anzeigename und Kurzbezeichner hinzufügen"
+#~ "Als benutzerdefinierte Medien mit Anzeigename und Kurzbezeichner "
+#~ "hinzufügen"
 
 #~ msgid ""
 #~ "No .rpmnew, no failed scriptlet, no residual, no orphan media — clean "
@@ -11270,7 +11307,8 @@ msgstr "Versuchen Sie eines von:"
 
 #, python-brace-format
 #~ msgid "No enabled media carry identity {id}.  Add them first:"
-#~ msgstr "Kein aktiviertes Medium trägt die Identität {id}. Zuerst hinzufügen:"
+#~ msgstr ""
+#~ "Kein aktiviertes Medium trägt die Identität {id}. Zuerst hinzufügen:"
 
 #, python-brace-format
 #~ msgid "  Then re-run: urpm distro-switch {arg}"
@@ -11284,8 +11322,8 @@ msgstr "Versuchen Sie eines von:"
 #~ "Sichtfeld des Resolvers:"
 
 #~ msgid ""
-#~ "  Disable them (`urpm media disable NAME`) or rerun `urpm media autoconfig` "
-#~ "for the new identity if you want them aligned."
+#~ "  Disable them (`urpm media disable NAME`) or rerun `urpm media "
+#~ "autoconfig` for the new identity if you want them aligned."
 #~ msgstr ""
 #~ "  Deaktiviere sie (`urpm media disable NAME`) oder führe `urpm media "
 #~ "autoconfig` für die neue Identität erneut aus, wenn du sie ausrichten "
@@ -11299,14 +11337,15 @@ msgstr "Versuchen Sie eines von:"
 #~ "Could not determine cauldron's numeric — pass 'cauldron:N' when online to "
 #~ "set it explicitly."
 #~ msgstr ""
-#~ "Konnte cauldron's Numeriker nicht ermitteln — 'cauldron:N' online übergeben,"
-#~ " um ihn explizit zu setzen."
+#~ "Konnte cauldron's Numeriker nicht ermitteln — 'cauldron:N' online "
+#~ "übergeben, um ihn explizit zu setzen."
 
 #, python-brace-format
 #~ msgid "Switched to {id}"
 #~ msgstr "Auf {id} gewechselt"
 
-#~ msgid "  Next: run 'urpm media update' to sync metadata for the new identity."
+#~ msgid ""
+#~ "  Next: run 'urpm media update' to sync metadata for the new identity."
 #~ msgstr ""
 #~ "  Nächster Schritt: 'urpm media update' ausführen, um die Metadaten der "
 #~ "neuen Identität zu synchronisieren."
@@ -11323,8 +11362,8 @@ msgstr "Versuchen Sie eines von:"
 #~ "  [k]eep  [r]emove  [s]kip  [n]ext  [p]rev  [b]atch  [f]ilter  [q]uit  "
 #~ "[?]details"
 #~ msgstr ""
-#~ "  [k]behalten [r]entfernen [s]überspringen [n]näch [p]vorh [b]atch [f]ilter "
-#~ "[q]beenden [?]details"
+#~ "  [k]behalten [r]entfernen [s]überspringen [n]näch [p]vorh [b]atch "
+#~ "[f]ilter [q]beenden [?]details"
 
 #~ msgid "  [enter] go back"
 #~ msgstr "  [enter] zurück"
@@ -11397,15 +11436,16 @@ msgstr "Versuchen Sie eines von:"
 #~ "Synchronisiere Medien-Metadaten..."
 
 #~ msgid "URL not recognized as official Mageia, using legacy mode"
-#~ msgstr "URL nicht als offizielles Mageia erkannt, Legacy-Modus wird verwendet"
+#~ msgstr ""
+#~ "URL nicht als offizielles Mageia erkannt, Legacy-Modus wird verwendet"
 
 #, python-brace-format
 #~ msgid "Added media '{name}' (id={id}) [legacy mode]"
 #~ msgstr "Medium '{name}' hinzugefügt (id={id}) [Legacy-Modus]"
 
 #~ msgid ""
-#~ "Error: derived name {name!r} already taken by media #{id} ({existing}); pass"
-#~ " --name to override"
+#~ "Error: derived name {name!r} already taken by media #{id} ({existing}); "
+#~ "pass --name to override"
 #~ msgstr ""
 #~ "Fehler: abgeleiteter Name {name!r} wird bereits von Medium #{id} "
 #~ "({existing}) verwendet; geben Sie --name an, um ihn zu überschreiben"
@@ -11449,8 +11489,8 @@ msgstr "Versuchen Sie eines von:"
 #~ "  Skipping {section}: display name '{name}' already taken by media #{id} "
 #~ "('{existing}')"
 #~ msgstr ""
-#~ "  Überspringe {section}: Anzeigename '{name}' wird bereits von Medium #{id} "
-#~ "('{existing}') verwendet"
+#~ "  Überspringe {section}: Anzeigename '{name}' wird bereits von Medium "
+#~ "#{id} ('{existing}') verwendet"
 
 #~ msgid "Failed to install coreutils"
 #~ msgstr "Installation von coreutils fehlgeschlagen"
@@ -11470,8 +11510,8 @@ msgstr "Versuchen Sie eines von:"
 #, python-brace-format
 #~ msgid ""
 #~ "    No local urpm-ng RPM found matching arch '{arch}'.  Build one on a "
-#~ "matching host (or in a {arch} container) and drop it into ~/Downloads or "
-#~ "./rpmbuild/RPMS/{arch}/."
+#~ "matching host (or in a {arch} container) and drop it into ~/Downloads "
+#~ "or ./rpmbuild/RPMS/{arch}/."
 #~ msgstr ""
 #~ "    Kein lokales urpm-ng-RPM für Architektur '{arch}' gefunden. Bauen Sie "
 #~ "eines auf einem passenden Host (oder in einem {arch}-Container) und legen "
@@ -11510,14 +11550,15 @@ msgstr "Versuchen Sie eines von:"
 #~ "update --files)"
 
 #~ msgid "Also sync files.xml for media with sync_files enabled"
-#~ msgstr "files.xml auch für Medien mit aktiviertem sync_files synchronisieren"
+#~ msgstr ""
+#~ "files.xml auch für Medien mit aktiviertem sync_files synchronisieren"
 
 #~ msgid ""
 #~ "Also download and index files.xml.lzma (enables file search in available "
 #~ "packages)"
 #~ msgstr ""
-#~ "files.xml.lzma ebenfalls herunterladen und indizieren (ermöglicht Dateisuche"
-#~ " in verfügbaren Paketen)"
+#~ "files.xml.lzma ebenfalls herunterladen und indizieren (ermöglicht "
+#~ "Dateisuche in verfügbaren Paketen)"
 
 #~ msgid "Media name (or use --all)"
 #~ msgstr "Medienname (oder --all verwenden)"
@@ -11526,7 +11567,8 @@ msgstr "Versuchen Sie eines von:"
 #~ msgstr "Auf alle aktivierten Medien anwenden"
 
 #~ msgid "Enable auto-sync of files.xml for urpm find"
-#~ msgstr "Automatische Synchronisierung von files.xml für urpm find aktivieren"
+#~ msgstr ""
+#~ "Automatische Synchronisierung von files.xml für urpm find aktivieren"
 
 #~ msgid "Disable auto-sync of files.xml"
 #~ msgstr "Automatische Synchronisierung von files.xml deaktivieren"
@@ -11534,7 +11576,8 @@ msgstr "Versuchen Sie eines von:"
 #~ msgid "Rebuild FTS index for fast file search"
 #~ msgstr "FTS-Index für schnelle Dateisuche neu aufbauen"
 
-#~ msgid "La recherche dans les paquets disponibles nécessite le téléchargement"
+#~ msgid ""
+#~ "La recherche dans les paquets disponibles nécessite le téléchargement"
 #~ msgstr "Die Suche in verfügbaren Paketen erfordert den Download"
 
 #~ msgid "des fichiers files.xml (~500 Mo, ~10-15 minutes la première fois)."
@@ -11981,10 +12024,11 @@ msgstr "Versuchen Sie eines von:"
 #~ msgid "Media"
 #~ msgstr "Medien"
 
-#~ msgid "    Kept ; drop later with :  urpm distupgrade --drop-migrated-medias"
+#~ msgid ""
+#~ "    Kept ; drop later with :  urpm distupgrade --drop-migrated-medias"
 #~ msgstr ""
-#~ "    Beibehalten ; später verwerfen mit :  urpm distupgrade --drop-migrated-"
-#~ "medias"
+#~ "    Beibehalten ; später verwerfen mit :  urpm distupgrade --drop-"
+#~ "migrated-medias"
 
 #, python-brace-format
 #~ msgid "Dropped {n} old repositor(y|ies)."

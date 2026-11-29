@@ -6,11 +6,14 @@ Format: Tags (@provides, @requires, etc.) followed by @info which terminates
 each package definition.
 """
 
-import re
+import logging
 from pathlib import Path
 from typing import Dict, Iterator, List, Any, Optional, Tuple
 
+from .capability import balanced, split_capability
 from .compression import decompress
+
+logger = logging.getLogger(__name__)
 
 
 def parse_nevra(nevra: str) -> Tuple[str, str, str, str]:
@@ -92,41 +95,39 @@ def parse_evr(evr: str) -> Tuple[Optional[int], str, str]:
     return (epoch, version, release)
 
 
-def parse_dependency(dep: str) -> Tuple[str, str, str]:
-    """Parse a dependency string with optional version constraint.
-
-    Args:
-        dep: String like "libfoo>=1.0" or "bar[>= 2.0]" or just "baz"
-
-    Returns:
-        Tuple of (name, operator, version)
-    """
-    # Handle [operator version] format
-    match = re.match(r'^(.+?)\[([<>=!]+)\s*(.+?)\]$', dep)
-    if match:
-        return match.group(1), match.group(2), match.group(3)
-
-    # Handle name>=version format (no brackets)
-    match = re.match(r'^(.+?)([<>=!]+)(.+)$', dep)
-    if match:
-        return match.group(1), match.group(2), match.group(3)
-
-    # No version constraint
-    return dep, '', ''
-
-
 def _split_synthesis_line(line: str) -> List[str]:
-    """Split a synthesis line on @ separators, handling nested parentheses.
+    """Split a synthesis line on its ``@`` separators.
 
-    The synthesis format uses @ as separator, but some provides contain @
-    inside parentheses like bundled(npm(@xterm/addon-canvas)).
-    We need to only split on @ that are NOT inside parentheses.
+    ``@`` is the separator *and* a legal character inside a capability
+    name: ``bundled(npm(@xterm/addon-canvas))`` is one capability, and
+    so is ``application(wine-wineconsole@cmd.desktop)``.  The format
+    leaves one way to tell them apart, which is to split only on an
+    ``@`` seen outside any parenthesis.
+
+    That holds while the line is intact.  It is not always: a tool that
+    joined a *sorted* list of capabilities having itself split them on
+    ``@`` without counting parentheses scrambles the line beyond
+    repair.  Mageia's ``core/release`` carries two such lines today,
+    ``wine64`` and ``wine64-wow64``, where ``application(wine-wineconsole``
+    and ``cmd.desktop)`` sit at opposite ends of the alphabet and
+    everything between them was swallowed into a single 550-character
+    token.
+
+    A token whose parentheses do not balance cannot be a capability, so
+    it is re-split on every ``@`` and only the fragments that do
+    balance are kept.  That recovers the capabilities the scrambling
+    merely displaced — ``wine64[== 1:11.0-2.mga10]`` among them, which
+    is the package's own provide — and drops only what it destroyed.
+    Dropping is explicit and logged: the alternative, which is what
+    happened until now, was to store the whole token as one capability
+    that nothing can ever match, and to lose the real ones silently.
 
     Args:
-        line: A synthesis line starting with @
+        line: A synthesis line starting with ``@``.
 
     Returns:
-        List of parts (first element is empty since line starts with @)
+        List of parts (first element is empty since the line starts
+        with ``@``).
     """
     parts = []
     current = ""
@@ -137,7 +138,10 @@ def _split_synthesis_line(line: str) -> List[str]:
             paren_depth += 1
             current += char
         elif char == ')':
-            paren_depth -= 1
+            # Clamped: a stray ``)`` would otherwise leave the depth
+            # negative and no later ``@`` would ever split again, so
+            # one scrambled capability would swallow the whole line.
+            paren_depth = max(0, paren_depth - 1)
             current += char
         elif char == '@' and paren_depth == 0:
             parts.append(current)
@@ -148,7 +152,36 @@ def _split_synthesis_line(line: str) -> List[str]:
     if current:
         parts.append(current)
 
-    return parts
+    return [part for token in parts for part in _recover(token)]
+
+
+def _recover(token: str) -> List[str]:
+    """Yield *token* as is, or the capabilities a scrambled one hides.
+
+    The tell is grammatical: a version constraint can only *end* a
+    capability, so an ``[op evr]`` group sitting in the middle of a
+    token proves the token is several capabilities that something
+    joined after losing their boundary.  Counting parentheses cannot
+    tell: the scrambling only reorders characters, so the token still
+    balances.
+
+    ``application(wine-wineconsole@cmd.desktop)`` has no constraint in
+    the middle and stays one capability, which is what it is.  See
+    :func:`_split_synthesis_line` for where the scrambling comes from.
+    """
+    fragments = token.split('@')
+    if len(fragments) < 2:
+        return [token]
+    if not any(split_capability(f)[1] for f in fragments[:-1]):
+        return [token]
+
+    kept = [f for f in fragments if f and balanced(f)]
+    logger.warning(
+        "Scrambled synthesis line: %d of %d capabilities unrecoverable "
+        "in a %d-character token (%.60s...)",
+        len(fragments) - len(kept), len(fragments), len(token), token,
+    )
+    return kept
 
 
 def parse_synthesis(filename: Path) -> Iterator[Dict[str, Any]]:

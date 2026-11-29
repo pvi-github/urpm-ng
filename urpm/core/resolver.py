@@ -19,6 +19,7 @@ try:
 except ImportError:
     HAS_RPM = False
 
+from .capability import split_capability
 from .database import PackageDatabase
 from .pseudo_media import INSTALLED, LOCAL_RPMS
 from .config import get_media_local_path, get_base_dir, get_system_version
@@ -237,12 +238,6 @@ def get_solver_debug() -> SolverDebug:
     return _solver_debug
 
 
-# Regex to parse capability strings like "name[op version]"
-CAP_REGEX = re.compile(r'^([^\[]+)(?:\[([<>=!]+)\s*(.+)\])?$')
-
-# Regex to parse RPM-style capability strings like "name >= version"
-RPM_CAP_REGEX = re.compile(r'^(\S+)\s+(>=|<=|=|>|<)\s+(.+)$')
-
 # Map string operators to libsolv flags
 OP_FLAGS = {
     '>=': solv.REL_GT | solv.REL_EQ,
@@ -288,19 +283,36 @@ def parse_rich_dep(pool: solv.Pool, cap_str: str) -> Optional[solv.Dep]:
     return dep or None
 
 
-def parse_capability(pool: solv.Pool, cap_str: str) -> solv.Dep:
-    """Parse a capability string into a libsolv Dep.
+def relational_flag(has_constraint: bool) -> int:
+    """``SELECTION_REL`` when a request carries a constraint, else 0.
 
-    Handles formats like:
-    - "name" -> simple dependency
-    - "name[>= 1.0]" -> versioned dependency
-    - "name(x86-64)[== 1.0]" -> arch-specific versioned
-    - "name[*]" -> scriptlet dependency (treat as name only)
-    - "name[*][>= 1.0]" -> scriptlet with version constraint
-    - "(pkgA or pkgB)" -> rich/boolean dependency (RPM 4.13+)
-    - "(pkgA if pkgB)" -> conditional dependency
+    The flag tells libsolv to look for a relation *inside* the string
+    it is given, and a capability name is free to contain one:
+    ``font(:lang=aa)`` is provided by 153 packages on a plain mga10,
+    ``gstreamer1(decoder-audio/mpeg)(mpegversion=1)(layer=1)()(64bit)``
+    by several more.  Passed for good measure on a request that carries
+    no constraint, it cut those names at their ``=`` and the request
+    came back as « Package not found » with the providers sitting in
+    the medium.
+
+    So the flag follows the constraint: asked for when there is one to
+    evaluate, left out when there is nothing to compare.
     """
-    # Handle rich/boolean dependencies (start with parenthesis)
+    return solv.Selection.SELECTION_REL if has_constraint else 0
+
+
+def parse_capability(pool: solv.Pool, cap_str: str) -> solv.Dep:
+    """Turn a capability string into a libsolv Dep.
+
+    The splitting belongs to :func:`urpm.core.capability.split_capability`,
+    which owns the grammar; this is its libsolv-speaking face, and the
+    one every medium's metadata goes through on the database path.
+
+    Boolean dependencies are handed to libsolv's own parser first: they
+    are a tree, and nothing here could read one.  A malformed one
+    degrades to an opaque capability rather than aborting the load of a
+    whole medium, see :func:`parse_rich_dep`.
+    """
     if is_rich_dep(cap_str):
         dep = parse_rich_dep(pool, cap_str)
         if dep is not None:
@@ -309,35 +321,16 @@ def parse_capability(pool: solv.Pool, cap_str: str) -> solv.Dep:
         # malformed dependency is better than a media that will not load.
         return pool.Dep(cap_str)
 
-    # Strip [*] scriptlet marker if present (can appear anywhere)
-    cap_str = cap_str.replace('[*]', '')
-
-    # Handle RPM-style format: "name >= version" or "name = version"
-    if '[' not in cap_str and ' ' in cap_str:
-        rpm_match = RPM_CAP_REGEX.match(cap_str)
-        if rpm_match:
-            name, op, version = rpm_match.groups()
-            flags = OP_FLAGS.get(op)
-            if flags:
-                return pool.Dep(name).Rel(flags, pool.Dep(version))
-
-    # Handle simple case (no brackets left)
-    if '[' not in cap_str:
-        return pool.Dep(cap_str)
-
-    match = CAP_REGEX.match(cap_str)
-    if not match:
-        return pool.Dep(cap_str)
-
-    name, op, version = match.groups()
-
-    if op is None:
-        # Simple dependency
+    name, op, version = split_capability(cap_str)
+    if not op:
         return pool.Dep(name)
 
-    # Versioned dependency
     flags = OP_FLAGS.get(op)
     if flags is None:
+        # An operator libsolv has no relation for.  Keep the name
+        # alone rather than invent a comparison: an unconstrained
+        # dependency is satisfiable by too much, a wrong one by the
+        # wrong thing.
         return pool.Dep(name)
 
     return pool.Dep(name).Rel(flags, pool.Dep(version))
@@ -1619,21 +1612,16 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
                     jobs += sel.jobs(solv.Job.SOLVER_INSTALL)
                 continue
 
-            # Parse version constraint if present (formats: "name >= ver" or "name[>= ver]")
-            base_name = name
-            version_constraint = None
-
-            # Handle "name op version" format (space-separated)
-            space_match = re.match(r'^(.+?)\s+(>=|<=|>|<|==|=)\s+(.+)$', name)
-            if space_match:
-                base_name = space_match.group(1)
-                version_constraint = (space_match.group(2), space_match.group(3))
-            else:
-                # Handle "name[op version]" format (bracket)
-                bracket_match = re.match(r'^([^\[]+)\[([<>=!]+)\s*(.+)\]$', name)
-                if bracket_match:
-                    base_name = bracket_match.group(1)
-                    version_constraint = (bracket_match.group(2), bracket_match.group(3))
+            # A request carries its constraint in either notation, and
+            # the grammar that tells them apart is the same one the
+            # media's metadata goes through: one parser, so a request
+            # and a provide can never disagree on where a name ends.
+            # They did, and an extras capability was the proof —
+            # ``python3dist(setuptools-scm[toml]) >= 3.4`` was looked up
+            # under a name truncated at its own bracket.
+            base_name, operator, constraint_version = split_capability(name)
+            version_constraint = (
+                (operator, constraint_version) if operator else None)
 
             # Use multiple selection flags for flexibility.  When the
             # request carries a version constraint (``foo >= 1.0``)
@@ -1642,10 +1630,16 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
             # ``base_name`` alone would silently drop the constraint
             # and let an older installed version be reported as
             # "already satisfied".
+            #
+            # And when it carries none the flag is left out, see
+            # :func:`relational_flag`: libsolv would otherwise look for
+            # a relation inside the name itself, which is how a request
+            # for ``font(:lang=aa)`` found nothing.
+            rel_flag = relational_flag(bool(version_constraint))
             flags = (solv.Selection.SELECTION_NAME |
                     solv.Selection.SELECTION_CANON |
                     solv.Selection.SELECTION_DOTARCH |
-                    solv.Selection.SELECTION_REL)
+                    rel_flag)
             sel = self.pool.select(
                 name if version_constraint else base_name, flags,
             )
@@ -1658,11 +1652,12 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
             if sel.isempty():
                 # Provides fallback — keep the relational dep so we
                 # don't end up matching an older provider when the
-                # caller explicitly asked for a newer one.
+                # caller explicitly asked for a newer one, and leave it
+                # out when there is nothing to compare, for the reason
+                # given above.
                 sel = self.pool.select(
                     name if version_constraint else base_name,
-                    solv.Selection.SELECTION_PROVIDES
-                    | solv.Selection.SELECTION_REL,
+                    solv.Selection.SELECTION_PROVIDES | rel_flag,
                 )
 
                 if not sel.isempty() and name not in choices:

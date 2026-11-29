@@ -27,6 +27,8 @@ RPMSENSE comparison bitmask.
 
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
+from ..capability import split_capability
+
 try:
     import rpm
     HAS_RPM = True
@@ -76,64 +78,32 @@ else:  # pragma: no cover - rpm is always available in production
 
 
 def parse_capability(cap: str) -> Tuple[str, int, str]:
-    """Parse a synthesis capability string into ``(name, sense, evr)``.
+    """Parse a capability string into ``(name, sense, evr)``.
 
-    Mageia's synthesis encodes a capability as a bare name followed by
-    zero or more **trailing** bracket groups::
-
-        NAME               perl(Foo::Bar), libfoo.so.1()(64bit)
-        NAME[*]            /bin/sh[*]
-        NAME[op evr]       libpng[>= 1.6.0]
-        NAME[*][op evr]    apache[*][>= 2.0.54]
-
-    ``[*]`` is a qualifier carrying no version information; ``[op evr]``
-    is the version constraint.
-
-    Groups are peeled **from the right**, and only while they are
-    recognised, because brackets also occur *inside* capability names:
-    a Python extras capability such as ``python3.13dist(coverage[toml])``
-    is an ordinary name that happens to contain a bracket pair.  A
-    leading ``find('[')`` would truncate it to
-    ``python3.13dist(coverage`` and silently break every dependency
-    edge that goes through it.  Anything not recognised as a trailing
-    group is therefore part of the name.
-
-    Shapes measured on the mga10 ``core/release`` synthesis (716 763
-    capabilities): 253 493 ``[op evr]``, 4 685 ``[*]``, 752
-    ``[*][op evr]``, 7 names carrying inner brackets.  The only
-    operators present are those of :data:`SYNTHESIS_SENSE_MAP` plus
-    the ``*`` marker.
+    The splitting itself belongs to :mod:`urpm.core.capability`, which
+    owns the grammar for the whole code base; this function is the
+    RPMSENSE-speaking face of it, so that a verdict taken here can be
+    compared with what rpm computes from a header's flags.
 
     Args:
-        cap: Raw capability string from ``synthesis.hdlist.cz``.
+        cap: Raw capability string, from ``synthesis.hdlist.cz`` or
+            from our database, which stores those verbatim.
 
     Returns:
         A tuple ``(name, sense, evr)`` where ``sense`` is an RPMSENSE
         bitmask (``0`` for an unversioned capability) and ``evr`` is the
         version string (empty for an unversioned capability).
     """
-    name = cap
-    sense = 0
-    evr = ''
-    while name.endswith(']'):
-        start = name.rfind('[')
-        if start < 0:
-            break
-        inside = name[start + 1:-1]
-        if inside == '*':
-            name = name[:start]
-            continue
-        parts = inside.split(None, 1)
-        if len(parts) == 2 and parts[0] in SYNTHESIS_SENSE_MAP:
-            # Peeling right-to-left, so the first constraint met is the
-            # right-most one; keep it and ignore any further constraint
-            # group (genhdlist2 and genmedia never emit two).
-            if not evr:
-                sense = SYNTHESIS_SENSE_MAP[parts[0]]
-                evr = parts[1]
-            name = name[:start]
-            continue
-        break
+    name, operator, evr = split_capability(cap)
+    if not operator:
+        return name, 0, ''
+    sense = SYNTHESIS_SENSE_MAP.get(operator, 0)
+    if not sense:
+        # An operator we cannot compare with is not a constraint we may
+        # drop silently: keep the string whole rather than claim the
+        # bare name, which would match providers the caller never asked
+        # for.
+        return cap, 0, ''
     return name, sense, evr
 
 

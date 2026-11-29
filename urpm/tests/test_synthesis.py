@@ -1,7 +1,7 @@
 """Tests for synthesis parser"""
 
 import pytest
-from urpm.core.synthesis import parse_nevra, parse_dependency
+from urpm.core.synthesis import parse_nevra
 
 
 class TestParseNevra:
@@ -30,30 +30,3 @@ class TestParseNevra:
         name, version, release, arch = parse_nevra("glibc-2.38-1.mga9.i586")
         assert arch == "i586"
 
-
-class TestParseDependency:
-    """Tests for dependency string parsing."""
-
-    def test_simple_dep(self):
-        name, op, ver = parse_dependency("libfoo")
-        assert name == "libfoo"
-        assert op == ""
-        assert ver == ""
-
-    def test_dep_with_bracket_version(self):
-        name, op, ver = parse_dependency("libfoo[>= 1.0]")
-        assert name == "libfoo"
-        assert op == ">="
-        assert ver == "1.0"
-
-    def test_dep_with_inline_version(self):
-        name, op, ver = parse_dependency("libbar>=2.5")
-        assert name == "libbar"
-        assert op == ">="
-        assert ver == "2.5"
-
-    def test_dep_with_equals(self):
-        name, op, ver = parse_dependency("python[== 3.11]")
-        assert name == "python"
-        assert op == "=="
-        assert ver == "3.11"
