@@ -12,12 +12,13 @@ import tempfile
 import time
 import urllib.request
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Iterable, Optional, Callable, Tuple, List, Dict
 from dataclasses import dataclass
 
 from .compression import decompress, decompress_stream
-from .synthesis import parse_synthesis
+from .synthesis import parse_synthesis, synthesis_worker_limit
 from .hdlist import parse_hdlist
 from .database import PackageDatabase
 
@@ -845,7 +846,8 @@ def sync_media(db: PackageDatabase, media_name: str,
                download_hdlist: bool = False,
                urpm_root: str = None,
                skip_appstream: bool = False,
-               defer_tail: bool = False) -> SyncResult:
+               defer_tail: bool = False, *,
+               parser_pool: Optional[ThreadPoolExecutor] = None) -> SyncResult:
     """Synchronize a media source.
 
     Downloads synthesis (and optionally hdlist), parses and imports into DB.
@@ -859,6 +861,7 @@ def sync_media(db: PackageDatabase, media_name: str,
         download_hdlist: Also download hdlist for full metadata
         urpm_root: If set, store files in <urpm_root>/var/lib/urpm/
         skip_appstream: Skip AppStream sync (default: False)
+        parser_pool: Shared CPU pool when refreshing several media.
 
     Returns:
         SyncResult with status
@@ -1053,7 +1056,7 @@ def sync_media(db: PackageDatabase, media_name: str,
             progress_callback("parsing synthesis", 0, 0)
 
         try:
-            packages = parse_synthesis(synthesis_path)
+            packages = parse_synthesis(synthesis_path, executor=parser_pool)
 
             def import_progress(count, name):
                 if progress_callback:
@@ -1227,7 +1230,6 @@ def sync_all_media(db: PackageDatabase,
     Returns:
         List of (media_name, SyncResult) tuples
     """
-    from concurrent.futures import ThreadPoolExecutor, as_completed
     import threading
 
     media_list = db.list_media()
@@ -1251,14 +1253,18 @@ def sync_all_media(db: PackageDatabase,
 
         result = sync_media(db, media_name, media_progress, force=force,
                            urpm_root=urpm_root, skip_appstream=skip_appstream,
-                           defer_tail=defer_tail)
+                           defer_tail=defer_tail, parser_pool=parser_pool)
         return (media_name, result)
 
     # Use parallel execution
     results = []
     num_workers = min(max_workers, len(enabled_media))
 
-    with ThreadPoolExecutor(max_workers=num_workers) as executor:
+    # All media share the same CPU workers. The separate download workers
+    # can wait for parsing without occupying a worker needed by another chunk.
+    # ThreadPoolExecutor starts no threads until a large file submits work.
+    with ThreadPoolExecutor(max_workers=synthesis_worker_limit()) as parser_pool, \
+            ThreadPoolExecutor(max_workers=num_workers) as executor:
         futures = {
             executor.submit(sync_one, m['name']): m['name']
             for m in enabled_media
