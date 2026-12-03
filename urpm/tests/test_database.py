@@ -3,7 +3,9 @@
 import pytest
 import sqlite3
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 from urpm.core.database import PackageDatabase
 
 
@@ -153,6 +155,39 @@ class TestPackages:
         """Test importing packages into a media."""
         media_id, count = self._create_media_and_packages(db)
         assert count == 2
+
+    def test_two_media_can_parse_before_writing(self, db):
+        barrier = Barrier(2, timeout=5)
+
+        def packages(name):
+            # Each lazy parser must start before the other can produce a row.
+            barrier.wait()
+            yield dict(name=name, nevra=f"{name}-1-1.noarch", version="1",
+                       release="1", arch="noarch", filesize=1)
+
+        names = ("First", "Second")
+        media_ids = [db.add_media(name=n, short_name=n, mageia_version="9",
+                                  architecture="x86_64", relative_path=n) for n in names]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            imports = [pool.submit(db.import_packages, packages(name), media_id)
+                       for name, media_id in zip(names, media_ids)]
+            assert [future.result() for future in imports] == [1, 1]
+        for name, media_id in zip(names, media_ids):
+            assert db.get_package_by_nevra(f"{name}-1-1.noarch")["media_id"] == media_id
+
+    def test_failed_parse_preserves_previous_import(self, db):
+        media_id, count = self._create_media_and_packages(db)
+
+        def broken():
+            yield dict(nevra="partial-1-1.noarch")
+            raise ValueError("incomplete synthesis")
+
+        with pytest.raises(ValueError, match="incomplete synthesis"):
+            db.import_packages(broken(), media_id)
+        assert db.conn.execute("SELECT COUNT(*) FROM packages WHERE media_id = ?",
+                               (media_id,)).fetchone()[0] == count
+        assert db.get_package_by_nevra("firefox-120.0-1.mga9.x86_64")
+        assert db.get_package_by_nevra("partial-1-1.noarch") is None
 
     def test_search_packages(self, db):
         """Test searching for packages by name pattern."""

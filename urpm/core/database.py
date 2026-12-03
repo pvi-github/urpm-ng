@@ -2203,13 +2203,16 @@ class PackageDatabase(
             progress_callback: Optional callback(count, pkg_name)
             batch_size: Number of packages per batch
         """
+        # The synthesis iterator decompresses and parses as it is consumed.
+        # Only the database update needs to exclude other media writers.
+        all_packages = list(packages)
         with self._conn_write() as conn:
             return self._import_packages_unlocked(
-                conn, packages, media_id, source, progress_callback, batch_size
+                conn, all_packages, media_id, source, progress_callback, batch_size
             )
 
     def _import_packages_unlocked(self, conn: sqlite3.Connection,
-                                  packages: Iterator[Dict], media_id: int = None,
+                                  all_packages: List[Dict], media_id: int = None,
                                   source: str = 'synthesis', progress_callback=None,
                                   batch_size: int = 1000):
         """Internal import implementation (must hold lock).
@@ -2223,8 +2226,6 @@ class PackageDatabase(
 
         timestamp = int(time.time())
 
-        # Collect all packages first
-        all_packages = list(packages)
         total = len(all_packages)
         imported_nevras = {pkg['nevra'] for pkg in all_packages}
 

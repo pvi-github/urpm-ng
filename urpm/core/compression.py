@@ -8,7 +8,11 @@ Auto-detects and handles multiple compression formats:
 - bzip2 (legacy)
 """
 
+import os
+import shutil
+import subprocess
 from pathlib import Path
+from threading import Lock
 from typing import Union
 
 # Magic bytes for format detection
@@ -16,10 +20,6 @@ MAGIC_ZSTD = b'\x28\xb5\x2f\xfd'
 MAGIC_GZIP = b'\x1f\x8b'
 MAGIC_XZ = b'\xfd7zXZ\x00'
 MAGIC_BZ2 = b'BZ'
-
-
-import subprocess
-import shutil
 
 
 def _decompress_zstd_subprocess(data: bytes) -> bytes:
@@ -77,7 +77,6 @@ class _ZstdWrapper:
         # Setting the env var alone isn't enough — Python has already
         # cached the failed ``zstandard`` import; we must evict it so the
         # re-import re-runs the module top-level with the new policy.
-        import os
         import sys
         for cached in [m for m in list(sys.modules) if m.startswith('zstandard')]:
             del sys.modules[cached]
@@ -131,14 +130,28 @@ class _ZstdWrapper:
                 return self._module.decompress(f.read())
 
 
-# Lazy-loaded singleton
 _zstd_wrapper = None
+_zstd_init_lock = Lock()
+
+
+def _reset_zstd_init_lock():
+    # A daemon child may fork while another thread is selecting a backend.
+    global _zstd_init_lock
+    _zstd_init_lock = Lock()
+
+
+os.register_at_fork(after_in_child=_reset_zstd_init_lock)
+
 
 def _get_zstd():
     """Get the zstd wrapper (lazy singleton)."""
     global _zstd_wrapper
     if _zstd_wrapper is None:
-        _zstd_wrapper = _ZstdWrapper()
+        # The cffi fallback changes the import policy and retries the import.
+        # Do this once, even when several media start decompressing together.
+        with _zstd_init_lock:
+            if _zstd_wrapper is None:
+                _zstd_wrapper = _ZstdWrapper()
     return _zstd_wrapper
 
 

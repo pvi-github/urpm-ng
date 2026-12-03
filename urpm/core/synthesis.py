@@ -7,6 +7,11 @@ each package definition.
 """
 
 import logging
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from functools import partial
 from pathlib import Path
 from typing import Dict, Iterator, List, Any, Optional, Tuple
 
@@ -14,6 +19,9 @@ from .capability import balanced, split_capability
 from .compression import decompress
 
 logger = logging.getLogger(__name__)
+
+# Count decoded characters, so the cutoff is independent of compression.
+_MIN_CHUNK_CHARS = 1 << 20
 
 
 def parse_nevra(nevra: str) -> Tuple[str, str, str, str]:
@@ -184,7 +192,41 @@ def _recover(token: str) -> List[str]:
     return kept
 
 
-def parse_synthesis(filename: Path) -> Iterator[Dict[str, Any]]:
+def synthesis_worker_limit() -> int:
+    """Maximum number of CPU workers useful to a synthesis parser."""
+    gil_enabled = getattr(sys, '_is_gil_enabled', None)
+    if gil_enabled is None or gil_enabled():
+        return 1
+    return min(4, os.process_cpu_count() or 1)
+
+
+def _package_ranges(content: str, workers: int) -> List[Tuple[int, int]]:
+    """Place each cut after a complete, unambiguous @info record."""
+    cuts = [0]
+    for part in range(1, workers):
+        target = len(content) * part // workers
+        if target <= cuts[-1]:
+            continue
+        info = content.find('\n@info@', target)
+        if info == -1:
+            break
+        end = content.find('\n', info + 1)
+        if end == -1 or end + 1 == len(content):
+            break
+        cuts.append(end + 1)
+    cuts.append(len(content))
+    return list(zip(cuts, cuts[1:]))
+
+
+def _parse_chunk(content: str, bounds: Tuple[int, int]) -> List[Dict[str, Any]]:
+    # Consume the iterator on the worker thread.
+    start, end = bounds
+    return list(_parse_synthesis_text(content[start:end]))
+
+
+def parse_synthesis(
+    filename: Path, *, executor: Optional[ThreadPoolExecutor] = None,
+) -> Iterator[Dict[str, Any]]:
     """Parse a synthesis file and yield package dictionaries.
 
     The synthesis format has tags BEFORE @info. When we encounter @info,
@@ -192,11 +234,27 @@ def parse_synthesis(filename: Path) -> Iterator[Dict[str, Any]]:
 
     Args:
         filename: Path to synthesis.hdlist.cz file
+        executor: Optional CPU pool shared by concurrent media refreshes.
 
     Yields:
         Package dictionaries
     """
     content = decompress(filename)
+    workers = min(len(content) // _MIN_CHUNK_CHARS, synthesis_worker_limit())
+    ranges = _package_ranges(content, workers) if workers > 1 else []
+    if len(ranges) < 2:
+        yield from _parse_synthesis_text(content)
+        return
+
+    pool_context = (nullcontext(executor) if executor is not None
+                    else ThreadPoolExecutor(max_workers=len(ranges)))
+    with pool_context as pool:
+        for packages in pool.map(partial(_parse_chunk, content), ranges):
+            yield from packages
+
+
+def _parse_synthesis_text(content: str) -> Iterator[Dict[str, Any]]:
+    """Parse a sequence of complete packages in source order."""
 
     current_tags: Dict[str, Any] = {}
 
