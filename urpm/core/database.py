@@ -2910,6 +2910,39 @@ class PackageDatabase(
 
         return pkg
 
+    def media_ids_carrying(self, name: str) -> List[int]:
+        """Ids of the enabled media that carry a package of that name.
+
+        :meth:`get_package` answers a different question, « the best
+        build of that name », and answers it across all media at once.
+        That is the wrong question when what the caller needs is a
+        medium it can reach: the newest build may sit in a medium
+        served from a local directory, which is useless to a container,
+        while a mirror carrying an older one is exactly what was
+        wanted.  See
+        :func:`urpm.core.image_urpm_ng._detect_host_source`.
+
+        Ordered by the best build each medium offers, newest first, so
+        a caller walking the list keeps :meth:`get_package`'s
+        preference and only departs from it when the medium it lands on
+        cannot be reached.
+        """
+        with self._conn_read() as conn:
+            cursor = conn.execute("""
+                SELECT p.media_id
+                FROM packages p
+                JOIN media m ON m.id = p.media_id
+                WHERE p.name_lower = ? AND m.enabled = 1
+                ORDER BY p.epoch COLLATE rpm_version_compare DESC,
+                         p.version COLLATE rpm_version_compare DESC,
+                         p.release COLLATE rpm_version_compare DESC
+            """, (name.lower(),))
+            ordered: List[int] = []
+            for (media_id,) in cursor:
+                if media_id not in ordered:
+                    ordered.append(media_id)
+            return ordered
+
     def get_package_by_nevra(self, nevra: str) -> Optional[Dict]:
         """Get a package by exact NEVRA."""
         with self._conn_read() as conn:

@@ -21,11 +21,18 @@ bypassed via ``--urpm-ng-core=<path>``):
    + local newer.**  Prompt the user: use the local build, or stick
    with the media?  Default in ``-y`` / non-interactive mode: stick
    with the media, ``urpm u`` will handle it.
-3. **No local match, host has a media providing urpm-ng-core, and
+3. **No local match, and the target's own media provide it.**
+   Nothing urpm-ng-specific to do: the upgrade that follows installs
+   it from there, which is what this whole mechanism exists to cover
+   for the images that have no such media.  This rule was missing,
+   and the symptom was a Mageia 9 image refusing to update with « no
+   urpm-ng to install » while its own medium, synced three lines
+   earlier, carried exactly the right package.
+4. **No local match, host has a media providing urpm-ng-core, and
    that media covers target arch + Mageia release.**  Add the media
    to the target (with pubkey), install urpm-ng-core from it.  The
    target now has this media configured for future updates.
-4. **No local match, no reachable host media for the target.**
+5. **No local match, no reachable host media for the target.**
    Nothing can be installed, and that is said plainly.  This used to
    download the latest release from the project's GitHub page; the
    project lives on Mageia's forge now, so that arm could only 404,
@@ -33,10 +40,10 @@ bypassed via ``--urpm-ng-core=<path>``):
    was a fragility of its own.  The message names the two ways out,
    building locally or configuring a media that covers the target.
 
-The code is deliberately agnostic to ``mgabiz`` -- rule 3 only sees
+The code is deliberately agnostic to ``mgabiz`` -- rule 4 only sees
 "a host media that provides urpm-ng-core and can be transposed to
 the target arch + release".  The day urpm-ng ships in core/updates,
-rule 3 keeps matching against that media instead, without a single
+rule 4 keeps matching against that media instead, without a single
 line of code change.
 
 The ``--urpm-ng-core=<path>`` flag overrides every rule and installs
@@ -151,6 +158,7 @@ def install_urpm_ng_core(
     choice = _decide_source(
         requested=source,
         local_rpm=local_rpm,
+        target_has_media=chroot_media_version is not None,
         target_media_version=chroot_media_version,
         installed_version=None,  # fresh chroot, nothing installed yet
         host_media=host_media,
@@ -235,7 +243,7 @@ def ensure_urpm_ng_in_container(
     target_numeric = release if release.isdigit() else None
     local_rpm = _detect_local_match(
         arch, identity, target_numeric, allow_disttag_mismatch)
-    image_media_version = _container_media_version(container, cid)
+    image_has_media = _container_media_provides_urpm_ng(container, cid)
     installed_version = _container_installed_version(container, cid)
     host_media = _detect_host_source(host_db, release, arch)
     non_interactive = not sys.stdin.isatty()
@@ -243,7 +251,11 @@ def ensure_urpm_ng_in_container(
     choice = _decide_source(
         requested=source,
         local_rpm=local_rpm,
-        target_media_version=image_media_version,
+        target_has_media=image_has_media,
+        # Not knowable from here, see the probe above.  Rule 2 asks the
+        # operator rather than comparing against a version nobody can
+        # produce.
+        target_media_version=None,
         installed_version=installed_version,
         host_media=host_media,
         non_interactive=non_interactive,
@@ -273,6 +285,7 @@ def _decide_source(
     *,
     requested: str,
     local_rpm: Optional[Path],
+    target_has_media: bool,
     target_media_version: Optional[str],
     installed_version: Optional[str],
     host_media: Optional[dict],
@@ -290,14 +303,21 @@ def _decide_source(
     ``requested`` is the CLI flag value.  ``auto`` walks the rules;
     the other two force that arm.
 
+    ``target_has_media`` and ``target_media_version`` answer two
+    different questions and are passed apart on purpose.  Whether a
+    medium provides urpm-ng-core is what the rules branch on, and both
+    sides can answer it; which version it offers is only needed to
+    compare with a local build, and a running image cannot be asked
+    for it.  Deriving the first from the second is what hid rule 3:
+    the container-side probe could not answer, so every image looked
+    like it had no media at all.
+
     There is no remote last resort any more: when neither a local
     build nor a reachable medium can serve the target, this raises
     instead of reaching for a release on a third-party forge.  Saying
     so is more useful than a download that 404s, and the operator has
     two concrete ways out, named in the message.
     """
-    target_has_media = target_media_version is not None
-
     # Explicit ``--urpm-ng-source=<X>`` overrides the waterfall.
     if requested == SOURCE_LOCAL:
         if local_rpm:
@@ -323,20 +343,40 @@ def _decide_source(
         # Rule 2: target has media + local newer → PROMPT.
         # ``-y`` / non-interactive keeps the media; only an explicit
         # user confirmation swaps to the local build.
+        #
+        # The media's version is not always knowable: a running image
+        # is asked whether a medium *provides* urpm-ng-core, which is
+        # a question every version of urpm can answer, where asking
+        # for a version string is not (see
+        # :func:`_container_media_provides_urpm_ng`).  Unknown, the
+        # operator is asked all the same, which is the whole point of
+        # the rule: they are the one who knows whether their build is
+        # the one they want in that image.
         local_ver = _rpm_file_version(local_rpm)
         media_ver = target_media_version
-        if _version_gt(local_ver, media_ver) and not non_interactive:
+        newer_or_unknown = (media_ver is None
+                            or _version_gt(local_ver, media_ver))
+        if newer_or_unknown and not non_interactive:
             if _confirm_local_over_media(local_rpm, media_ver, log):
                 return SOURCE_LOCAL
         return "keep_media"
 
     # No local match.
 
-    # Rule 3: host has a source that actually covers target arch+release.
+    # Rule 3: the target's own media provide it, so there is nothing
+    # urpm-ng-specific left to do -- the upgrade that follows installs
+    # it from there.  This whole mechanism exists for the targets that
+    # have no such media, and conflating the two is how an image whose
+    # medium carried the right package was told there was nothing to
+    # install.
+    if target_has_media:
+        return "keep_media"
+
+    # Rule 4: host has a source that actually covers target arch+release.
     if host_media is not None and _target_media_reachable(host_media, log):
         return SOURCE_MEDIA
 
-    # Nothing left to install from.  Also lands here when rule 3's
+    # Nothing left to install from.  Also lands here when rule 4's
     # media.cfg is not reachable for this target -- a repository that
     # publishes 10/x86_64 and nothing for 9/aarch64, say.
     raise _NoLocalMatchError(
@@ -457,25 +497,22 @@ def _detect_host_source(
     a ``discover_url`` built for the *target* release + arch (so a
     mga10 host can build a mga9 image).  Returns None when no media
     provides urpm-ng-core or when the URL cannot be reconstructed.
+
+    Every server of that medium is considered, in the order the ranking
+    gives them, and the first one a URL can be built from wins.  Taking
+    the best-ranked one alone was enough to lose the medium entirely: a
+    local mirror served over ``file://`` ranks first and has no host
+    name, so a repository published both on a local tree and on a web
+    server came back as « no media for this target » with its mirror
+    sitting right behind.
     """
-    pkg = host_db.get_package("urpm-ng-core")
-    if not pkg:
+    found = _first_reachable_medium(host_db)
+    if found is None:
         return None
-    media_id = pkg.get("media_id")
-    if not media_id:
-        return None
-    media = host_db.get_media_by_id(media_id)
-    if not media:
-        return None
-    servers = host_db.get_servers_for_media(media_id, enabled_only=True)
-    if not servers:
-        return None
-    srv = servers[0]
+    media, srv = found
     protocol = srv.get("protocol") or "https"
     host = srv.get("host")
     base_path = (srv.get("base_path") or "").rstrip("/")
-    if not host:
-        return None
 
     # The URL that ``cmd_media_discover`` needs is the *discovery
     # point* (``<mirror>/<url_segment>/<arch>/media/media_info/media.cfg``),
@@ -508,6 +545,26 @@ def _detect_host_source(
         f"{protocol}://{host}{base_path}/{url_segment}/{target_arch}/media/"
     )
     return media
+
+
+def _first_reachable_medium(host_db: "PackageDatabase"):
+    """The first host medium carrying urpm-ng-core with a mirror behind it.
+
+    Returns ``(media, server)`` or ``None``.  Both halves have to hold
+    for the medium to be of any use to a chroot or a container: the
+    medium must carry the package, and it must be reachable over the
+    network, since what follows hands its URL to the target's own
+    ``urpm media discover``.
+    """
+    for media_id in host_db.media_ids_carrying("urpm-ng-core"):
+        media = host_db.get_media_by_id(media_id)
+        if not media:
+            continue
+        for srv in host_db.get_servers_for_media(media_id, enabled_only=True):
+            if srv.get("host") and (srv.get("protocol")
+                                    or "https") in ("http", "https"):
+                return media, srv
+    return None
 
 
 def _target_media_reachable(host_media: dict, log) -> bool:
@@ -641,18 +698,27 @@ def _container_installed_version(container: "Container", cid: str) -> Optional[s
     return text or None
 
 
-def _container_media_version(container: "Container", cid: str) -> Optional[str]:
-    """Return ``version-release`` of urpm-ng-core visible in the container's
-    configured media, or None if no media provides it.  Uses ``urpm q``
-    inside the container -- no direct DB access.
+def _container_media_provides_urpm_ng(container: "Container",
+                                      cid: str) -> bool:
+    """Does a medium configured in this image provide urpm-ng-core?
+
+    Asked of the image's own urpm, which is the authority on its own
+    media, and asked as a question every version of it can answer:
+    ``whatprovides`` reads the media database and says so by its exit
+    status.  No output is parsed and no flag is needed, which matters
+    because the urpm inside an image can be years older than this
+    file.
+
+    It used to ask ``urpm q --qf '%{V}-%{R}' urpm-ng-core`` for a
+    version string.  ``q`` is ``search``, which has no ``--qf``: the
+    command exited 2 on every image ever built, the answer was always
+    « no media provides it », and an image whose medium carried the
+    right package was told there was nothing to install.
     """
     result = container.exec(
-        cid, ["urpm", "q", "--qf", "%{V}-%{R}", "urpm-ng-core"],
+        cid, ["urpm", "whatprovides", "urpm-ng-core"],
     )
-    if result.returncode != 0:
-        return None
-    text = (result.stdout or "").strip()
-    return text or None
+    return result.returncode == 0
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -919,17 +985,33 @@ def _install_from_host_media_in_container(
 
 def _confirm_local_over_media(
     local_rpm: Path,
-    media_version: str,
+    media_version: Optional[str],
     log: callable,
 ) -> bool:
+    """Ask whether the local build goes in instead of the media's.
+
+    *media_version* is ``None`` when the target is a running image: it
+    can be asked whether a medium provides urpm-ng-core, not which
+    version that medium offers.  The question is then put without it,
+    which is honest and loses nothing, the operator being the one who
+    knows what they want in that image.
+    """
     local_ver = _rpm_file_version(local_rpm)
-    print(
-        _("  Local urpm-ng-core is newer ({local}) than the media "
-          "version ({media}).\n"
-          "  Use the local build?  [y/N] ").format(
-              local=local_ver, media=media_version),
-        end="",
-    )
+    if media_version is None:
+        print(
+            _("  A media of the target provides urpm-ng-core, and a local "
+              "build is here ({local}).\n"
+              "  Use the local build?  [y/N] ").format(local=local_ver),
+            end="",
+        )
+    else:
+        print(
+            _("  Local urpm-ng-core is newer ({local}) than the media "
+              "version ({media}).\n"
+              "  Use the local build?  [y/N] ").format(
+                  local=local_ver, media=media_version),
+            end="",
+        )
     try:
         reply = input()
     except (EOFError, KeyboardInterrupt):

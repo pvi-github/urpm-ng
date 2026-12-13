@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: urpm-ng 0.7.11\n"
 "Report-Msgid-Bugs-To: i18n@mageia.org\n"
-"POT-Creation-Date: 2026-12-13 20:48+0100\n"
+"POT-Creation-Date: 2026-12-13 21:27+0100\n"
 "PO-Revision-Date: 2026-05-09 13:20+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -11107,7 +11107,16 @@ msgstr ""
 "Queste cifre non contano ciò che il sistema rigenera durante l'installazione"
 " — l'initramfs, le cache di font e icone. Prevedere più di quanto indichino."
 
-#: urpm/core/image_urpm_ng.py:927
+#: urpm/core/image_urpm_ng.py:1002
+#, python-brace-format
+msgid ""
+"  A media of the target provides urpm-ng-core, and a local build is here ({local}).\n"
+"  Use the local build?  [y/N] "
+msgstr ""
+"  Un supporto della destinazione fornisce urpm-ng-core, e qui c'è una compilazione locale ({local}).\n"
+"  Usare la compilazione locale? [s/N] "
+
+#: urpm/core/image_urpm_ng.py:1009
 #, python-brace-format
 msgid ""
 "  Local urpm-ng-core is newer ({local}) than the media version ({media}).\n"
