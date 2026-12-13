@@ -83,6 +83,12 @@ class DownloadErrorKind(enum.Enum):
     ``LOCAL_IO`` covers cache write failures (disk full, permissions);
     retrying is pointless until the local side is fixed.
 
+    ``PERMANENT_HOST`` is a refusal that belongs to the host and not to
+    the request: a certificate that does not cover the name asked for
+    will not start covering it on the second try, nor for the next
+    file.  Such a mirror is dropped for the rest of the run, where
+    ``HARD_HTTP`` only moves on for this one file.
+
     ``UNKNOWN`` is for anything else; callers default to a single retry
     and surface the message verbatim.
     """
@@ -90,6 +96,7 @@ class DownloadErrorKind(enum.Enum):
     HARD_HTTP = "hard_http"
     TRANSIENT_NETWORK = "transient"
     LOCAL_IO = "local_io"
+    PERMANENT_HOST = "permanent_host"
     UNKNOWN = "unknown"
 
 
@@ -114,11 +121,32 @@ class DownloadError:
         """True when retrying the same mirror is pointless."""
         return self.kind in (
             DownloadErrorKind.HARD_HTTP, DownloadErrorKind.LOCAL_IO,
+            DownloadErrorKind.PERMANENT_HOST,
         )
 
 
 
 
+
+#: libcurl codes that say the trouble is the host's and will not pass.
+#: The numeric code was read and dropped, so every one of these was
+#: retried three times per file on a mirror that could never answer: a
+#: single ``mageia.mirror-services.net`` whose certificate does not
+#: cover its own name cost some sixty attempts and a minute of backoff
+#: over twenty-one packages, and was still offered for the next one.
+#:
+#: Deliberately narrow.  A TLS handshake that fails (35) can be a
+#: middlebox having a bad minute, and a name that does not resolve (6)
+#: can be a resolver having one, so both stay transient.  What is here
+#: is about the certificate itself, which is a property of the host.
+PERMANENT_CURL_CODES = frozenset({
+    51,  # CURLE_PEER_FAILED_VERIFICATION, older spelling
+    58,  # CURLE_SSL_CERTPROBLEM
+    59,  # CURLE_SSL_CIPHER
+    60,  # CURLE_PEER_FAILED_VERIFICATION: name mismatch, unknown CA
+    77,  # CURLE_SSL_CACERT_BADFILE
+    83,  # CURLE_SSL_ISSUER_ERROR
+})
 
 # 1 MB read chunks for large files — minimises syscall count and GIL
 # re-acquisition overhead that otherwise throttle TCP throughput.
@@ -1351,6 +1379,14 @@ class Downloader:
         self._server_active_slots: Dict[int, int] = {}
         self._server_slots_lock = threading.Lock()
 
+        # Servers whose refusal belongs to them and not to the request,
+        # so there is nothing to gain by offering them the next file
+        # either: a certificate that does not cover the name asked for
+        # (see ``PERMANENT_CURL_CODES``).  Held for this invocation
+        # only — the operator's next run asks again, because a
+        # certificate is also the kind of thing that gets fixed.
+        self._unusable_servers: set = set()
+
         # Pending cache registrations — collected from worker threads,
         # flushed on the main thread after all downloads complete.
         # This avoids "database is locked" errors from concurrent SQLite
@@ -1427,6 +1463,45 @@ class Downloader:
                 "Failed to register cache file %s: %s",
                 item.filename, e, exc_info=True,
             )
+
+    def _set_aside(self, server: dict, error) -> None:
+        """Remember a server whose refusal is its own, for this run.
+
+        A ``PERMANENT_HOST`` error says the host cannot serve anybody
+        anything, so offering it the next file costs a connection and a
+        wait for the same answer.  Said once per server and not once
+        per file: the operator needs the fact, not the tally.
+
+        Anything else is left alone, including a hard 404, which says
+        something about one file and nothing about the mirror.
+        """
+        if error is None or error.kind is not DownloadErrorKind.PERMANENT_HOST:
+            return
+        server_id = server.get('id')
+        if not server_id:
+            return
+        with self._server_slots_lock:
+            first = server_id not in self._unusable_servers
+            self._unusable_servers.add(server_id)
+        if first:
+            logger.warning("%s cannot be used for the rest of this run: %s",
+                           server.get('name'), error)
+
+    def _usable(self, servers: list) -> list:
+        """*servers* minus those set aside, unless that leaves none.
+
+        Keeping them all in that last case is deliberate: a medium with
+        one broken mirror and nothing else must report what is wrong
+        with it, where an empty list would come out as « no server
+        configured for this media » and send the operator looking in
+        the wrong place.
+        """
+        with self._server_slots_lock:
+            set_aside = set(self._unusable_servers)
+        if not set_aside:
+            return servers
+        kept = [s for s in servers if s.get('id') not in set_aside]
+        return kept or servers
 
     def _download_from_url(self, url: str, cache_path: Path,
                             progress_callback: Callable[[int, int], None] = None,
@@ -1517,9 +1592,12 @@ class Downloader:
             # and three seconds of backoff before falling through to a
             # mirror.
             code, msg = e.args
-            kind = (DownloadErrorKind.LOCAL_IO
-                    if url.startswith('file://')
-                    else DownloadErrorKind.TRANSIENT_NETWORK)
+            if url.startswith('file://'):
+                kind = DownloadErrorKind.LOCAL_IO
+            elif code in PERMANENT_CURL_CODES:
+                kind = DownloadErrorKind.PERMANENT_HOST
+            else:
+                kind = DownloadErrorKind.TRANSIENT_NETWORK
             return False, DownloadError(
                 kind=kind,
                 message=f"libcurl error: {msg}",
@@ -1732,6 +1810,8 @@ class Downloader:
                 servers = available
             # else: all saturated — keep original order as fallback
 
+            servers = self._usable(servers)
+
             # Filter out excluded servers (used on retry to skip failing servers)
             if item.exclude_server_ids:
                 servers = [s for s in servers
@@ -1833,6 +1913,7 @@ class Downloader:
 
                         # Download failed on this attempt
                         all_errors.append(f"{server['name']}: {error}")
+                        self._set_aside(server, error)
                         if error is not None and error.is_hard:
                             # Hard failure (4xx/5xx or local I/O) — no
                             # point retrying this server, move on to

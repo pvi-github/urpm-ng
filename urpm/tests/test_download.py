@@ -388,3 +388,175 @@ class TestThePathDoesNotDependOnTheMirrorCount:
                                  "base_path": "/mageia"}])
         _write_rpm(cache_path_for(served, tmp_path))
         assert is_cached_at(_item(), tmp_path) is True
+
+
+class TestACertificateIsTheHostsProblem:
+    """A refusal that belongs to the host, not to the request.
+
+    ``mageia.mirror-services.net`` serves a certificate that does not
+    cover its own name.  Every pycurl error was classed transient, so
+    each file was tried three times on it with a backoff between, and
+    the mirror was offered again for the next file: twenty-one packages
+    cost some sixty attempts and a minute of waiting for an answer that
+    could not change.  The numeric code libcurl gives was read into a
+    variable and dropped.
+    """
+
+    def _error(self, code, url="https://mirror.example/x.rpm"):
+        """What the downloader makes of a pycurl error carrying *code*."""
+        import pycurl
+
+        from urpm.core.download import Downloader
+
+        downloader = Downloader.__new__(Downloader)
+
+        class _Curl:
+            def setopt(self, *a, **kw):
+                pass
+
+            def perform(self):
+                raise pycurl.error(code, "SSL: no alternative certificate "
+                                         "subject name matches target host")
+
+            def getinfo(self, *a):
+                return 0
+
+            def close(self):
+                pass
+
+        import urpm.core.download as module
+        original = pycurl.Curl
+        pycurl.Curl = _Curl
+        try:
+            import tempfile
+            from pathlib import Path
+
+            with tempfile.TemporaryDirectory() as tmp:
+                ok, error = module.Downloader._download_from_url(
+                    downloader, url, Path(tmp) / "x.rpm")
+        finally:
+            pycurl.Curl = original
+        assert ok is False
+        return error
+
+    def test_a_certificate_that_does_not_cover_the_name(self):
+        from urpm.core.download import DownloadErrorKind
+
+        error = self._error(60)
+
+        assert error.kind is DownloadErrorKind.PERMANENT_HOST
+        assert error.is_hard is True
+
+    def test_a_handshake_that_failed_is_still_worth_retrying(self):
+        """35 is a middlebox having a bad minute, not a broken host."""
+        from urpm.core.download import DownloadErrorKind
+
+        assert self._error(35).kind is DownloadErrorKind.TRANSIENT_NETWORK
+
+    def test_a_name_that_does_not_resolve_is_still_worth_retrying(self):
+        from urpm.core.download import DownloadErrorKind
+
+        assert self._error(6).kind is DownloadErrorKind.TRANSIENT_NETWORK
+
+    def test_a_local_file_is_never_the_hosts_problem(self):
+        """No host, no certificate: that one is ours to fix."""
+        from urpm.core.download import DownloadErrorKind
+
+        assert self._error(60, url="file:///mnt/disc/x.rpm").kind \
+            is DownloadErrorKind.LOCAL_IO
+
+    def test_the_table_stays_about_certificates(self):
+        """Guard the guard: widening it would silence real retries."""
+        from urpm.core.download import PERMANENT_CURL_CODES
+
+        assert 60 in PERMANENT_CURL_CODES
+        assert 35 not in PERMANENT_CURL_CODES
+        assert 6 not in PERMANENT_CURL_CODES
+        assert 28 not in PERMANENT_CURL_CODES  # timeout
+
+
+class TestAnUnusableMirrorIsSetAside:
+    """And set aside for the run, not for the file.
+
+    Twenty-one packages were offered the same broken mirror in turn,
+    each paying its three attempts: dropping it for one file was never
+    the question, since nothing about it was going to change before the
+    next one.
+    """
+
+    @pytest.fixture
+    def downloader(self):
+        import threading
+
+        from urpm.core.download import Downloader
+
+        instance = Downloader.__new__(Downloader)
+        instance._server_slots_lock = threading.Lock()
+        instance._unusable_servers = set()
+        return instance
+
+    def _servers(self):
+        return [{'id': 1, 'name': 'broken.example'},
+                {'id': 2, 'name': 'good.example'}]
+
+    def _error(self, kind):
+        from urpm.core.download import DownloadError
+
+        return DownloadError(kind=kind, message="libcurl error: SSL")
+
+    def test_a_certificate_sets_the_host_aside(self, downloader, caplog):
+        import logging
+
+        from urpm.core.download import DownloadErrorKind
+
+        with caplog.at_level(logging.WARNING):
+            downloader._set_aside(self._servers()[0],
+                                  self._error(DownloadErrorKind.PERMANENT_HOST))
+
+        assert downloader._unusable_servers == {1}
+        assert "broken.example" in caplog.text
+
+    def test_it_is_said_once_and_not_once_per_file(self, downloader, caplog):
+        import logging
+
+        from urpm.core.download import DownloadErrorKind
+
+        error = self._error(DownloadErrorKind.PERMANENT_HOST)
+        with caplog.at_level(logging.WARNING):
+            for _ in range(5):
+                downloader._set_aside(self._servers()[0], error)
+
+        assert caplog.text.count("broken.example") == 1
+
+    @pytest.mark.parametrize("kind_name", ["HARD_HTTP", "TRANSIENT_NETWORK",
+                                           "LOCAL_IO", "UNKNOWN"])
+    def test_nothing_else_sets_a_host_aside(self, downloader, kind_name):
+        """A 404 says something about one file, nothing about the mirror."""
+        from urpm.core.download import DownloadErrorKind
+
+        downloader._set_aside(self._servers()[0],
+                              self._error(getattr(DownloadErrorKind,
+                                                  kind_name)))
+
+        assert downloader._unusable_servers == set()
+
+    def test_the_next_file_is_not_offered_it(self, downloader):
+        downloader._unusable_servers = {1}
+
+        assert [s['id'] for s in downloader._usable(self._servers())] == [2]
+
+    def test_a_medium_left_with_none_keeps_them(self, downloader):
+        """Otherwise the report becomes « no server configured ».
+
+        Which sends the operator to look at their configuration for a
+        medium whose configuration is fine and whose only mirror has a
+        certificate problem.
+        """
+        downloader._unusable_servers = {1, 2}
+
+        assert len(downloader._usable(self._servers())) == 2
+
+    def test_an_untouched_run_is_left_exactly_as_it_was(self, downloader):
+        servers = self._servers()
+
+        assert downloader._usable(servers) is servers
