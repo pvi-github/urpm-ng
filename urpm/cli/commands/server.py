@@ -635,21 +635,34 @@ def autoconfig_servers(
 
         if not mirrors:
             print(colors.warning(_("empty")))
-            # Both ends of a release's life look the same from here, and
-            # the message used to claim the first one: an operator
-            # installing an archived release was told to wait for a list
-            # that will never come back.  Name both, and name the way
-            # out, which is the same in either case.
-            print(colors.dim(_(
-                "The mirror API lists no mirror for this release.  That "
-                "is what a release not yet published looks like, and "
-                "what an archived one looks like too.")))
-            print(colors.dim(_(
-                "An archived release is still served from the archive "
-                "trees: give one as a whole with --distrib, as in "
-                "'urpm init --release 9 --distrib "
-                "https://<mirror>/<archive>/distrib/9/x86_64'.")))
-            return []
+            # Both ends of a release's life look the same from here,
+            # and only the archive can tell them apart: it is asked,
+            # rather than the operator being sent to find a URL that
+            # this knows.  One or two HEAD requests, on a path that has
+            # already failed.
+            from ...core.archive import archive_tree_for
+
+            archived = archive_tree_for(version, arch)
+            if archived:
+                print(colors.info(_(
+                    "Mageia {version} is archived, using the archive tree "
+                    "at {url}").format(version=version, url=archived)))
+                try:
+                    mirrors = [mirror_from_distrib_url(archived)]
+                except ValueError:
+                    mirrors = []
+            if not mirrors:
+                # Nothing published and nothing archived: a release
+                # that has not come out yet, and the operator is early.
+                print(colors.dim(_(
+                    "The mirror API lists no mirror for this release, and "
+                    "no archive serves it either.  That is what a release "
+                    "not yet published looks like.")))
+                print(colors.dim(_(
+                    "A tree of your own is given as a whole with --distrib, "
+                    "as in 'urpm init --release 9 --distrib "
+                    "https://<mirror>/<archive>/distrib/9/x86_64'.")))
+                return []
 
         print(ngettext("{count} mirror", "{count} mirrors",
                        len(mirrors)).format(count=len(mirrors)))

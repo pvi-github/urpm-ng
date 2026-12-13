@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: urpm-ng 0.4.1\n"
 "Report-Msgid-Bugs-To: i18n@mageia.org\n"
-"POT-Creation-Date: 2026-11-29 10:53+0100\n"
+"POT-Creation-Date: 2026-12-13 20:48+0100\n"
 "PO-Revision-Date: 2026-02-28 17:14+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "y"
 msgstr "j"
 
-#: urpm/i18n.py:122 urpm/cli/commands/server.py:927
+#: urpm/i18n.py:122 urpm/cli/commands/server.py:940
 #: urpm/cli/helpers/orphans_triage.py:439
 msgid "yes"
 msgstr "ja"
@@ -79,7 +79,8 @@ msgstr "Of media handmatig toevoegen:"
 
 #: urpm/cli/main.py:277
 msgid "Start the daemon for P2P sharing and background sync:"
-msgstr "De daemon starten voor P2P-deling en synchronisatie op de achtergrond:"
+msgstr ""
+"De daemon starten voor P2P-deling en synchronisatie op de achtergrond:"
 
 #: urpm/cli/main.py:279
 msgid "Install packages:"
@@ -122,7 +123,8 @@ msgid "Disable colored output"
 msgstr "Gekleurde uitvoer uitschakelen"
 
 #: urpm/cli/main.py:354
-msgid "Use DIR as root for RPM install (chroot). urpm config from host system."
+msgid ""
+"Use DIR as root for RPM install (chroot). urpm config from host system."
 msgstr ""
 "DIR gebruiken als root voor RPM-installatie (chroot). urpm-configuratie van "
 "het hostsysteem."
@@ -137,8 +139,8 @@ msgid ""
 "Run rootless : skip the euid=0 check and route rpm through ``podman "
 "unshare`` so a normal user can drive an install into a user-owned chroot "
 "(typically ``--root ~/some-chroot``).  Used internally by ``urpm image "
-"make`` / ``urpm build`` ; exposing it here lets you reproduce the same steps "
-"by hand for debugging or to iterate on a chroot without a full mkimage "
+"make`` / ``urpm build`` ; exposing it here lets you reproduce the same steps"
+" by hand for debugging or to iterate on a chroot without a full mkimage "
 "cycle.  ``--allow-no-root`` is a legacy alias kept for backward "
 "compatibility."
 msgstr ""
@@ -147,8 +149,8 @@ msgstr ""
 "uitvoeren in een chroot die van hem is (meestal ``--root ~/een-chroot``).  "
 "Intern gebruikt door ``urpm image make`` / ``urpm build``; het hier "
 "beschikbaar stellen laat u dezelfde stappen met de hand herhalen om te "
-"debuggen, of aan een chroot werken zonder een volledige mkimage-cyclus.  ``--"
-"allow-no-root`` is een verouderde alias, behouden voor achterwaartse "
+"debuggen, of aan een chroot werken zonder een volledige mkimage-cyclus.  "
+"``--allow-no-root`` is een verouderde alias, behouden voor achterwaartse "
 "compatibiliteit."
 
 #: urpm/cli/main.py:385
@@ -161,8 +163,8 @@ msgstr "Platte uitvoer (één item per regel, te verwerken door scripts)"
 
 #: urpm/cli/main.py:396
 msgid ""
-"Show all items without truncation. Defaults to the [display] show_all config "
-"key (false out of the box); pass --no-show-all to truncate again on a "
+"Show all items without truncation. Defaults to the [display] show_all config"
+" key (false out of the box); pass --no-show-all to truncate again on a "
 "machine where that key is set."
 msgstr ""
 "Toont alle items zonder afkapping. Standaard volgt dit de "
@@ -174,8 +176,8 @@ msgid ""
 "Enable debug output (solver, tsrun, orphans, download, timing, distupgrade, "
 "all)"
 msgstr ""
-"Foutopsporingsuitvoer inschakelen (solver, tsrun, orphans, download, timing, "
-"distupgrade, all)"
+"Foutopsporingsuitvoer inschakelen (solver, tsrun, orphans, download, timing,"
+" distupgrade, all)"
 
 #: urpm/cli/main.py:414
 msgid "Watch specific packages during resolution (comma-separated)"
@@ -215,8 +217,8 @@ msgid ""
 "Ignore an enabled media for this transaction only. Repeatable, or comma-"
 "separated."
 msgstr ""
-"Een ingeschakeld medium alleen voor deze transactie negeren. Herhaalbaar, of "
-"kommagescheiden."
+"Een ingeschakeld medium alleen voor deze transactie negeren. Herhaalbaar, of"
+" kommagescheiden."
 
 #: urpm/cli/main.py:486
 msgid "Initialize urpm setup (for bootstrap/chroot)"
@@ -238,15 +240,12 @@ msgid ""
 "Examples:\n"
 "  urpm --urpm-root /tmp/rootfs init --release 10\n"
 "  urpm --urpm-root /tmp/rootfs init --release cauldron --arch x86_64\n"
-"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
-"mageia.10.x86_64.list'\n"
-"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/"
-"x86_64\n"
+"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/mageia.10.x86_64.list'\n"
+"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64\n"
 msgstr ""
 "Een nieuwe urpm-installatie initialiseren met standaard Mageia-media.\n"
 "\n"
-"Wordt gebruikt voor het aanmaken van chroot-omgevingen of het opstarten van "
-"nieuwe systemen.\n"
+"Wordt gebruikt voor het aanmaken van chroot-omgevingen of het opstarten van nieuwe systemen.\n"
 "\n"
 "Een uitgave die de API niet meer vermeldt, in de eerste plaats een\n"
 "gearchiveerde, wordt bereikt door haar boom met --distrib te noemen: de\n"
@@ -256,10 +255,8 @@ msgstr ""
 "Voorbeelden:\n"
 "  urpm --urpm-root /tmp/rootfs init --release 10\n"
 "  urpm --urpm-root /tmp/rootfs init --release cauldron --arch x86_64\n"
-"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
-"mageia.10.x86_64.list'\n"
-"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/"
-"x86_64\n"
+"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/mageia.10.x86_64.list'\n"
+"  urpm init --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64\n"
 
 #: urpm/cli/main.py:511
 msgid ""
@@ -271,14 +268,14 @@ msgstr ""
 #: urpm/cli/main.py:516
 msgid ""
 "Use this distribution tree instead of discovering mirrors: the URL of the "
-"directory holding media/media_info/media.cfg, as in https://mirror.example/"
-"Mageia-archive/distrib/9/x86_64. The way in for a release the mirror API no "
-"longer lists."
+"directory holding media/media_info/media.cfg, as in "
+"https://mirror.example/Mageia-archive/distrib/9/x86_64. The way in for a "
+"release the mirror API no longer lists."
 msgstr ""
 "Deze distributieboom gebruiken in plaats van mirrors te ontdekken: de URL "
-"van de map die media/media_info/media.cfg bevat, bijvoorbeeld https://"
-"mirror.voorbeeld/Mageia-archive/distrib/9/x86_64. De ingang voor een uitgave "
-"die de mirror-API niet meer vermeldt."
+"van de map die media/media_info/media.cfg bevat, bijvoorbeeld "
+"https://mirror.voorbeeld/Mageia-archive/distrib/9/x86_64. De ingang voor een"
+" uitgave die de mirror-API niet meer vermeldt."
 
 #: urpm/cli/main.py:524
 msgid "Target Mageia version (default: detect from mirrorlist URL or system)"
@@ -329,7 +326,8 @@ msgstr ""
 
 #: urpm/cli/main.py:561
 msgid ""
-"Migrate history_scriptlet_output → history_scriptlets (SPEC_DISTUPGRADE §3.C)"
+"Migrate history_scriptlet_output → history_scriptlets (SPEC_DISTUPGRADE "
+"§3.C)"
 msgstr ""
 "history_scriptlet_output → history_scriptlets migreren (SPEC_DISTUPGRADE "
 "§3.C)"
@@ -367,7 +365,8 @@ msgstr "Ook voorgestelde pakketten installeren"
 #: urpm/cli/main.py:605
 msgid "Install for all matching families (e.g., both php8.4 and php8.5)"
 msgstr ""
-"Installeren voor alle overeenkomende families (bijv. zowel php8.4 als php8.5)"
+"Installeren voor alle overeenkomende families (bijv. zowel php8.4 als "
+"php8.5)"
 
 #: urpm/cli/main.py:610
 msgid "Comma-separated preferences for alternatives (e.g., 8.5,fpm,nginx)"
@@ -416,8 +415,8 @@ msgstr "Bron-RPM installeren: .spec en bronnen uitpakken naar ~/rpmbuild/"
 
 #: urpm/cli/main.py:669
 msgid ""
-"Allow additional architectures (e.g., --allow-arch i686 for wine/steam). Can "
-"be repeated."
+"Allow additional architectures (e.g., --allow-arch i686 for wine/steam). Can"
+" be repeated."
 msgstr ""
 "Extra architecturen toestaan (bijv. --allow-arch i686 voor wine/steam). Kan "
 "worden herhaald."
@@ -476,7 +475,8 @@ msgstr "Doelrelease (bijv. 10, cauldron). Downloads voor deze release."
 #: urpm/cli/main.py:727
 msgid "Download build dependencies. Auto-detect .spec or specify path."
 msgstr ""
-"Bouwafhankelijkheden downloaden. Automatisch .spec detecteren of pad opgeven."
+"Bouwafhankelijkheden downloaden. Automatisch .spec detecteren of pad "
+"opgeven."
 
 #: urpm/cli/main.py:742
 msgid "Do not use P2P downloads from peers"
@@ -487,8 +487,10 @@ msgid "Download only specified packages, no dependencies"
 msgstr "Alleen opgegeven pakketten downloaden, geen afhankelijkheden"
 
 #: urpm/cli/main.py:759 urpm/cli/main.py:1824
-msgid "Allow additional architectures (e.g., --allow-arch i686 for wine/steam)"
-msgstr "Extra architecturen toestaan (bijv. --allow-arch i686 voor wine/steam)"
+msgid ""
+"Allow additional architectures (e.g., --allow-arch i686 for wine/steam)"
+msgstr ""
+"Extra architecturen toestaan (bijv. --allow-arch i686 voor wine/steam)"
 
 #: urpm/cli/main.py:767
 msgid "Manage container images (make, update, list, delete)"
@@ -519,8 +521,7 @@ msgstr ""
 "Een minimale Mageia Docker/Podman-image aanmaken voor RPM-builds.\n"
 "\n"
 "De image bevat een minimaal systeem met urpmi geconfigureerd om\n"
-"de officiële Mageia-mirrors te gebruiken. Gebruik met 'urpm build' voor "
-"geïsoleerde builds.\n"
+"de officiële Mageia-mirrors te gebruiken. Gebruik met 'urpm build' voor geïsoleerde builds.\n"
 "\n"
 "Profielen worden geladen vanuit:\n"
 "  /usr/share/urpm/profiles/*.yaml (systeem)\n"
@@ -529,8 +530,7 @@ msgstr ""
 "Voorbeelden:\n"
 "  urpm mkimage --release 10 --tag mageia:10-build\n"
 "  urpm mkimage --release 10 --tag mageia:10-ci --profile ci\n"
-"  urpm mkimage --release cauldron --tag mageia:cauldron-build --runtime "
-"podman\n"
+"  urpm mkimage --release cauldron --tag mageia:cauldron-build --runtime podman\n"
 "  urpm image make -r 9 -t mga9-build \\\n"
 "      --distrib https://mirror.example/Mageia-archive/distrib/9/x86_64\n"
 
@@ -552,7 +552,8 @@ msgstr "Extra te installeren pakketten (komma-gescheiden)"
 
 #: urpm/cli/main.py:819
 msgid "Pre-install BuildRequires from a .spec or .src.rpm file"
-msgstr "BuildRequires vooraf installeren vanuit een .spec- of .src.rpm-bestand"
+msgstr ""
+"BuildRequires vooraf installeren vanuit een .spec- of .src.rpm-bestand"
 
 #: urpm/cli/main.py:824 urpm/cli/main.py:926 urpm/cli/main.py:958
 #: urpm/cli/main.py:978 urpm/cli/main.py:1090
@@ -572,8 +573,8 @@ msgstr "Werkmap voor chroot (standaard: ~/.cache/urpm/mkimage)"
 msgid ""
 "Bootstrap phase 1 from this distribution tree instead of discovering "
 "mirrors: the URL of the directory holding media/media_info/media.cfg.  "
-"Required for a release the mirror API no longer lists, an archived one above "
-"all, since --addmedia only reaches phase 2."
+"Required for a release the mirror API no longer lists, an archived one above"
+" all, since --addmedia only reaches phase 2."
 msgstr ""
 "Fase 1 opbouwen vanuit deze distributieboom in plaats van mirrors te "
 "ontdekken: de URL van de map die media/media_info/media.cfg bevat. Vereist "
@@ -602,8 +603,8 @@ msgid ""
 "Install urpm-ng-core from this specific RPM file, overriding --urpm-ng-"
 "source and every waterfall rule."
 msgstr ""
-"urpm-ng-core installeren vanaf dit specifieke RPM-bestand, waarbij --urpm-ng-"
-"source en elke watervalregel worden genegeerd."
+"urpm-ng-core installeren vanaf dit specifieke RPM-bestand, waarbij --urpm-"
+"ng-source en elke watervalregel worden genegeerd."
 
 #: urpm/cli/main.py:874
 msgid ""
@@ -620,8 +621,8 @@ msgid ""
 "Forward the host proxy environment (http_proxy, HTTPS_PROXY, no_proxy, all "
 "variants) into the image chroot. Defaults to the [image] forward_proxy "
 "config key (false out of the box) — the chroot otherwise runs with a "
-"hermetic environment. Turn on when the machine can only reach Mageia mirrors "
-"through an outbound HTTP proxy."
+"hermetic environment. Turn on when the machine can only reach Mageia mirrors"
+" through an outbound HTTP proxy."
 msgstr ""
 "De proxy-omgeving van de host (http_proxy, HTTPS_PROXY, no_proxy, alle "
 "varianten) doorgeven aan de image-chroot. Volgt standaard de "
@@ -631,10 +632,10 @@ msgstr ""
 
 #: urpm/cli/main.py:895
 msgid ""
-"Remove PKG from the finished image via ``urpm erase --force --keep-orphans --"
-"sync``.  Repeatable.  Useful when a package a spec would refuse to build "
-"against ships as a hard dep of something we do want — canonical case: ``--"
-"exclude python3-zstandard`` so firefox's mach does not trip on its own "
+"Remove PKG from the finished image via ``urpm erase --force --keep-orphans "
+"--sync``.  Repeatable.  Useful when a package a spec would refuse to build "
+"against ships as a hard dep of something we do want — canonical case: "
+"``--exclude python3-zstandard`` so firefox's mach does not trip on its own "
 "version pin against the system-installed one."
 msgstr ""
 "Verwijdert PKG uit het uiteindelijke image via ``urpm erase --force --keep-"
@@ -661,10 +662,8 @@ msgid ""
 msgstr ""
 "Een container-image ter plekke bijwerken.\n"
 "\n"
-"Start een tijdelijke container, synchroniseert media en werkt pakketten "
-"bij,\n"
-"en commit het resultaat vervolgens onder dezelfde tag (vervangt de oude "
-"image).\n"
+"Start een tijdelijke container, synchroniseert media en werkt pakketten bij,\n"
+"en commit het resultaat vervolgens onder dezelfde tag (vervangt de oude image).\n"
 "\n"
 "Voorbeelden:\n"
 "  urpm image update mga10-build\n"
@@ -760,7 +759,8 @@ msgstr ""
 
 #: urpm/cli/main.py:1011
 msgid "Add a custom media in phase 2 (repeatable)"
-msgstr "Toevoegen als aangepaste media met weergavenaam en korte identificatie"
+msgstr ""
+"Toevoegen als aangepaste media met weergavenaam en korte identificatie"
 
 #: urpm/cli/main.py:1013
 msgid "Auto-import GPG keys for --addmedia"
@@ -780,8 +780,7 @@ msgid ""
 "\n"
 "Output locations:\n"
 "  - .spec files: results go to workspace/RPMS/ and workspace/SRPMS/\n"
-"  - .src.rpm files: results go to --output directory (default: ./build-"
-"output)\n"
+"  - .src.rpm files: results go to --output directory (default: ./build-output)\n"
 "\n"
 "Examples:\n"
 "  # Build a spec file (output to ./RPMS/ and ./SRPMS/)\n"
@@ -798,15 +797,12 @@ msgid ""
 msgstr ""
 "RPM-pakketten bouwen in geïsoleerde containers.\n"
 "\n"
-"Elke build wordt uitgevoerd in een verse container die na afronding wordt "
-"vernietigd,\n"
+"Elke build wordt uitgevoerd in een verse container die na afronding wordt vernietigd,\n"
 "zodat een schone bouwomgeving gegarandeerd is.\n"
 "\n"
 "Uitvoerlocaties:\n"
-"  - .spec-bestanden: resultaten gaan naar workspace/RPMS/ en workspace/"
-"SRPMS/\n"
-"  - .src.rpm-bestanden: resultaten gaan naar de --output-map (standaard: ./"
-"build-output)\n"
+"  - .spec-bestanden: resultaten gaan naar workspace/RPMS/ en workspace/SRPMS/\n"
+"  - .src.rpm-bestanden: resultaten gaan naar de --output-map (standaard: ./build-output)\n"
 "\n"
 "Voorbeelden:\n"
 "  # Een spec-bestand bouwen (uitvoer naar ./RPMS/ en ./SRPMS/)\n"
@@ -887,7 +883,8 @@ msgstr ""
 "NAAM-VERSIE-RELEASE.TAG.DIST.ARCH.rpm worden — handig om externe builds "
 "(bijv. „mlo\") te onderscheiden van de officiële in bugzilla en in "
 "pakketlijsten. Wordt als %%subrel in de buildomgeving van de container "
-"geïnjecteerd en automatisch opgepikt door Mageia-specs die %%mkrel gebruiken."
+"geïnjecteerd en automatisch opgepikt door Mageia-specs die %%mkrel "
+"gebruiken."
 
 #: urpm/cli/main.py:1117
 #, python-format
@@ -898,8 +895,8 @@ msgid ""
 "appended last so it takes precedence."
 msgstr ""
 "Injecteer BESTAND als /root/.rpmmacros in de buildcontainer. Handig om "
-"%%packager, %%vendor, %%dist of een andere rpm-macro te overschrijven zonder "
-"het spec aan te raken. In combinatie met --subrel wordt de %%subrel-regel "
+"%%packager, %%vendor, %%dist of een andere rpm-macro te overschrijven zonder"
+" het spec aan te raken. In combinatie met --subrel wordt de %%subrel-regel "
 "als laatste toegevoegd zodat die voorrang heeft."
 
 #: urpm/cli/main.py:1126
@@ -924,8 +921,8 @@ msgstr ""
 #: urpm/cli/main.py:1142
 #, python-format
 msgid ""
-"Cap the build parallelism at N threads (translated to rpmbuild %%_smp_mflags "
-"= -jN). Default: max(1, nproc - 2), so the host keeps two cores free for "
+"Cap the build parallelism at N threads (translated to rpmbuild %%_smp_mflags"
+" = -jN). Default: max(1, nproc - 2), so the host keeps two cores free for "
 "interactive work. Use --full-throttle for the whole CPU."
 msgstr ""
 "Het bouwparallellisme begrenzen op N threads (vertaald naar rpmbuild "
@@ -934,12 +931,12 @@ msgstr ""
 
 #: urpm/cli/main.py:1150
 msgid ""
-"Cap the build container memory (e.g. 8G, 12000M, 16GB). Enforced as podman --"
-"memory / --memory-swap. Default: max(2G, MemTotal - 2G), so the host keeps "
-"~2 GB free. Use --full-throttle to remove the cap entirely."
+"Cap the build container memory (e.g. 8G, 12000M, 16GB). Enforced as podman "
+"--memory / --memory-swap. Default: max(2G, MemTotal - 2G), so the host keeps"
+" ~2 GB free. Use --full-throttle to remove the cap entirely."
 msgstr ""
-"RAM-plafond voor de container (bv. 8G, 12000M, 16GB). Doorgegeven aan podman "
-"--memory / --memory-swap. Standaard: max(2G, MemTotal - 2G), zodat de host "
+"RAM-plafond voor de container (bv. 8G, 12000M, 16GB). Doorgegeven aan podman"
+" --memory / --memory-swap. Standaard: max(2G, MemTotal - 2G), zodat de host "
 "~2 GB vrij houdt. --full-throttle verwijdert het plafond."
 
 #: urpm/cli/main.py:1158
@@ -948,8 +945,8 @@ msgid ""
 "it to be sluggish while running. Overrides --build-cpus and --build-memory."
 msgstr ""
 "Snelkoppeling: geen CPU-plafond, geen geheugen-plafond. De build krijgt de "
-"hele host — verwacht dat hij traag is tijdens het draaien. Overschrijft --"
-"build-cpus en --build-memory."
+"hele host — verwacht dat hij traag is tijdens het draaien. Overschrijft "
+"--build-cpus en --build-memory."
 
 #: urpm/cli/main.py:1166
 #, python-format
@@ -957,10 +954,10 @@ msgid ""
 "How to handle the network during the ``rpmbuild`` phase. ``auto`` (default) "
 "cuts it: the spec's %%prep / %%build / %%install / %%check run under "
 "``unshare --net`` so a stray curl / pip install cannot sneak unaudited "
-"content into the final RPM, and the build falls back to an open network with "
-"a warning on a runtime that cannot isolate. ``strict`` refuses to build in "
-"that case. ``off`` leaves the network open, for specs that legitimately need "
-"it (upstream snapshots, tarball mirroring, …). Media update and "
+"content into the final RPM, and the build falls back to an open network with"
+" a warning on a runtime that cannot isolate. ``strict`` refuses to build in "
+"that case. ``off`` leaves the network open, for specs that legitimately need"
+" it (upstream snapshots, tarball mirroring, …). Media update and "
 "BuildRequires install stay networked regardless."
 msgstr ""
 "Hoe het netwerk tijdens de ``rpmbuild``-fase wordt behandeld. ``auto`` "
@@ -997,8 +994,8 @@ msgid ""
 "it."
 msgstr ""
 "Slaat de %%check-sectie van de spec volledig over (als --nocheck aan "
-"rpmbuild doorgegeven). Alles of niets: rpmbuild kent geen individuele tests. "
-"Te gebruiken wanneer een testsuite niet kan slagen in een container zonder "
+"rpmbuild doorgegeven). Alles of niets: rpmbuild kent geen individuele tests."
+" Te gebruiken wanneer een testsuite niet kan slagen in een container zonder "
 "root-rechten — de test_posix van python doet een chown naar uid 2**31, die "
 "geen enkele gebruikersnaamruimte zonder root-rechten afbeeldt — of om een "
 "ontwikkelronde te bekorten. Het geproduceerde pakket is ongetest: meld dat "
@@ -1013,8 +1010,8 @@ msgid ""
 msgstr ""
 "Bindt --memory-swap aan --build-memory zodat de container geen swap-marge "
 "heeft (podman doodt het proces bij het bereiken van het RAM-plafond). "
-"Standaard: swap onbeperkt — afgestemd op mock/systemd-nspawn. Gebruik dit in "
-"CI waar stil swappen niet van een timeout te onderscheiden zou zijn."
+"Standaard: swap onbeperkt — afgestemd op mock/systemd-nspawn. Gebruik dit in"
+" CI waar stil swappen niet van een timeout te onderscheiden zou zijn."
 
 #: urpm/cli/main.py:1215
 #, python-format
@@ -1022,8 +1019,8 @@ msgid ""
 "Enable a spec %%bcond, e.g. ``--with debug``. Passed to rpmbuild verbatim.  "
 "Repeatable."
 msgstr ""
-"Een %%bcond uit het spec-bestand inschakelen, bijvoorbeeld ``--with debug``. "
-"Wordt ongewijzigd aan rpmbuild doorgegeven.  Herhaalbaar."
+"Een %%bcond uit het spec-bestand inschakelen, bijvoorbeeld ``--with debug``."
+" Wordt ongewijzigd aan rpmbuild doorgegeven.  Herhaalbaar."
 
 #: urpm/cli/main.py:1222
 #, python-format
@@ -1184,27 +1181,28 @@ msgid ""
 "Run Stage 0 checks + refresh but skip Phase A upgrade and downstream "
 "mutations"
 msgstr ""
-"De controles en de verversing van fase 0 uitvoeren, maar de opwaardering van "
-"fase A en de daaropvolgende wijzigingen overslaan"
+"De controles en de verversing van fase 0 uitvoeren, maar de opwaardering van"
+" fase A en de daaropvolgende wijzigingen overslaan"
 
 #: urpm/cli/main.py:1403
 msgid ""
 "Show the full plan (installs, upgrades, removes, orphans...) without "
-"truncation to the first ~10 lines per bucket.  Handy on export-plan runs and "
-"for review before the Stage 2 confirmation prompt.  Defaults to the "
+"truncation to the first ~10 lines per bucket.  Handy on export-plan runs and"
+" for review before the Stage 2 confirmation prompt.  Defaults to the "
 "[display] show_all config key."
 msgstr ""
 "Het volledige plan tonen (installaties, opwaarderingen, verwijderingen, "
-"wezen...) zonder afkapping tot de eerste ~10 regels per rubriek.  Handig bij "
-"uitvoeringen met export-plan en om na te lezen vóór de bevestiging van fase "
-"2.  Standaard volgt dit de configuratiesleutel [display] show_all."
+"wezen...) zonder afkapping tot de eerste ~10 regels per rubriek.  Handig bij"
+" uitvoeringen met export-plan en om na te lezen vóór de bevestiging van fase"
+" 2.  Standaard volgt dit de configuratiesleutel [display] show_all."
 
 #: urpm/cli/main.py:1411
 msgid ""
-"Skip the Stage 2 confirmation prompt and proceed straight to download/install"
+"Skip the Stage 2 confirmation prompt and proceed straight to "
+"download/install"
 msgstr ""
-"De bevestigingsvraag van fase 2 overslaan en meteen doorgaan naar downloaden "
-"en installeren"
+"De bevestigingsvraag van fase 2 overslaan en meteen doorgaan naar downloaden"
+" en installeren"
 
 #: urpm/cli/main.py:1417
 msgid ""
@@ -1212,16 +1210,17 @@ msgid ""
 "without downloading or mutating the system. Useful to preload a neighbour "
 "peer with `urpm download --from-file FILE`."
 msgstr ""
-"Het plan voor de doeluitgave oplossen en de NEVRA's naar FILE schrijven (één "
-"per regel), zonder iets te downloaden of het systeem te wijzigen. Handig om "
-"een buurpeer voor te laden met `urpm download --from-file FILE`."
+"Het plan voor de doeluitgave oplossen en de NEVRA's naar FILE schrijven (één"
+" per regel), zonder iets te downloaden of het systeem te wijzigen. Handig om"
+" een buurpeer voor te laden met `urpm download --from-file FILE`."
 
 #: urpm/cli/main.py:1428
 msgid "Reconcile transactions interrupted by crash/SIGKILL"
 msgstr "Transacties verrekenen die door een crash of SIGKILL zijn onderbroken"
 
 #: urpm/cli/main.py:1436
-msgid "Report broken symlinks in system directories, grouped by owning package"
+msgid ""
+"Report broken symlinks in system directories, grouped by owning package"
 msgstr ""
 "Defecte symbolische koppelingen in systeemmappen melden, gegroepeerd per "
 "eigenaarpakket"
@@ -1350,7 +1349,8 @@ msgstr "Ruwe functionaliteiten tonen (zoals urpmq)"
 
 #: urpm/cli/main.py:1602
 msgid ""
-"Comma-separated list of preferences for alternatives (e.g., php8.5,nginx,fpm)"
+"Comma-separated list of preferences for alternatives (e.g., "
+"php8.5,nginx,fpm)"
 msgstr ""
 "Komma-gescheiden lijst met voorkeuren voor alternatieven (bijv. "
 "php8.5,nginx,fpm)"
@@ -1409,8 +1409,7 @@ msgstr "Uitleggen waarom een pakket is geïnstalleerd"
 
 #: urpm/cli/main.py:1739
 msgid "Update media metadata (apt-style: use \"upgrade\" for packages)"
-msgstr ""
-"Media-metadata bijwerken (apt-stijl: gebruik \"upgrade\" voor pakketten)"
+msgstr "Media-metadata bijwerken (apt-stijl: gebruik \"upgrade\" voor pakketten)"
 
 #: urpm/cli/main.py:1744
 msgid "Media name to update (default: all)"
@@ -1451,8 +1450,8 @@ msgstr "Upgrade forceren ondanks afhankelijkheidsproblemen of conflicten"
 
 #: urpm/cli/main.py:1840
 msgid ""
-"Mode strict : annuler toute la transaction si un paquet ne peut pas être mis "
-"à jour. Par défaut, upgrade est best-effort : les paquets non mis à jour "
+"Mode strict : annuler toute la transaction si un paquet ne peut pas être mis"
+" à jour. Par défaut, upgrade est best-effort : les paquets non mis à jour "
 "sont listés avec leur raison (sortie 2 si écarts). Recommandé sur serveurs."
 msgstr ""
 "Strikte modus: breekt de hele transactie af als een pakket niet bijgewerkt "
@@ -1487,9 +1486,9 @@ msgstr "geïnstalleerd als afhankelijkheid"
 
 #: urpm/cli/main.py:1887
 msgid ""
-"Interactive triage of orphans: keep/remove/skip per package, with categories "
-"(previous-release relics, SONAME sublibs, userland) and composable filters. "
-"Implies --orphans."
+"Interactive triage of orphans: keep/remove/skip per package, with categories"
+" (previous-release relics, SONAME sublibs, userland) and composable filters."
+" Implies --orphans."
 msgstr ""
 "Interactieve sortering van wezen: houden/verwijderen/overslaan per pakket, "
 "met categorieën (resten vorige release, SONAME-sublibs, userland) en samen "
@@ -1586,11 +1585,11 @@ msgstr "Pakketten niet meer maskeren"
 
 #: urpm/cli/main.py:2012
 msgid ""
-"A package name, or a regular expression between slashes matched against name-"
-"version-release.arch"
+"A package name, or a regular expression between slashes matched against "
+"name-version-release.arch"
 msgstr ""
-"Een pakketnaam, of een reguliere expressie tussen schuine strepen vergeleken "
-"met naam-versie-release.arch"
+"Een pakketnaam, of een reguliere expressie tussen schuine strepen vergeleken"
+" met naam-versie-release.arch"
 
 #: urpm/cli/main.py:2017
 msgid "List to edit (default: /etc/urpmi/skip.list)"
@@ -1625,32 +1624,26 @@ msgid ""
 "Add a media source.\n"
 "\n"
 "For official Mageia media, just provide the URL:\n"
-"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/"
-"release/\n"
+"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/release/\n"
 "\n"
 "For custom/third-party media, --custom auto-generates a display\n"
 "name and short identifier from the URL :\n"
-"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/"
-"x86_64/\n"
+"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/x86_64/\n"
 "\n"
 "Both can be overridden explicitly :\n"
-"  urpm media add --custom https://example.com/repo/ --name \"My Repo\" --"
-"shortname myrepo\n"
+"  urpm media add --custom https://example.com/repo/ --name \"My Repo\" --shortname myrepo\n"
 msgstr ""
 "Een pakketbron toevoegen.\n"
 "\n"
 "Voor een officieel Mageia-medium volstaat de URL:\n"
-"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/"
-"release/\n"
+"  urpm media add https://mirrors.mageia.org/mageia/9/x86_64/media/core/release/\n"
 "\n"
 "Voor een aangepast medium of dat van derden leidt --custom een\n"
 "weergavenaam en een korte identificatie uit de URL af :\n"
-"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/"
-"x86_64/\n"
+"  urpm media add --custom https://ftp.blogdrake.org/mageia/mageia10/free/x86_64/\n"
 "\n"
 "Beide kunnen uitdrukkelijk worden opgelegd :\n"
-"  urpm media add --custom https://example.com/repo/ --name \"Mijn bron\" --"
-"shortname mijnbron\n"
+"  urpm media add --custom https://example.com/repo/ --name \"Mijn bron\" --shortname mijnbron\n"
 
 #: urpm/cli/main.py:2069
 msgid "Media URL"
@@ -1767,7 +1760,8 @@ msgstr ""
 "release)"
 
 #: urpm/cli/main.py:2197
-msgid "Target architecture for mirrorlist-based entries (default: system arch)"
+msgid ""
+"Target architecture for mirrorlist-based entries (default: system arch)"
 msgstr ""
 "Doelarchitectuur voor mirrorlist-gebaseerde items (standaard: "
 "systeemarchitectuur)"
@@ -1828,8 +1822,7 @@ msgid ""
 msgstr ""
 "Servers koppelen aan of loskoppelen van een mediabron.\n"
 "\n"
-"Gebruik +server om een server toe te voegen, -server om deze te "
-"verwijderen.\n"
+"Gebruik +server om een server toe te voegen, -server om deze te verwijderen.\n"
 "Gebruik +all/-all om alle servers toe te voegen of te verwijderen.\n"
 "\n"
 "Voorbeelden:\n"
@@ -1842,8 +1835,8 @@ msgstr ""
 #: urpm/cli/main.py:2276
 msgid "Server changes: +name to add, -name to remove, +all/-all for all"
 msgstr ""
-"Serverwijzigingen: +naam om toe te voegen, -naam om te verwijderen, +all/-"
-"all voor alle"
+"Serverwijzigingen: +naam om toe te voegen, -naam om te verwijderen, "
+"+all/-all voor alle"
 
 #: urpm/cli/main.py:2282
 msgid "Auto-add official Mageia media for a release"
@@ -1868,8 +1861,7 @@ msgid ""
 msgstr ""
 "Alle officiële Mageia-media automatisch configureren voor een release.\n"
 "\n"
-"Gebruikt de officiële mirrorlijst om mirrors te ontdekken en voegt alle "
-"standaard media toe:\n"
+"Gebruikt de officiële mirrorlijst om mirrors te ontdekken en voegt alle standaard media toe:\n"
 "- core/release, core/updates\n"
 "- nonfree/release, nonfree/updates\n"
 "- tainted/release, tainted/updates\n"
@@ -1910,8 +1902,7 @@ msgid ""
 "rather than added again.  Media that are not configured yet are created,\n"
 "which is what makes an install or an upgrade possible with no network.\n"
 "\n"
-"  urpm media add-cdrom --dry-run    show what the disc carries, write "
-"nothing\n"
+"  urpm media add-cdrom --dry-run    show what the disc carries, write nothing\n"
 msgstr ""
 "Een aangekoppelde schijf als mediabron gebruiken.\n"
 "\n"
@@ -1952,37 +1943,28 @@ msgid ""
 "Categories: nonfree, tainted, 32bit, all\n"
 "\n"
 "Examples:\n"
-"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/"
-"media/\n"
-"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../"
-"media/\n"
-"  urpm media discover --without nonfree https://mirror.example.org/.../"
-"media/\n"
+"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/media/\n"
+"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../media/\n"
+"  urpm media discover --without nonfree https://mirror.example.org/.../media/\n"
 "  urpm media discover --with all https://mirror.example.org/.../media/\n"
 "  urpm media disc -n https://mirror.example.org/.../media/\n"
 msgstr ""
 "Alle media ontdekken en toevoegen vanuit het media.cfg van een repository.\n"
 "\n"
-"Haalt media_info/media.cfg op vanaf de opgegeven URL en maakt alle "
-"gedeclareerde\n"
+"Haalt media_info/media.cfg op vanaf de opgegeven URL en maakt alle gedeclareerde\n"
 "media automatisch aan. Werkt met officiële Mageia-mirrors en communautaire\n"
 "repositories (bijv. MLO).\n"
 "\n"
-"Standaard worden nonfree/tainted/32-bits media automatisch ingeschakeld op "
-"basis\n"
-"van wat al geïnstalleerd is (zoals urpmi). Gebruik --with / --without om dit "
-"te\n"
+"Standaard worden nonfree/tainted/32-bits media automatisch ingeschakeld op basis\n"
+"van wat al geïnstalleerd is (zoals urpmi). Gebruik --with / --without om dit te\n"
 "overschrijven.\n"
 "\n"
 "Categorieën: nonfree, tainted, 32bit, all\n"
 "\n"
 "Voorbeelden:\n"
-"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/"
-"media/\n"
-"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../"
-"media/\n"
-"  urpm media discover --without nonfree https://mirror.example.org/.../"
-"media/\n"
+"  urpm media discover https://repository.mageialinux-online.org/9/x86_64/media/\n"
+"  urpm media discover --with nonfree,tainted https://mirror.example.org/.../media/\n"
+"  urpm media discover --without nonfree https://mirror.example.org/.../media/\n"
 "  urpm media discover --with all https://mirror.example.org/.../media/\n"
 "  urpm media disc -n https://mirror.example.org/.../media/\n"
 
@@ -2123,7 +2105,8 @@ msgstr ""
 
 #: urpm/cli/main.py:2523
 msgid ""
-"Clear the security blacklist on a server (root, requires manual confirmation)"
+"Clear the security blacklist on a server (root, requires manual "
+"confirmation)"
 msgstr ""
 "De beveiligings-blacklist op een server wissen (root, vereist handmatige "
 "bevestiging)"
@@ -2153,8 +2136,7 @@ msgstr ""
 "\n"
 "Geografische filtering (whitelist/blacklist per land of continent) wordt\n"
 "toegepast vanuit de sectie [server] in /etc/urpm/conf.d/10-server.cfg.\n"
-"Stel auto_add = false in om alle automatische servertoevoeging uit te "
-"schakelen.\n"
+"Stel auto_add = false in om alle automatische servertoevoeging uit te schakelen.\n"
 
 #: urpm/cli/main.py:2553
 msgid "Override detected Mageia version (e.g., 9)"
@@ -2206,7 +2188,8 @@ msgstr "Quota's en bewaarbeleid afdwingen"
 
 #: urpm/cli/main.py:2613
 msgid "Show what would be deleted without deleting"
-msgstr "Tonen wat er zou worden verwijderd zonder daadwerkelijk te verwijderen"
+msgstr ""
+"Tonen wat er zou worden verwijderd zonder daadwerkelijk te verwijderen"
 
 #: urpm/cli/main.py:2619
 msgid "Force sync according to replication policies"
@@ -2243,7 +2226,8 @@ msgstr "Verweesde RPMs uit de cache verwijderen"
 
 #: urpm/cli/main.py:2659 urpm/cli/main.py:2675
 msgid "Show what would be removed without removing"
-msgstr "Tonen wat er zou worden verwijderd zonder daadwerkelijk te verwijderen"
+msgstr ""
+"Tonen wat er zou worden verwijderd zonder daadwerkelijk te verwijderen"
 
 #: urpm/cli/main.py:2663 urpm/cli/main.py:2678
 msgid "Do not ask for confirmation"
@@ -2291,17 +2275,15 @@ msgstr "Transactie(s) uit de geschiedenis verwijderen"
 
 #: urpm/cli/main.py:2717
 msgid ""
-"Rollback transactions: \"rollback 5\" (last 5), \"rollback to 42\" (to #42), "
-"\"rollback to 26/11/2025\""
+"Rollback transactions: \"rollback 5\" (last 5), \"rollback to 42\" (to #42),"
+" \"rollback to 26/11/2025\""
 msgstr ""
 "Transacties terugdraaien: \"rollback 5\" (laatste 5), \"rollback to 42\" "
 "(naar #42), \"rollback to 26/11/2025\""
 
 #: urpm/cli/main.py:2722
-msgid ""
-"N (last N transactions), or \"to N\" (to transaction #N), or \"to DATE\""
-msgstr ""
-"N (laatste N transacties), of \"to N\" (naar transactie #N), of \"to DATUM\""
+msgid "N (last N transactions), or \"to N\" (to transaction #N), or \"to DATE\""
+msgstr "N (laatste N transacties), of \"to N\" (naar transactie #N), of \"to DATUM\""
 
 #: urpm/cli/main.py:2734
 msgid "Undo last transaction, or a specific one"
@@ -2313,8 +2295,8 @@ msgstr "Te herroepen transactie-ID (standaard: laatste)"
 
 #: urpm/cli/main.py:2751
 msgid ""
-"Remove orphan deps from interrupted transactions (alias: autoremove --"
-"faildeps)"
+"Remove orphan deps from interrupted transactions (alias: autoremove "
+"--faildeps)"
 msgstr ""
 "Verweesde afhankelijkheden verwijderen van onderbroken transacties (alias: "
 "autoremove --faildeps)"
@@ -2373,7 +2355,8 @@ msgstr "Aantal te bewaren kernels (huidig getal tonen als weggelaten)"
 
 #: urpm/cli/main.py:2805
 msgid "Choose between system version and cauldron when both are enabled"
-msgstr "Kiezen tussen de systeemversie en cauldron als beide zijn ingeschakeld"
+msgstr ""
+"Kiezen tussen de systeemversie en cauldron als beide zijn ingeschakeld"
 
 #: urpm/cli/main.py:2809
 msgid ""
@@ -2473,8 +2456,8 @@ msgstr "Het plan tonen zonder iets toe te passen"
 
 #: urpm/cli/main.py:2933
 msgid ""
-"Keep local media/servers not in the profile (default: replace — remove local "
-"extras)"
+"Keep local media/servers not in the profile (default: replace — remove local"
+" extras)"
 msgstr ""
 "Lokale media en servers behouden die niet in het profiel staan (standaard: "
 "vervangen, dus lokale extra's verwijderen)"
@@ -2507,11 +2490,11 @@ msgstr ""
 msgid ""
 "Non-interactive mode : preserve hardware-specific packages (DKMS modules, "
 "X11 drivers, guest tools, firmware, microcode) even when they are absent "
-"from the source profile.  In interactive mode the same protection is already "
-"offered as a Y-default prompt ; this flag is the ``--auto`` counterpart.  "
-"Prevents the classic « cloned profile removes the target machine's "
-"vboxvideo / iwlwifi / nvidia driver, distupgrade brings a new kernel, no "
-"DKMS rebuild, graphics stack breaks » failure."
+"from the source profile.  In interactive mode the same protection is already"
+" offered as a Y-default prompt ; this flag is the ``--auto`` counterpart.  "
+"Prevents the classic « cloned profile removes the target machine's vboxvideo"
+" / iwlwifi / nvidia driver, distupgrade brings a new kernel, no DKMS "
+"rebuild, graphics stack breaks » failure."
 msgstr ""
 "Niet-interactieve modus: hardwarespecifieke pakketten behouden (DKMS-"
 "modules, X11-stuurprogramma's, gasthulpmiddelen, firmware, microcode), ook "
@@ -2600,7 +2583,8 @@ msgstr "AppStream-catalogus genereren vanuit de pakketdatabase"
 
 #: urpm/cli/main.py:3063
 #, python-brace-format
-msgid "Output file (default: /var/cache/swcatalog/xml/mageia-{version}.xml.gz)"
+msgid ""
+"Output file (default: /var/cache/swcatalog/xml/mageia-{version}.xml.gz)"
 msgstr ""
 "Uitvoerbestand (standaard: /var/cache/swcatalog/xml/mageia-{version}.xml.gz)"
 
@@ -2721,7 +2705,8 @@ msgstr[1] "Niet bijgewerkt ({n}):"
 #, python-brace-format
 msgid "The hold on {holds} blocks the installation of {targets}."
 msgid_plural "The holds on {holds} block the installation of {targets}."
-msgstr[0] "De vergrendeling op {holds} blokkeert de installatie van {targets}."
+msgstr[0] ""
+"De vergrendeling op {holds} blokkeert de installatie van {targets}."
 msgstr[1] ""
 "De vergrendelingen op {holds} blokkeren de installatie van {targets}."
 
@@ -2857,7 +2842,7 @@ msgstr "Ongeldige keuze"
 #: urpm/cli/commands/distupgrade.py:568 urpm/cli/commands/distupgrade.py:793
 #: urpm/cli/commands/distupgrade.py:810 urpm/cli/commands/distupgrade.py:834
 #: urpm/cli/commands/system.py:720 urpm/cli/commands/system.py:776
-#: urpm/cli/commands/system.py:811 urpm/cli/commands/media.py:1902
+#: urpm/cli/commands/system.py:811 urpm/cli/commands/media.py:1938
 #: urpm/cli/commands/cleanup.py:288
 msgid ""
 "\n"
@@ -2928,7 +2913,7 @@ msgstr "Lokale RPM-bestanden ({count}):"
 #: urpm/cli/commands/upgrade.py:340 urpm/cli/commands/distupgrade.py:796
 #: urpm/cli/commands/distupgrade.py:813 urpm/cli/commands/distupgrade.py:837
 #: urpm/cli/commands/system.py:723 urpm/cli/commands/system.py:779
-#: urpm/cli/commands/media.py:1899 urpm/cli/commands/server.py:928
+#: urpm/cli/commands/media.py:1935 urpm/cli/commands/server.py:941
 #: urpm/cli/commands/cleanup.py:285 urpm/cli/helpers/hold.py:125
 msgid "Aborted."
 msgstr "Afgebroken."
@@ -2952,8 +2937,8 @@ msgstr ""
 
 #: urpm/cli/commands/install.py:505
 msgid ""
-"Retry in partial mode (skip the unsolvable request(s) and install the "
-"rest) ? [y/N] "
+"Retry in partial mode (skip the unsolvable request(s) and install the rest) "
+"? [y/N] "
 msgstr ""
 "Opnieuw proberen in gedeeltelijke modus (de onoplosbare verzoeken overslaan "
 "en de rest installeren)? [j/N] "
@@ -2981,9 +2966,9 @@ msgid "Install recommended packages? [Y/n] "
 msgstr "Aanbevolen pakketten installeren? [J/n] "
 
 #: urpm/cli/commands/install.py:689 urpm/cli/commands/install.py:702
-#: urpm/cli/commands/install.py:875 urpm/cli/commands/media.py:592
-#: urpm/cli/commands/media.py:1014 urpm/cli/commands/media.py:1214
-#: urpm/cli/commands/media.py:1246 urpm/cli/commands/media.py:2795
+#: urpm/cli/commands/install.py:875 urpm/cli/commands/media.py:619
+#: urpm/cli/commands/media.py:1041 urpm/cli/commands/media.py:1241
+#: urpm/cli/commands/media.py:1273 urpm/cli/commands/media.py:2831
 #: urpm/cli/commands/cache.py:106 urpm/cli/commands/history.py:298
 #: urpm/cli/commands/history.py:763 urpm/cli/commands/config.py:535
 #: urpm/cli/commands/peer.py:206 urpm/cli/commands/cleanup.py:1041
@@ -3063,9 +3048,9 @@ msgstr ""
 "\n"
 "Doorgaan met installatie? [j/N] "
 
-#: urpm/cli/commands/install.py:872 urpm/cli/commands/media.py:589
-#: urpm/cli/commands/media.py:1011 urpm/cli/commands/media.py:1217
-#: urpm/cli/commands/media.py:1249 urpm/cli/commands/media.py:2792
+#: urpm/cli/commands/install.py:872 urpm/cli/commands/media.py:616
+#: urpm/cli/commands/media.py:1038 urpm/cli/commands/media.py:1244
+#: urpm/cli/commands/media.py:1276 urpm/cli/commands/media.py:2828
 #: urpm/cli/commands/cache.py:103 urpm/cli/commands/cache.py:328
 #: urpm/cli/commands/history.py:295 urpm/cli/commands/history.py:760
 #: urpm/cli/commands/config.py:532 urpm/cli/commands/peer.py:203
@@ -3145,8 +3130,7 @@ msgid ""
 "Packages downloaded to cache. Use 'urpm install' to install them later."
 msgstr ""
 "\n"
-"Pakketten gedownload naar cache. Gebruik 'urpm install' om ze later te "
-"installeren."
+"Pakketten gedownload naar cache. Gebruik 'urpm install' om ze later te installeren."
 
 #: urpm/cli/commands/install.py:1004
 msgid "No packages to install"
@@ -3155,10 +3139,11 @@ msgstr "Geen pakketten om te installeren"
 #: urpm/cli/commands/install.py:1029
 #, python-brace-format
 msgid ""
-"System restart required ({packages}) — triggers will run in synchronous mode."
+"System restart required ({packages}) — triggers will run in synchronous "
+"mode."
 msgstr ""
-"Herstart van het systeem vereist ({packages}) — triggers worden in synchrone "
-"modus uitgevoerd."
+"Herstart van het systeem vereist ({packages}) — triggers worden in synchrone"
+" modus uitgevoerd."
 
 #: urpm/cli/commands/install.py:1103 urpm/cli/commands/history.py:514
 #, python-brace-format
@@ -3207,8 +3192,8 @@ msgstr " ... (+{count} meer)"
 #: urpm/cli/commands/install.py:1340
 #, python-brace-format
 msgid ""
-"Skipping {count} NEVRA(s) not found in the peer's pool (mirror divergence or "
-"disabled testing repos):"
+"Skipping {count} NEVRA(s) not found in the peer's pool (mirror divergence or"
+" disabled testing repos):"
 msgstr ""
 "{count} NEVRA(s) overgeslagen, niet in de peer-pool (mirror-divergentie of "
 "uitgeschakelde testing-repo's):"
@@ -3290,9 +3275,11 @@ msgstr "Fout: rpm -i is mislukt voor {srpm}"
 
 #: urpm/cli/commands/install.py:1582
 #, python-brace-format
-msgid "  Extracted {specs} spec file(s) and {sources} source file(s) to {dest}"
+msgid ""
+"  Extracted {specs} spec file(s) and {sources} source file(s) to {dest}"
 msgstr ""
-"  {specs} spec-bestand(en) en {sources} bronbestand(en) uitgepakt naar {dest}"
+"  {specs} spec-bestand(en) en {sources} bronbestand(en) uitgepakt naar "
+"{dest}"
 
 #: urpm/cli/commands/audit.py:35
 #, python-brace-format
@@ -3405,21 +3392,22 @@ msgstr[1] "Wissen van {count} pakketten..."
 #: urpm/cli/commands/remove.py:240 urpm/cli/commands/history.py:319
 #: urpm/cli/commands/history.py:784 urpm/cli/commands/cleanup.py:343
 #: urpm/cli/commands/cleanup.py:591 urpm/cli/commands/cleanup.py:1112
-#: urpm/cli/commands/_install_pipeline.py:169
+#: urpm/cli/commands/_install_pipeline.py:185
 msgid "  RPM database is locked by another process."
 msgstr " RPM-database is vergrendeld door een ander proces."
 
 #: urpm/cli/commands/remove.py:241 urpm/cli/commands/history.py:320
 #: urpm/cli/commands/history.py:785 urpm/cli/commands/cleanup.py:344
 #: urpm/cli/commands/cleanup.py:592 urpm/cli/commands/cleanup.py:1113
-#: urpm/cli/commands/_install_pipeline.py:171
+#: urpm/cli/commands/_install_pipeline.py:187
 msgid "  Waiting for lock... (Ctrl+C to cancel)"
 msgstr " Wachten op vergrendeling... (Ctrl+C om te annuleren)"
 
 #: urpm/cli/commands/remove.py:330 urpm/cli/commands/history.py:354
 #: urpm/cli/commands/history.py:546 urpm/cli/commands/history.py:819
 #: urpm/cli/commands/cleanup.py:376 urpm/cli/commands/cleanup.py:622
-#: urpm/cli/commands/cleanup.py:1150 urpm/cli/commands/_install_pipeline.py:209
+#: urpm/cli/commands/cleanup.py:1150
+#: urpm/cli/commands/_install_pipeline.py:225
 msgid "done"
 msgstr "klaar"
 
@@ -3548,8 +3536,7 @@ msgid ""
 "Packages downloaded to cache. Use 'urpm upgrade' to install them later."
 msgstr ""
 "\n"
-"Pakketten naar cache gedownload. Gebruik 'urpm upgrade' om ze later te "
-"installeren."
+"Pakketten naar cache gedownload. Gebruik 'urpm upgrade' om ze later te installeren."
 
 #: urpm/cli/commands/upgrade.py:525
 #, python-brace-format
@@ -3600,8 +3587,8 @@ msgstr "Opwaardering wordt hervat vanaf fase '{stage}'..."
 
 #: urpm/cli/commands/distupgrade.py:143
 msgid ""
-"cannot resume : ``.state`` lacks ``version_to``.  Run ``urpm distupgrade --"
-"abort`` and start over."
+"cannot resume : ``.state`` lacks ``version_to``.  Run ``urpm distupgrade "
+"--abort`` and start over."
 msgstr ""
 "Hervatten onmogelijk : ``version_to`` ontbreekt in ``.state``.  Voer ``urpm "
 "distupgrade --abort`` uit en begin opnieuw."
@@ -3687,8 +3674,8 @@ msgid ""
 "If you understand the consequences and want to abort anyway :  urpm "
 "distupgrade --abort --yes"
 msgstr ""
-"Als u de gevolgen begrijpt en toch wilt afbreken :  urpm distupgrade --abort "
-"--yes"
+"Als u de gevolgen begrijpt en toch wilt afbreken :  urpm distupgrade --abort"
+" --yes"
 
 #: urpm/cli/commands/distupgrade.py:387
 #, python-brace-format
@@ -3715,8 +3702,8 @@ msgstr ""
 
 #: urpm/cli/commands/distupgrade.py:422
 msgid ""
-"  No skipped-jobs record either — this is a resolver anomaly.  Please report "
-"with the output of :"
+"  No skipped-jobs record either — this is a resolver anomaly.  Please report"
+" with the output of :"
 msgstr ""
 "  Ook geen overzicht van overgeslagen taken — dit is een afwijking van de "
 "oplosser.  Meld dit met de uitvoer van :"
@@ -3748,8 +3735,8 @@ msgid ""
 "Rolled back : {n_del_m} target media + {n_del_s} server(s) removed, {n_up} "
 "row(s) restored."
 msgstr ""
-"Teruggedraaid : {n_del_m} doelmedia + {n_del_s} server(s) verwijderd, {n_up} "
-"rij(en) hersteld."
+"Teruggedraaid : {n_del_m} doelmedia + {n_del_s} server(s) verwijderd, {n_up}"
+" rij(en) hersteld."
 
 #: urpm/cli/commands/distupgrade.py:478
 #, python-brace-format
@@ -3795,8 +3782,8 @@ msgstr "Fase 0 voltooid : huidig={cur}, doel={tgt}."
 #: urpm/cli/commands/distupgrade.py:654
 #, python-brace-format
 msgid ""
-"Stage 1 complete : {n_new} target catalogue(s) inserted (ephemeral — DB will "
-"be restored)."
+"Stage 1 complete : {n_new} target catalogue(s) inserted (ephemeral — DB will"
+" be restored)."
 msgstr ""
 "Stage 1 voltooid : {n_new} doelcataloguss(en) ingevoegd (efemeer — DB wordt "
 "hersteld)."
@@ -3851,8 +3838,8 @@ msgstr "  Doel : mga{tgt} (bron : mga{cur})"
 #: urpm/cli/commands/distupgrade.py:784
 #, python-brace-format
 msgid ""
-"Could not verify target release maturity : {err}. Cannot tell if mga{tgt} is "
-"stable or still in Alpha / Beta / RC."
+"Could not verify target release maturity : {err}. Cannot tell if mga{tgt} is"
+" stable or still in Alpha / Beta / RC."
 msgstr ""
 "Kon rijpheid van doelrelease niet verifiëren : {err}. Kan niet bepalen of "
 "mga{tgt} stabiel is of nog in Alpha / Beta / RC."
@@ -3865,12 +3852,12 @@ msgstr "Doorgaan zonder rijpheidscontrole ? [j/N] "
 #, python-brace-format
 msgid ""
 "WARNING : target mga{tgt} advertises `branch={br}` on its mirror — not "
-"`Official`.  This release is not yet stable (Cauldron / Alpha / Beta / RC) ; "
-"distupgrading now may hit breakage a final release would fix."
+"`Official`.  This release is not yet stable (Cauldron / Alpha / Beta / RC) ;"
+" distupgrading now may hit breakage a final release would fix."
 msgstr ""
 "WAARSCHUWING : doel mga{tgt} adverteert `branch={br}` op zijn mirror — niet "
-"`Official`.  Deze release is nog niet stabiel (Cauldron / Alpha / Beta / "
-"RC) ; nu distupgraden kan tot fouten leiden die een definitieve release zou "
+"`Official`.  Deze release is nog niet stabiel (Cauldron / Alpha / Beta / RC)"
+" ; nu distupgraden kan tot fouten leiden die een definitieve release zou "
 "oplossen."
 
 #: urpm/cli/commands/distupgrade.py:808
@@ -3902,8 +3889,8 @@ msgid ""
 "  Bringing the source release up to date first (applies pending mga N "
 "updates ; can take a few minutes on a stale system)..."
 msgstr ""
-"  Eerst wordt de bronrelease bijgewerkt (past openstaande mga N-updates "
-"toe ; kan enkele minuten duren op een verouderd systeem)..."
+"  Eerst wordt de bronrelease bijgewerkt (past openstaande mga N-updates toe "
+"; kan enkele minuten duren op een verouderd systeem)..."
 
 # distupgrade i18n restore (idempotent)
 #: urpm/cli/commands/distupgrade.py:857
@@ -3929,19 +3916,19 @@ msgstr "Phase A-upgrade ({count} pakketten)"
 
 #: urpm/cli/commands/distupgrade.py:912
 msgid ""
-"Bringing the machine up to date replaced a package the running system cannot "
-"swap while it runs."
+"Bringing the machine up to date replaced a package the running system cannot"
+" swap while it runs."
 msgstr ""
 "Het bijwerken van de machine heeft een pakket vervangen dat het draaiende "
 "systeem niet tijdens bedrijf kan verwisselen."
 
 #: urpm/cli/commands/distupgrade.py:915
 msgid ""
-"Nothing of the new release has been installed and no repository has changed, "
-"so rebooting now costs nothing."
+"Nothing of the new release has been installed and no repository has changed,"
+" so rebooting now costs nothing."
 msgstr ""
-"Er is niets van de nieuwe uitgave geïnstalleerd en geen enkele pakketbron is "
-"gewijzigd: nu herstarten kost niets."
+"Er is niets van de nieuwe uitgave geïnstalleerd en geen enkele pakketbron is"
+" gewijzigd: nu herstarten kost niets."
 
 #: urpm/cli/commands/distupgrade.py:919
 msgid "Reboot, then continue with :  urpm distupgrade --resume"
@@ -3957,8 +3944,8 @@ msgid ""
 "--dry-run : stopping after Stage 0.  Release the lock and clear the state "
 "with `urpm distupgrade --abort`."
 msgstr ""
-"--dry-run : stop na fase 0.  Geef de vergrendeling vrij en wis de status met "
-"`urpm distupgrade --abort`."
+"--dry-run : stop na fase 0.  Geef de vergrendeling vrij en wis de status met"
+" `urpm distupgrade --abort`."
 
 #: urpm/cli/commands/distupgrade.py:961
 #, python-brace-format
@@ -4014,8 +4001,8 @@ msgstr[1] "  De aangekoppelde schijf levert nu ook {n} doelmedia: {names}"
 #: urpm/cli/commands/distupgrade.py:1035
 #, python-brace-format
 msgid ""
-"  Third-party repositories with no mga{tgt} counterpart (will be unavailable "
-"after the upgrade) :"
+"  Third-party repositories with no mga{tgt} counterpart (will be unavailable"
+" after the upgrade) :"
 msgstr ""
 "  Externe repositories zonder mga{tgt}-equivalent (niet meer beschikbaar na "
 "de upgrade) :"
@@ -4065,8 +4052,8 @@ msgstr ""
 #: urpm/cli/commands/distupgrade.py:1173
 #, python-brace-format
 msgid ""
-"{n} critical package(s) would be missing once the core transaction commits : "
-"{names}"
+"{n} critical package(s) would be missing once the core transaction commits :"
+" {names}"
 msgstr ""
 "{n} kritiek(e) pakket(ten) zouden ontbreken zodra de kerntransactie is "
 "toegepast : {names}"
@@ -4096,8 +4083,8 @@ msgid ""
 "Cannot proceed to install : {n} package(s) failed to download.  First "
 "failures : {head}"
 msgstr ""
-"Kan niet doorgaan met installeren : {n} pakket(ten) niet gedownload.  Eerste "
-"fouten : {head}"
+"Kan niet doorgaan met installeren : {n} pakket(ten) niet gedownload.  Eerste"
+" fouten : {head}"
 
 #: urpm/cli/commands/distupgrade.py:1296
 #, python-brace-format
@@ -4142,8 +4129,8 @@ msgstr "Geen opwaarderingsstatus op schijf : niets voort te zetten."
 
 #: urpm/cli/commands/distupgrade.py:1438
 msgid ""
-"no Tx B plan persisted : nothing to install in phase B.  Continuing to Stage "
-"4."
+"no Tx B plan persisted : nothing to install in phase B.  Continuing to Stage"
+" 4."
 msgstr ""
 "Geen Tx B-plan opgeslagen : niets te installeren in fase B.  Door naar fase "
 "4."
@@ -4185,7 +4172,8 @@ msgstr "    (+ {n} meer — zie `urpm history --scriptlets`)"
 
 #: urpm/cli/commands/distupgrade.py:1544
 #, python-brace-format
-msgid ".rpmnew files ({n}) - config files where mga {tgt} ships a new default:"
+msgid ""
+".rpmnew files ({n}) - config files where mga {tgt} ships a new default:"
 msgstr ""
 ".rpmnew-bestanden ({n}) - configuratiebestanden waarvoor mga {tgt} een "
 "nieuwe standaard levert :"
@@ -4205,8 +4193,8 @@ msgid ""
 "    Most are SONAME-versioned libs waiting for a mga{tgt} rebuild — kept "
 "intentionally."
 msgstr ""
-"    De meeste zijn SONAME-versied libs die wachten op een mga{tgt}-herbouw — "
-"bewust behouden."
+"    De meeste zijn SONAME-versied libs die wachten op een mga{tgt}-herbouw —"
+" bewust behouden."
 
 #: urpm/cli/commands/distupgrade.py:1563
 msgid "    Review orphan candidates with :  urpm autoremove --show-all"
@@ -4218,7 +4206,8 @@ msgid "Third-party media without a mga{tgt} equivalent ({n}) - disabled:"
 msgstr "Media van derden zonder mga{tgt}-equivalent ({n}) - uitgeschakeld :"
 
 #: urpm/cli/commands/distupgrade.py:1581
-msgid "    Wait for a maintainer rebuild, or `urpm media remove <short_name>`."
+msgid ""
+"    Wait for a maintainer rebuild, or `urpm media remove <short_name>`."
 msgstr ""
 "    Wacht op een herbouw door de onderhouder, of `urpm media remove "
 "<short_name>`."
@@ -4226,8 +4215,8 @@ msgstr ""
 #: urpm/cli/commands/distupgrade.py:1587
 #, python-brace-format
 msgid ""
-"Old mga{src} repositories replaced by their mga{tgt} counterpart ({n}) - now "
-"obsolete:"
+"Old mga{src} repositories replaced by their mga{tgt} counterpart ({n}) - now"
+" obsolete:"
 msgstr ""
 "Oude mga{src}-repositories vervangen door hun mga{tgt}-tegenhanger ({n}) - "
 "nu verouderd :"
@@ -4237,8 +4226,8 @@ msgid ""
 "No .rpmnew, no failed scriptlet, no residual, no orphan media, no broken "
 "symlink — clean upgrade."
 msgstr ""
-"Geen .rpmnew, geen mislukte scriptlet, geen restanten, geen verweesde media, "
-"geen verbroken link — schone upgrade."
+"Geen .rpmnew, geen mislukte scriptlet, geen restanten, geen verweesde media,"
+" geen verbroken link — schone upgrade."
 
 #: urpm/cli/commands/distupgrade.py:1626
 msgid "Next :  reboot so the post-boot adjustments run on next startup."
@@ -4253,12 +4242,12 @@ msgstr "{n} verweesde pakketten aangetroffen na het distupgrade."
 
 #: urpm/cli/commands/distupgrade.py:1664
 msgid ""
-"  A mix of previous-release relics (safe to remove), SONAME sublibs (usually "
-"safe), and user-facing packages worth reviewing one by one."
+"  A mix of previous-release relics (safe to remove), SONAME sublibs (usually"
+" safe), and user-facing packages worth reviewing one by one."
 msgstr ""
-"  Een mengeling van restanten van de vorige release (veilig te verwijderen), "
-"SONAME-subbibliotheken (meestal veilig) en gebruikerspakketten die stuk voor "
-"stuk bekeken horen te worden."
+"  Een mengeling van restanten van de vorige release (veilig te verwijderen),"
+" SONAME-subbibliotheken (meestal veilig) en gebruikerspakketten die stuk "
+"voor stuk bekeken horen te worden."
 
 #: urpm/cli/commands/distupgrade.py:1669
 msgid "  Enter interactive triage now ? [y/N] "
@@ -4271,15 +4260,16 @@ msgstr "    Overgeslagen; later uitvoeren met:  urpm autoremove --interactive"
 #: urpm/cli/commands/distupgrade.py:1700
 #, python-brace-format
 msgid ""
-"Interactive triage failed : {err}. Run manually with :  urpm autoremove --"
-"interactive"
+"Interactive triage failed : {err}. Run manually with :  urpm autoremove "
+"--interactive"
 msgstr ""
 "Interactieve triage mislukt : {err}. Voer handmatig uit met :  urpm "
 "autoremove --interactive"
 
 #: urpm/cli/commands/distupgrade.py:1721
 #, python-brace-format
-msgid "  --yes / --auto : dropping the {n} old repositories without prompting."
+msgid ""
+"  --yes / --auto : dropping the {n} old repositories without prompting."
 msgstr ""
 "  --yes / --auto : de {n} oude repositories worden zonder bevestiging "
 "verwijderd."
@@ -4394,7 +4384,8 @@ msgstr ""
 
 #: urpm/cli/commands/recover.py:51
 #, python-brace-format
-msgid "  transaction #{tid}: interrupted (rpmdb diverges from recorded intent)"
+msgid ""
+"  transaction #{tid}: interrupted (rpmdb diverges from recorded intent)"
 msgstr ""
 "  transactie nr. {tid}: onderbroken (de rpmdb wijkt af van de vastgelegde "
 "bedoeling)"
@@ -4534,8 +4525,8 @@ msgstr "Verschil vastgesteld bij de voorcontrole"
 #: urpm/cli/commands/system.py:380
 #, python-brace-format
 msgid ""
-"  {n} package(s) in the profile are not in any enabled medium's pool (cannot "
-"be installed) :"
+"  {n} package(s) in the profile are not in any enabled medium's pool (cannot"
+" be installed) :"
 msgstr ""
 "  {n} pakket(ten) uit het profiel zitten in geen enkele pool van een "
 "ingeschakeld medium (niet installeerbaar):"
@@ -4614,11 +4605,11 @@ msgstr "Reservekopie van de huidige toestand geschreven naar {path}"
 #: urpm/cli/commands/system.py:694
 #, python-brace-format
 msgid ""
-"Cannot write backup ({err}). Refusing to proceed. Re-run with --no-backup to "
-"override."
+"Cannot write backup ({err}). Refusing to proceed. Re-run with --no-backup to"
+" override."
 msgstr ""
-"Kan de reservekopie niet schrijven ({err}). Gestopt. Voer opnieuw uit met --"
-"no-backup om dit te negeren."
+"Kan de reservekopie niet schrijven ({err}). Gestopt. Voer opnieuw uit met "
+"--no-backup om dit te negeren."
 
 #: urpm/cli/commands/system.py:713
 msgid "--dry-run : no changes applied."
@@ -4640,7 +4631,8 @@ msgstr "  {n} media verrekend"
 
 #: urpm/cli/commands/system.py:737
 msgid "Syncing metadata for newly-added media..."
-msgstr "Metagegevens van de nieuw toegevoegde media worden gesynchroniseerd..."
+msgstr ""
+"Metagegevens van de nieuw toegevoegde media worden gesynchroniseerd..."
 
 #: urpm/cli/commands/system.py:741
 #, python-brace-format
@@ -4657,8 +4649,9 @@ msgid ""
 "fix the profile / media list first."
 msgstr ""
 "Systeemimport geweigerd: het profiel verwijst naar pakketten die noch in de "
-"pool noch in de rpmdb zitten. Voer opnieuw uit met --force om de ontbrekende "
-"vermeldingen over te slaan, of corrigeer eerst het profiel of de medialijst."
+"pool noch in de rpmdb zitten. Voer opnieuw uit met --force om de ontbrekende"
+" vermeldingen over te slaan, of corrigeer eerst het profiel of de "
+"medialijst."
 
 #: urpm/cli/commands/system.py:773
 msgid "Proceed anyway (skipping the missing entries) ? [y/N] "
@@ -4671,8 +4664,8 @@ msgid ""
 "leave the target machine broken (kernel modules, drivers, guest tools, "
 "firmware)."
 msgstr ""
-"⚠ {n} hardwarespecifiek(e) pakket(ten) in de verwijderlijst; ze weghalen kan "
-"de doelmachine onbruikbaar maken (kernelmodules, stuurprogramma's, "
+"⚠ {n} hardwarespecifiek(e) pakket(ten) in de verwijderlijst; ze weghalen kan"
+" de doelmachine onbruikbaar maken (kernelmodules, stuurprogramma's, "
 "gasthulpmiddelen, firmware)."
 
 #: urpm/cli/commands/system.py:808
@@ -4688,8 +4681,8 @@ msgstr "{n} pakket(ten) worden geïnstalleerd..."
 #: urpm/cli/commands/system.py:840
 #, python-brace-format
 msgid ""
-"install refused (exit {rc}) — dep conflict, insufficient space, or signature "
-"issue ; see the urpm output above."
+"install refused (exit {rc}) — dep conflict, insufficient space, or signature"
+" issue ; see the urpm output above."
 msgstr ""
 "installatie geweigerd (code {rc}): afhankelijkheidsconflict, te weinig "
 "ruimte of een handtekeningprobleem; zie de urpm-uitvoer hierboven."
@@ -4713,8 +4706,8 @@ msgid ""
 "⚠ Source profile is incoherent : {n} package(s) kept from erase to satisfy "
 "runtime deps of retained pkgs"
 msgstr ""
-"⚠ Het bronprofiel is inconsistent: {n} pakket(ten) gespaard van verwijdering "
-"om de looptijdafhankelijkheden van behouden pakketten te vervullen"
+"⚠ Het bronprofiel is inconsistent: {n} pakket(ten) gespaard van verwijdering"
+" om de looptijdafhankelijkheden van behouden pakketten te vervullen"
 
 #: urpm/cli/commands/system.py:920
 #, python-brace-format
@@ -4730,8 +4723,8 @@ msgstr ""
 #: urpm/cli/commands/system.py:949
 #, python-brace-format
 msgid ""
-"erase refused (exit {rc}) — see urpm output above ; resolve manually then re-"
-"run."
+"erase refused (exit {rc}) — see urpm output above ; resolve manually then "
+"re-run."
 msgstr ""
 "verwijderen geweigerd (code {rc}): zie de urpm-uitvoer hierboven; los het "
 "handmatig op en voer opnieuw uit."
@@ -4805,7 +4798,7 @@ msgstr "Media:"
 msgid "Group:"
 msgstr "Groep:"
 
-#: urpm/cli/commands/query.py:256 urpm/cli/commands/media.py:1964
+#: urpm/cli/commands/query.py:256 urpm/cli/commands/media.py:2000
 msgid "Summary:"
 msgstr "Samenvatting:"
 
@@ -4859,8 +4852,8 @@ msgstr ""
 #: urpm/cli/commands/query.py:375
 #, python-brace-format
 msgid ""
-"Files: NEVRA '{nevra}' not found in '{name}'.files.xml.lzma (metadata drift; "
-"try 'urpm media update {name}')"
+"Files: NEVRA '{nevra}' not found in '{name}'.files.xml.lzma (metadata drift;"
+" try 'urpm media update {name}')"
 msgstr ""
 "Bestanden: NEVRA '{nevra}' niet gevonden in '{name}'.files.xml.lzma "
 "(metadata-afwijking; probeer 'urpm media update {name}')"
@@ -4886,7 +4879,7 @@ msgstr "Wijzigingslogboek: rpm-opvraag mislukt"
 msgid "Changelog:"
 msgstr "Wijzigingslogboek:"
 
-#: urpm/cli/commands/query.py:453 urpm/cli/commands/_install_pipeline.py:252
+#: urpm/cli/commands/query.py:453 urpm/cli/commands/_install_pipeline.py:268
 #, python-brace-format
 msgid "{count} package installed"
 msgid_plural "{count} packages installed"
@@ -4936,7 +4929,7 @@ msgstr "Pakket {name} biedt ({count}):"
 msgid "No package provides '{capability}'"
 msgstr "Geen pakket biedt '{capability}'"
 
-#: urpm/cli/commands/query.py:708 urpm/cli/commands/query.py:1038
+#: urpm/cli/commands/query.py:708 urpm/cli/commands/query.py:1062
 msgid "Installed:"
 msgstr "Geïnstalleerd:"
 
@@ -4944,259 +4937,278 @@ msgstr "Geïnstalleerd:"
 msgid "Available:"
 msgstr "Beschikbaar:"
 
-#: urpm/cli/commands/query.py:767
+#: urpm/cli/commands/query.py:773
 msgid "No media are enabled."
 msgstr "Er is geen enkel medium ingeschakeld."
 
-#: urpm/cli/commands/query.py:773
+#: urpm/cli/commands/query.py:779
 #, python-brace-format
 msgid "None of the {total} enabled media has a file index on disk."
 msgstr ""
 "Geen van de {total} ingeschakelde media heeft een bestandsindex op schijf."
 
-#: urpm/cli/commands/query.py:777
+#: urpm/cli/commands/query.py:783
 #, python-brace-format
 msgid "{count} medium of {total} could not be searched:"
 msgid_plural "{count} media of {total} could not be searched:"
 msgstr[0] "{count} van de {total} media kon niet doorzocht worden:"
 msgstr[1] "{count} van de {total} media konden niet doorzocht worden:"
 
-#: urpm/cli/commands/query.py:787
+#: urpm/cli/commands/query.py:794
 msgid "Run 'urpm media update' to fetch the missing file indexes."
 msgstr ""
 "Voer 'urpm media update' uit om de ontbrekende bestandsindexen op te halen."
 
-#: urpm/cli/commands/query.py:792
+#: urpm/cli/commands/query.py:799
 #, python-brace-format
 msgid "{count} medium of {total} carries no file: {names}"
 msgid_plural "{count} media of {total} carry no file: {names}"
 msgstr[0] "{count} van de {total} media bevat geen enkel bestand: {names}"
 msgstr[1] "{count} van de {total} media bevatten geen enkel bestand: {names}"
 
-#: urpm/cli/commands/query.py:798
+#: urpm/cli/commands/query.py:805
 msgid "Its tree holds no package, so there is nothing to fetch."
 msgid_plural "Their trees hold no package, so there is nothing to fetch."
 msgstr[0] "Zijn boom bevat geen pakket, er is dus niets op te halen."
 msgstr[1] "Hun bomen bevatten geen pakket, er is dus niets op te halen."
 
-#: urpm/cli/commands/query.py:943
+#: urpm/cli/commands/query.py:962
+msgid "publishes no file index"
+msgstr "publiceert geen bestandsindex"
+
+#: urpm/cli/commands/query.py:966
 msgid "file index not downloaded"
 msgstr "bestandsindex niet gedownload"
 
-#: urpm/cli/commands/query.py:947
+#: urpm/cli/commands/query.py:970
 #, python-brace-format
 msgid "file index unreadable ({reason})"
 msgstr "bestandsindex onleesbaar ({reason})"
 
-#: urpm/cli/commands/query.py:973
+#: urpm/cli/commands/query.py:996
 #, python-brace-format
 msgid "No package contains '{pattern}'"
 msgstr "Geen pakket bevat '{pattern}'"
 
-#: urpm/cli/commands/query.py:1029
+#: urpm/cli/commands/query.py:1053
 #, python-brace-format
 msgid "({count} more)"
 msgstr "({count} meer)"
 
-#: urpm/cli/commands/query.py:1052
+#: urpm/cli/commands/query.py:1076
 msgid "Available (not installed):"
 msgstr "Beschikbaar (niet geïnstalleerd):"
 
-#: urpm/cli/commands/query.py:1060
+#: urpm/cli/commands/query.py:1084
 #, python-brace-format
 msgid "{count} files hidden (use --show-all to see all)"
 msgstr "{count} bestanden verborgen (gebruik --show-all om alles te zien)"
 
-#: urpm/cli/commands/media.py:154 urpm/cli/commands/cache.py:145
+#: urpm/cli/commands/media.py:114
+#, python-brace-format
+msgid "Mageia {release} is archived, this medium now reads from {host}"
+msgstr ""
+"Mageia {release} is gearchiveerd, dit medium wordt nu gelezen van {host}"
+
+#: urpm/cli/commands/media.py:117
+#, python-brace-format
+msgid ""
+"The mirror list for Mageia {release} was renewed, this medium now reads from"
+" {host}"
+msgstr ""
+"De spiegellijst voor Mageia {release} is vernieuwd, dit medium wordt nu "
+"gelezen van {host}"
+
+#: urpm/cli/commands/media.py:181 urpm/cli/commands/cache.py:145
 #: urpm/cli/commands/appstream.py:91
 msgid "No media configured"
 msgstr "Geen media geconfigureerd"
 
-#: urpm/cli/commands/media.py:162
+#: urpm/cli/commands/media.py:189
 msgid "No enabled media (use --all to see disabled)"
 msgstr "Geen ingeschakelde media (gebruik --all om uitgeschakelde te zien)"
 
-#: urpm/cli/commands/media.py:177 urpm/cli/commands/media.py:2336
+#: urpm/cli/commands/media.py:204 urpm/cli/commands/media.py:2372
 msgid "[x]"
 msgstr "[x]"
 
-#: urpm/cli/commands/media.py:177
+#: urpm/cli/commands/media.py:204
 msgid "[D]"
 msgstr "[x]"
 
-#: urpm/cli/commands/media.py:180
+#: urpm/cli/commands/media.py:207
 msgid "U"
 msgstr "U"
 
-#: urpm/cli/commands/media.py:207
+#: urpm/cli/commands/media.py:234
 msgid "(no server)"
 msgstr "(geen server)"
 
-#: urpm/cli/commands/media.py:213
+#: urpm/cli/commands/media.py:240
 #, python-brace-format
 msgid "({n} disabled media hidden — use --all to see them)"
 msgstr "({n} uitgeschakelde media verborgen — gebruik --all om ze te zien)"
 
-#: urpm/cli/commands/media.py:250
+#: urpm/cli/commands/media.py:277
 #, python-brace-format
 msgid "Release read from the URL: {identity}"
 msgstr "Uitgave uit de URL gelezen: {identity}"
 
-#: urpm/cli/commands/media.py:263
+#: urpm/cli/commands/media.py:290
 #, python-brace-format
 msgid "Using mirrorlist: {url}"
 msgstr "Gebruik van mirrorlist: {url}"
 
-#: urpm/cli/commands/media.py:265
+#: urpm/cli/commands/media.py:292
 msgid "Either --mirrorlist or --release is required"
 msgstr "--mirrorlist of --release is vereist"
 
-#: urpm/cli/commands/media.py:266
+#: urpm/cli/commands/media.py:293
 msgid "Examples:"
 msgstr "Voorbeelden:"
 
-#: urpm/cli/commands/media.py:267
+#: urpm/cli/commands/media.py:294
 msgid "  urpm init --release 10"
 msgstr " urpm init --release 10"
 
-#: urpm/cli/commands/media.py:268
+#: urpm/cli/commands/media.py:295
 msgid "  urpm init --release cauldron"
 msgstr "  urpm init --release cauldron"
 
-#: urpm/cli/commands/media.py:269
+#: urpm/cli/commands/media.py:296
 msgid "  urpm init --release cauldron:11  (explicit numeric)"
 msgstr "  urpm init --release cauldron:11  (expliciet numeriek)"
 
-#: urpm/cli/commands/media.py:270
+#: urpm/cli/commands/media.py:297
 msgid ""
-"  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
-"mageia.10.x86_64.list'"
+"  urpm init --mirrorlist "
+"'https://mirrors.mageia.org/api/mageia.10.x86_64.list'"
 msgstr ""
-" urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
-"mageia.10.x86_64.list'"
+" urpm init --mirrorlist "
+"'https://mirrors.mageia.org/api/mageia.10.x86_64.list'"
 
-#: urpm/cli/commands/media.py:295
+#: urpm/cli/commands/media.py:322
 msgid "Cannot determine Mageia version"
 msgstr "Kan Mageia-versie niet bepalen"
 
-#: urpm/cli/commands/media.py:296
+#: urpm/cli/commands/media.py:323
 msgid "Use --release to specify (e.g., --release 10 or --release cauldron)"
 msgstr ""
 "Gebruik --release om aan te geven (bijv. --release 10 of --release cauldron)"
 
-#: urpm/cli/commands/media.py:338
+#: urpm/cli/commands/media.py:365
 #, python-brace-format
 msgid "Target numeric version: {n} (explicit)"
 msgstr "Doelnumerieke versie: {n} (expliciet)"
 
-#: urpm/cli/commands/media.py:346
+#: urpm/cli/commands/media.py:373
 #, python-brace-format
 msgid "Initializing urpm in {path}"
 msgstr "Initialiseren van urpm in {path}"
 
-#: urpm/cli/commands/media.py:352
+#: urpm/cli/commands/media.py:379
 msgid "Preparing chroot filesystem..."
 msgstr "Voorbereiden van chroot-bestandssysteem..."
 
-#: urpm/cli/commands/media.py:430
+#: urpm/cli/commands/media.py:457
 msgid "  Skipping mount operations (image chroot)"
 msgstr "  Aankoppelbewerkingen overgeslagen (image-chroot)"
 
-#: urpm/cli/commands/media.py:433
+#: urpm/cli/commands/media.py:460
 msgid "  Filesystem has nodev - bind mounting /dev from host..."
 msgstr " Bestandssysteem heeft nodev - bind-mount van /dev vanaf host..."
 
-#: urpm/cli/commands/media.py:435
+#: urpm/cli/commands/media.py:462
 msgid "  Bind mounting /dev from host..."
 msgstr " Bind-mount van /dev vanaf host..."
 
-#: urpm/cli/commands/media.py:443 urpm/cli/commands/media.py:511
+#: urpm/cli/commands/media.py:470 urpm/cli/commands/media.py:538
 #, python-brace-format
 msgid "  (unmount with: umount {path})"
 msgstr " (ontkoppelen met: umount {path})"
 
-#: urpm/cli/commands/media.py:445
+#: urpm/cli/commands/media.py:472
 #, python-brace-format
 msgid "  Failed to mount /dev: {error}"
 msgstr " Mislukt om /dev te mounten: {error}"
 
-#: urpm/cli/commands/media.py:447
+#: urpm/cli/commands/media.py:474
 msgid "  Falling back to creating device nodes..."
 msgstr " Terugval naar aanmaken van apparaatknooppunten..."
 
-#: urpm/cli/commands/media.py:468
+#: urpm/cli/commands/media.py:495
 msgid "  /dev already mounted"
 msgstr " /dev al gemount"
 
-#: urpm/cli/commands/media.py:505
+#: urpm/cli/commands/media.py:532
 msgid "  Mounting /proc..."
 msgstr " Mounten van /proc..."
 
-#: urpm/cli/commands/media.py:513
+#: urpm/cli/commands/media.py:540
 #, python-brace-format
 msgid "  Failed to mount /proc: {error}"
 msgstr " Mislukt om /proc te mounten: {error}"
 
-#: urpm/cli/commands/media.py:515
+#: urpm/cli/commands/media.py:542
 msgid "  /proc already mounted"
 msgstr " /proc al gemount"
 
-#: urpm/cli/commands/media.py:543
+#: urpm/cli/commands/media.py:570
 msgid "Initializing rpmdb..."
 msgstr "Initialiseren van rpmdb..."
 
-#: urpm/cli/commands/media.py:554
+#: urpm/cli/commands/media.py:581
 #, python-brace-format
 msgid "Failed to initialize rpmdb: {error}"
 msgstr "Initialiseren van rpmdb mislukt: {error}"
 
-#: urpm/cli/commands/media.py:558
+#: urpm/cli/commands/media.py:585
 msgid "Importing Mageia GPG key..."
 msgstr "Importeren van Mageia GPG-sleutel..."
 
-#: urpm/cli/commands/media.py:572
+#: urpm/cli/commands/media.py:599
 #, python-brace-format
 msgid "  Imported key from {path}"
 msgstr " Sleutel geïmporteerd van {path}"
 
-#: urpm/cli/commands/media.py:576
+#: urpm/cli/commands/media.py:603
 msgid "  Could not import GPG key (use --nosignature if needed)"
 msgstr " Kon GPG-sleutel niet importeren (gebruik --nosignature indien nodig)"
 
-#: urpm/cli/commands/media.py:578
+#: urpm/cli/commands/media.py:605
 #, python-brace-format
 msgid "Initializing urpm for Mageia {version} ({arch})"
 msgstr "Initialiseren van urpm voor Mageia {version} ({arch})"
 
-#: urpm/cli/commands/media.py:583
+#: urpm/cli/commands/media.py:610
 #, python-brace-format
 msgid "Warning: {count} media already configured"
 msgstr "Waarschuwing: {count} media al geconfigureerd"
 
-#: urpm/cli/commands/media.py:587
+#: urpm/cli/commands/media.py:614
 msgid "Continue and add more? [y/N] "
 msgstr "Doorgaan en meer toevoegen? [j/N] "
 
-#: urpm/cli/commands/media.py:604
+#: urpm/cli/commands/media.py:631
 msgid "No servers could be added"
 msgstr "Geen servers konden worden toegevoegd"
 
-#: urpm/cli/commands/media.py:623
+#: urpm/cli/commands/media.py:650
 #, python-brace-format
 msgid "Target numeric version: {n} (probed from {url})"
 msgstr "Doelnumerieke versie: {n} (gepeild vanaf {url})"
 
-#: urpm/cli/commands/media.py:627
+#: urpm/cli/commands/media.py:654
 msgid ""
-"Could not probe cauldron numeric — build/mkimage will fall back to /etc/"
-"mageia-release at read time.  Re-run with '--release cauldron:N' when online "
-"to set it explicitly."
+"Could not probe cauldron numeric — build/mkimage will fall back to "
+"/etc/mageia-release at read time.  Re-run with '--release cauldron:N' when "
+"online to set it explicitly."
 msgstr ""
 "Kon het cauldron-nummer niet bepalen — build/mkimage valt bij het lezen "
 "terug op /etc/mageia-release.  Voer opnieuw uit met ‘--release cauldron:N’ "
 "zodra u online bent om het expliciet vast te leggen."
 
-#: urpm/cli/commands/media.py:644
+#: urpm/cli/commands/media.py:671
 #, python-brace-format
 msgid ""
 "\n"
@@ -5205,21 +5217,21 @@ msgstr ""
 "\n"
 "Media zoeken voor Mageia {version} ({arch})..."
 
-#: urpm/cli/commands/media.py:666
+#: urpm/cli/commands/media.py:693
 #, python-brace-format
 msgid "  {name}: {error}"
 msgstr "  {name}: {error}"
 
-#: urpm/cli/commands/media.py:680
+#: urpm/cli/commands/media.py:707
 msgid "No media could be added"
 msgstr "Geen media konden worden toegevoegd"
 
-#: urpm/cli/commands/media.py:684
+#: urpm/cli/commands/media.py:711
 #, python-brace-format
 msgid "  {name} (id={id})"
 msgstr " {name} (id={id})"
 
-#: urpm/cli/commands/media.py:687
+#: urpm/cli/commands/media.py:714
 #, python-brace-format
 msgid ""
 "\n"
@@ -5228,12 +5240,12 @@ msgstr ""
 "\n"
 "Geïnitialiseerd met {servers} server(s) en {media} media"
 
-#: urpm/cli/commands/media.py:702
+#: urpm/cli/commands/media.py:729
 #, python-brace-format
 msgid "  Mesh-linked {n} extra server↔media pairs."
 msgstr "  {n} extra server↔medium-paren gekoppeld."
 
-#: urpm/cli/commands/media.py:730
+#: urpm/cli/commands/media.py:757
 #, python-brace-format
 msgid ""
 "\n"
@@ -5242,53 +5254,51 @@ msgstr ""
 "\n"
 "Metadata synchroniseren voor {n} ingeschakelde media..."
 
-#: urpm/cli/commands/media.py:734
+#: urpm/cli/commands/media.py:761
 #, python-brace-format
 msgid "  Syncing {name}..."
 msgstr " Synchroniseren van {name}..."
 
-#: urpm/cli/commands/media.py:740 urpm/cli/commands/mirror.py:438
+#: urpm/cli/commands/media.py:767 urpm/cli/commands/mirror.py:438
 #, python-brace-format
 msgid "{count} package"
 msgid_plural "{count} packages"
 msgstr[0] "{count} pakket"
 msgstr[1] "{count} pakketten"
 
-#: urpm/cli/commands/media.py:744 urpm/cli/commands/media.py:747
-#: urpm/cli/commands/media.py:2394 urpm/cli/commands/server.py:633
+#: urpm/cli/commands/media.py:771 urpm/cli/commands/media.py:774
+#: urpm/cli/commands/media.py:2430 urpm/cli/commands/server.py:633
 #, python-brace-format
 msgid "failed: {error}"
 msgstr "mislukt: {error}"
 
-#: urpm/cli/commands/media.py:784
+#: urpm/cli/commands/media.py:811
 #, python-brace-format
 msgid ""
 "\n"
-"Probing mirror availability for {n} disabled media ({s} mirrors, HEAD only, "
-"no download)..."
+"Probing mirror availability for {n} disabled media ({s} mirrors, HEAD only, no download)..."
 msgstr ""
 "\n"
-"Spiegelbeschikbaarheid controleren voor {n} uitgeschakelde media ({s} "
-"spiegels, alleen HEAD, geen download)..."
+"Spiegelbeschikbaarheid controleren voor {n} uitgeschakelde media ({s} spiegels, alleen HEAD, geen download)..."
 
-#: urpm/cli/commands/media.py:819
+#: urpm/cli/commands/media.py:846
 #, python-brace-format
 msgid "{n}/{total} disabled media covered by at least one mirror"
 msgstr "{n}/{total} uitgeschakelde media door minstens één spiegel gedekt"
 
-#: urpm/cli/commands/media.py:828
+#: urpm/cli/commands/media.py:855
 #, python-brace-format
 msgid "{name}: 404 on {srv} (kept for retry)"
 msgstr "{name}: 404 op {srv} (bewaard voor nieuwe poging)"
 
-#: urpm/cli/commands/media.py:834
+#: urpm/cli/commands/media.py:861
 #, python-brace-format
 msgid "{n} orphan media (no mirror hosts them):"
 msgid_plural "{n} orphan media (no mirror hosts them):"
 msgstr[0] "{n} verweesd medium (geen enkele spiegel host het):"
 msgstr[1] "{n} verweesde media (geen enkele spiegel host ze):"
 
-#: urpm/cli/commands/media.py:841
+#: urpm/cli/commands/media.py:868
 msgid ""
 "\n"
 "Done! You can now install packages."
@@ -5296,37 +5306,37 @@ msgstr ""
 "\n"
 "Klaar! Je kunt nu pakketten installeren."
 
-#: urpm/cli/commands/media.py:843
+#: urpm/cli/commands/media.py:870
 #, python-brace-format
 msgid ""
 "Example: urpm --urpm-root {root} --root {root} install basesystem-minimal"
 msgstr ""
 "Voorbeeld: urpm --urpm-root {root} --root {root} install basesystem-minimal"
 
-#: urpm/cli/commands/media.py:881
+#: urpm/cli/commands/media.py:908
 #, python-brace-format
 msgid "Error: could not parse URL: {url}"
 msgstr "Fout: kan URL niet ontleden: {url}"
 
-#: urpm/cli/commands/media.py:897
+#: urpm/cli/commands/media.py:924
 #, python-brace-format
 msgid "Error: could not derive a name/short_name from URL: {url}"
 msgstr "Fout: kon geen naam/korte identificatie afleiden uit de URL: {url}"
 
-#: urpm/cli/commands/media.py:900
+#: urpm/cli/commands/media.py:927
 msgid "Pass --name and --shortname explicitly to bypass the auto-generator."
 msgstr ""
 "Geef --name en --shortname expliciet op om de automatische generatie te "
 "omzeilen."
 
-#: urpm/cli/commands/media.py:927
+#: urpm/cli/commands/media.py:954
 msgid ""
 "Error: SRPMS URLs point to source packages, not to installable binary media."
 msgstr ""
 "Fout: SRPMS-URL's verwijzen naar bronpakketten, niet naar installeerbare "
 "binaire media."
 
-#: urpm/cli/commands/media.py:930
+#: urpm/cli/commands/media.py:957
 msgid ""
 "SRPMS are used by tools like 'urpm build' to rebuild packages from source; "
 "they are not added as install media.  If you really need to track this tree "
@@ -5338,17 +5348,17 @@ msgstr ""
 "Als je deze boom echt moet volgen (bijvoorbeeld om te spiegelen), gebruik "
 "dan --custom met een expliciete naam en short_name."
 
-#: urpm/cli/commands/media.py:936
+#: urpm/cli/commands/media.py:963
 msgid "Error: URL not recognized as official Mageia media"
 msgstr "Fout: URL niet herkend als officiële Mageia-media"
 
-#: urpm/cli/commands/media.py:937 urpm/cli/commands/media.py:1074
+#: urpm/cli/commands/media.py:964 urpm/cli/commands/media.py:1101
 msgid ""
 "For official media, URL must contain: .../version/arch/media/class/type/"
 msgstr ""
 "Voor officiële media moet URL bevatten: .../version/arch/media/class/type/"
 
-#: urpm/cli/commands/media.py:938 urpm/cli/commands/media.py:1075
+#: urpm/cli/commands/media.py:965 urpm/cli/commands/media.py:1102
 msgid ""
 "For custom media, use: urpm media add --custom <url>\n"
 "  (--name and --shortname are optional; both are derived from\n"
@@ -5358,49 +5368,50 @@ msgstr ""
 "  (--name en --shortname zijn optioneel; beide worden uit de URL\n"
 "  afgeleid wanneer ze ontbreken)"
 
-#: urpm/cli/commands/media.py:964
+#: urpm/cli/commands/media.py:991
 msgid "Error: --allow-unsigned can only be used with custom media"
-msgstr "Fout: --allow-unsigned kan alleen gebruikt worden met aangepaste media"
+msgstr ""
+"Fout: --allow-unsigned kan alleen gebruikt worden met aangepaste media"
 
-#: urpm/cli/commands/media.py:976
+#: urpm/cli/commands/media.py:1003
 #, python-brace-format
 msgid "Fetching GPG key from {url}/media_info/pubkey..."
 msgstr "Ophalen van GPG-sleutel van {url}/media_info/pubkey..."
 
-#: urpm/cli/commands/media.py:981
+#: urpm/cli/commands/media.py:1008
 #, python-brace-format
 msgid "Error: could not fetch pubkey: {error}"
 msgstr "Fout: kon pubkey niet ophalen: {error}"
 
-#: urpm/cli/commands/media.py:985
+#: urpm/cli/commands/media.py:1012
 msgid "Error: no pubkey found at media"
 msgstr "Fout: geen pubkey gevonden bij media"
 
-#: urpm/cli/commands/media.py:990
+#: urpm/cli/commands/media.py:1017
 msgid "Error: could not parse pubkey"
 msgstr "Fout: kon pubkey niet ontleden"
 
-#: urpm/cli/commands/media.py:994 urpm/cli/commands/media.py:2776
+#: urpm/cli/commands/media.py:1021 urpm/cli/commands/media.py:2812
 #, python-brace-format
 msgid "  Key ID:      {keyid}"
 msgstr " Sleutel-ID: {keyid}"
 
-#: urpm/cli/commands/media.py:998 urpm/cli/commands/media.py:2781
+#: urpm/cli/commands/media.py:1025 urpm/cli/commands/media.py:2817
 #, python-brace-format
 msgid "  Fingerprint: {fingerprint}"
 msgstr " Vingerafdruk: {fingerprint}"
 
-#: urpm/cli/commands/media.py:1000 urpm/cli/commands/media.py:2784
+#: urpm/cli/commands/media.py:1027 urpm/cli/commands/media.py:2820
 #, python-brace-format
 msgid "  User ID:     {uid}"
 msgstr " Gebruikers-ID: {uid}"
 
-#: urpm/cli/commands/media.py:1003 urpm/cli/commands/media.py:2787
+#: urpm/cli/commands/media.py:1030 urpm/cli/commands/media.py:2823
 #, python-brace-format
 msgid "  Key {keyid} already in keyring"
 msgstr " Sleutel {keyid} al in sleutelbos"
 
-#: urpm/cli/commands/media.py:1009 urpm/cli/commands/media.py:2790
+#: urpm/cli/commands/media.py:1036 urpm/cli/commands/media.py:2826
 msgid ""
 "\n"
 "Import this key? [y/N] "
@@ -5408,43 +5419,43 @@ msgstr ""
 "\n"
 "Deze sleutel importeren? [j/N] "
 
-#: urpm/cli/commands/media.py:1020 urpm/cli/commands/media.py:2799
+#: urpm/cli/commands/media.py:1047 urpm/cli/commands/media.py:2835
 #, python-brace-format
 msgid "  Key {keyid} imported"
 msgstr " Sleutel {keyid} geïmporteerd"
 
-#: urpm/cli/commands/media.py:1022 urpm/cli/commands/media.py:2801
+#: urpm/cli/commands/media.py:1049 urpm/cli/commands/media.py:2837
 msgid "  Failed to import key"
 msgstr " Importeren van sleutel mislukt"
 
-#: urpm/cli/commands/media.py:1039
+#: urpm/cli/commands/media.py:1066
 msgid ""
-"Error: media name {name!r} already taken by media #{id} ({existing}); pass a "
-"different --name"
+"Error: media name {name!r} already taken by media #{id} ({existing}); pass a"
+" different --name"
 msgstr ""
 "Fout: medianaam {name!r} is al in gebruik door media #{id} ({existing}); "
 "geef een andere --name op"
 
-#: urpm/cli/commands/media.py:1073
+#: urpm/cli/commands/media.py:1100
 msgid "Error: URL not recognized as a media tree."
 msgstr "Fout: URL niet herkend als een mediastructuur."
 
-#: urpm/cli/commands/media.py:1081
+#: urpm/cli/commands/media.py:1108
 #, python-brace-format
 msgid "Cannot determine {field} for this media — {exc}"
 msgstr "Kan {field} voor dit medium niet bepalen — {exc}"
 
-#: urpm/cli/commands/media.py:1096
+#: urpm/cli/commands/media.py:1123
 #, python-brace-format
 msgid "  Created server '{name}' (id={id})"
 msgstr " Server '{name}' aangemaakt (id={id})"
 
-#: urpm/cli/commands/media.py:1099
+#: urpm/cli/commands/media.py:1126
 #, python-brace-format
 msgid "  Using existing server '{name}' (id={id})"
 msgstr " Gebruik van bestaande server '{name}' (id={id})"
 
-#: urpm/cli/commands/media.py:1107
+#: urpm/cli/commands/media.py:1134
 msgid ""
 "Pass --name to choose a different display name, or remove the colliding "
 "media first."
@@ -5452,90 +5463,90 @@ msgstr ""
 "Geef --name om een andere weergavenaam te kiezen, of verwijder eerst het "
 "botsende medium."
 
-#: urpm/cli/commands/media.py:1112
+#: urpm/cli/commands/media.py:1139
 #, python-brace-format
 msgid "  Created media '{name}' (id={id})"
 msgstr " Media '{name}' aangemaakt (id={id})"
 
-#: urpm/cli/commands/media.py:1115
+#: urpm/cli/commands/media.py:1142
 #, python-brace-format
 msgid "  Using existing media '{name}' (id={id})"
 msgstr " Gebruik van bestaande media '{name}' (id={id})"
 
-#: urpm/cli/commands/media.py:1127
+#: urpm/cli/commands/media.py:1154
 #, python-brace-format
 msgid "  Media '{name}' re-enabled (was disabled)"
 msgstr "  Medium '{name}' opnieuw ingeschakeld (was uitgeschakeld)"
 
-#: urpm/cli/commands/media.py:1131
+#: urpm/cli/commands/media.py:1158
 #, python-brace-format
 msgid "  Linked server '{server}' -> media '{media}'"
 msgstr " Server '{server}' gekoppeld aan media '{media}'"
 
-#: urpm/cli/commands/media.py:1134
+#: urpm/cli/commands/media.py:1161
 #, python-brace-format
 msgid "  Link already exists: server '{server}' -> media '{media}'"
 msgstr " Koppeling bestaat al: server '{server}' -> media '{media}'"
 
-#: urpm/cli/commands/media.py:1142
+#: urpm/cli/commands/media.py:1169
 #, python-brace-format
 msgid "Added media '{name}' with new server"
 msgstr "Media '{name}' toegevoegd met nieuwe server"
 
-#: urpm/cli/commands/media.py:1144
+#: urpm/cli/commands/media.py:1171
 #, python-brace-format
 msgid "Added media '{name}' to existing server"
 msgstr "Media '{name}' toegevoegd aan bestaande server"
 
-#: urpm/cli/commands/media.py:1146
+#: urpm/cli/commands/media.py:1173
 #, python-brace-format
 msgid "Added new server for existing media '{name}'"
 msgstr "Nieuwe server toegevoegd voor bestaande media '{name}'"
 
-#: urpm/cli/commands/media.py:1148
+#: urpm/cli/commands/media.py:1175
 #, python-brace-format
 msgid "Re-enabled existing media '{name}'"
 msgstr "Media '{name}' ingeschakeld"
 
-#: urpm/cli/commands/media.py:1150
+#: urpm/cli/commands/media.py:1177
 #, python-brace-format
 msgid "Linked existing server to existing media '{name}'"
 msgstr "Bestaande server gekoppeld aan bestaande media '{name}'"
 
-#: urpm/cli/commands/media.py:1199
+#: urpm/cli/commands/media.py:1226
 msgid ""
 "--all, --distupgraded and an explicit list of names are mutually exclusive"
 msgstr ""
 "--all, --distupgraded en een expliciete lijst met namen sluiten elkaar uit"
 
-#: urpm/cli/commands/media.py:1206
+#: urpm/cli/commands/media.py:1233
 msgid "No media to remove"
 msgstr "Geen media om te verwijderen"
 
-#: urpm/cli/commands/media.py:1210
+#: urpm/cli/commands/media.py:1237
 #, python-brace-format
 msgid "About to remove ALL {n} media sources"
 msgstr "Op het punt om ALLE {n} mediabronnen te verwijderen"
 
-#: urpm/cli/commands/media.py:1212 urpm/cli/commands/media.py:1244
+#: urpm/cli/commands/media.py:1239 urpm/cli/commands/media.py:1271
 msgid "Proceed? [y/N] "
 msgstr "Doorgaan? [j/N] "
 
-#: urpm/cli/commands/media.py:1231
+#: urpm/cli/commands/media.py:1258
 msgid "No distupgrade-migrated media to remove"
 msgstr "Geen door distupgrade gemigreerde media om te verwijderen"
 
-#: urpm/cli/commands/media.py:1236
+#: urpm/cli/commands/media.py:1263
 #, python-brace-format
 msgid "About to remove {n} distupgrade-migrated media"
 msgstr "Op het punt {n} door distupgrade gemigreerde media te verwijderen"
 
-#: urpm/cli/commands/media.py:1242
+#: urpm/cli/commands/media.py:1269
 #, python-brace-format
 msgid "  (+ {n} more)"
 msgstr "  (+ nog {n})"
 
-#: urpm/cli/commands/media.py:1255
+#: urpm/cli/commands/media.py:1282
 msgid ""
 "Missing media name; pass one or more names, or --all to remove everything, "
 "or --distupgraded to remove migrated media only"
@@ -5543,175 +5554,177 @@ msgstr ""
 "Medianaam ontbreekt; geef een of meer namen op, of --all om alles te "
 "verwijderen, of --distupgraded om alleen gemigreerde media te verwijderen"
 
-#: urpm/cli/commands/media.py:1263 urpm/cli/commands/media.py:1298
-#: urpm/cli/commands/media.py:1476 urpm/cli/commands/media.py:2018
-#: urpm/cli/commands/media.py:2112 urpm/cli/commands/media.py:2246
+#: urpm/cli/commands/media.py:1290 urpm/cli/commands/media.py:1325
+#: urpm/cli/commands/media.py:1503 urpm/cli/commands/media.py:2054
+#: urpm/cli/commands/media.py:2148 urpm/cli/commands/media.py:2282
 #, python-brace-format
 msgid "Media '{name}' not found"
 msgstr "Media '{name}' niet gevonden"
 
-#: urpm/cli/commands/media.py:1267
+#: urpm/cli/commands/media.py:1294
 #, python-brace-format
 msgid "Removed media '{name}'"
 msgstr "Media '{name}' verwijderd"
 
-#: urpm/cli/commands/media.py:1280
+#: urpm/cli/commands/media.py:1307
 #, python-brace-format
 msgid "Removed orphan server '{name}' (no media left)"
 msgstr "Verweesde server '{name}' verwijderd (geen media meer)"
 
-#: urpm/cli/commands/media.py:1301
+#: urpm/cli/commands/media.py:1328
 #, python-brace-format
 msgid "  Did you mean: {names}?"
 msgstr "  Bedoelde u: {names}?"
 
-#: urpm/cli/commands/media.py:1316
+#: urpm/cli/commands/media.py:1343
 #, python-brace-format
 msgid "Enabled media '{name}'"
 msgstr "Media '{name}' ingeschakeld"
 
-#: urpm/cli/commands/media.py:1330
+#: urpm/cli/commands/media.py:1357
 #, python-brace-format
 msgid "Disabled media '{name}'"
 msgstr "Media '{name}' uitgeschakeld"
 
-#: urpm/cli/commands/media.py:1370
+#: urpm/cli/commands/media.py:1397
 #, python-brace-format
 msgid "Media update already in progress (PID {pid})."
 msgstr "Media-update is al bezig (PID {pid})."
 
-#: urpm/cli/commands/media.py:1373
+#: urpm/cli/commands/media.py:1400
 msgid "Media update already in progress."
 msgstr "Media-update is al bezig."
 
-#: urpm/cli/commands/media.py:1374
+#: urpm/cli/commands/media.py:1401
 msgid "Waiting for lock... (Ctrl+C to cancel)"
 msgstr " Wachten op vergrendeling... (Ctrl+C om te annuleren)"
 
-#: urpm/cli/commands/media.py:1385
+#: urpm/cli/commands/media.py:1412
 msgid "Database is busy. Another operation may be in progress."
 msgstr "Database is bezig. Mogelijk loopt er een andere bewerking."
 
-#: urpm/cli/commands/media.py:1386
+#: urpm/cli/commands/media.py:1413
 msgid "Please retry in a few moments."
 msgstr "Probeer het over enkele ogenblikken opnieuw."
 
-#: urpm/cli/commands/media.py:1445
+#: urpm/cli/commands/media.py:1472
 msgid "File index and application catalogue refreshing in the background."
 msgstr ""
 "Bestandsindex en toepassingscatalogus worden op de achtergrond vernieuwd."
 
-#: urpm/cli/commands/media.py:1449
+#: urpm/cli/commands/media.py:1476
 msgid "Refreshing the file index..."
 msgstr "Bestandsindex wordt vernieuwd..."
 
-#: urpm/cli/commands/media.py:1479
+#: urpm/cli/commands/media.py:1506
 #, python-brace-format
 msgid "Updating {name}..."
 msgstr "Bijwerken van {name}..."
 
-#: urpm/cli/commands/media.py:1492 urpm/cli/commands/media.py:1594
+#: urpm/cli/commands/media.py:1519 urpm/cli/commands/media.py:1623
 msgid "up-to-date"
 msgstr "up-to-date"
 
-#: urpm/cli/commands/media.py:1502
+#: urpm/cli/commands/media.py:1529
 #, python-brace-format
 msgid "  {count} package"
 msgid_plural "  {count} packages"
 msgstr[0] " {count} pakket"
 msgstr[1] " {count} pakketten"
 
-#: urpm/cli/commands/media.py:1505
+#: urpm/cli/commands/media.py:1534
 msgid "Error"
 msgstr "Fout"
 
-#: urpm/cli/commands/media.py:1510
+#: urpm/cli/commands/media.py:1539
 msgid "Updating all media (parallel)..."
 msgstr "Bijwerken van alle media (parallel)..."
 
-#: urpm/cli/commands/media.py:1578
+#: urpm/cli/commands/media.py:1607
 #, python-brace-format
 msgid "ERROR - {error}"
 msgstr "FOUT - {error}"
 
-#: urpm/cli/commands/media.py:1600
+#: urpm/cli/commands/media.py:1630
 msgid "package"
 msgid_plural "packages"
 msgstr[0] "pakket"
 msgstr[1] "pakketten"
 
-#: urpm/cli/commands/media.py:1614 urpm/cli/commands/media.py:1616
-#: urpm/cli/commands/media.py:1618
+#: urpm/cli/commands/media.py:1650 urpm/cli/commands/media.py:1652
+#: urpm/cli/commands/media.py:1654
 msgid "Total"
 msgstr "Totaal"
 
-#: urpm/cli/commands/media.py:1614
+#: urpm/cli/commands/media.py:1650
 #, python-brace-format
 msgid "packages from {count} media in {elapsed} ({errors} errors)"
 msgstr "pakketten van {count} media in {elapsed} ({errors} fouten)"
 
-#: urpm/cli/commands/media.py:1616
+#: urpm/cli/commands/media.py:1652
 #, python-brace-format
 msgid "all {count} media up-to-date in {elapsed}"
 msgstr "alle {count} media up-to-date in {elapsed}"
 
-#: urpm/cli/commands/media.py:1618
+#: urpm/cli/commands/media.py:1654
 #, python-brace-format
 msgid "packages from {count} media in {elapsed}"
 msgstr "pakketten van {count} media in {elapsed}"
 
-#: urpm/cli/commands/media.py:1789 urpm/cli/commands/config.py:279
+#: urpm/cli/commands/media.py:1825 urpm/cli/commands/config.py:279
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "Bestand niet gevonden: {path}"
 
-#: urpm/cli/commands/media.py:1795
+#: urpm/cli/commands/media.py:1831
 #, python-brace-format
 msgid "Failed to parse {path}: {error}"
 msgstr "Ontleden van {path} mislukt: {error}"
 
-#: urpm/cli/commands/media.py:1799
+#: urpm/cli/commands/media.py:1835
 msgid "No media found in file"
 msgstr "Geen media gevonden in bestand"
 
-#: urpm/cli/commands/media.py:1852
+#: urpm/cli/commands/media.py:1888
 msgid "Import from:"
 msgstr "Importeren van:"
 
-#: urpm/cli/commands/media.py:1853
+#: urpm/cli/commands/media.py:1889
 #, python-brace-format
-msgid "Found: {total} media ({direct} with URL, {mirrorlist} mirrorlist-based)"
+msgid ""
+"Found: {total} media ({direct} with URL, {mirrorlist} mirrorlist-based)"
 msgstr ""
-"Gevonden: {total} media ({direct} met URL, {mirrorlist} mirrorlist-gebaseerd)"
+"Gevonden: {total} media ({direct} met URL, {mirrorlist} mirrorlist-"
+"gebaseerd)"
 
-#: urpm/cli/commands/media.py:1856
+#: urpm/cli/commands/media.py:1892
 #, python-brace-format
 msgid "Cannot resolve version for {n} mirrorlist media"
 msgstr "Kan versie niet oplossen voor {n} mirrorlist-media"
 
-#: urpm/cli/commands/media.py:1857
+#: urpm/cli/commands/media.py:1893
 msgid "    Pass --release <version> so the target Mageia version is known."
 msgstr "    Geef --release <versie> zodat de Mageia-doelversie bekend is."
 
-#: urpm/cli/commands/media.py:1860
+#: urpm/cli/commands/media.py:1896
 msgid "Mirrorlist-based to add (server links via `urpm server autoconfig`):"
 msgstr ""
 "Mirrorlist-gebaseerd toe te voegen (serverlinks via `urpm server "
 "autoconfig`):"
 
-#: urpm/cli/commands/media.py:1870
+#: urpm/cli/commands/media.py:1906
 msgid "To add:"
 msgstr "Toe te voegen:"
 
-#: urpm/cli/commands/media.py:1880
+#: urpm/cli/commands/media.py:1916
 msgid "To replace:"
 msgstr "Te vervangen:"
 
-#: urpm/cli/commands/media.py:1885
+#: urpm/cli/commands/media.py:1921
 msgid "Skipped (already exist):"
 msgstr "Overgeslagen (bestaat al):"
 
-#: urpm/cli/commands/media.py:1890
+#: urpm/cli/commands/media.py:1926
 msgid ""
 "\n"
 "Nothing to import"
@@ -5719,46 +5732,46 @@ msgstr ""
 "\n"
 "Niets te importeren"
 
-#: urpm/cli/commands/media.py:1897
+#: urpm/cli/commands/media.py:1933
 #, python-brace-format
 msgid "Import {count} media? [y/N] "
 msgstr "{count} media importeren? [j/N] "
 
-#: urpm/cli/commands/media.py:1917
+#: urpm/cli/commands/media.py:1953
 msgid "Replaced:"
 msgstr "Vervangen:"
 
-#: urpm/cli/commands/media.py:1919 urpm/cli/commands/media.py:1928
-#: urpm/cli/commands/media.py:1961
+#: urpm/cli/commands/media.py:1955 urpm/cli/commands/media.py:1964
+#: urpm/cli/commands/media.py:1997
 msgid "Error:"
 msgstr "Fout:"
 
-#: urpm/cli/commands/media.py:1926
+#: urpm/cli/commands/media.py:1962
 msgid "Added:"
 msgstr "Toegevoegd:"
 
-#: urpm/cli/commands/media.py:1953
+#: urpm/cli/commands/media.py:1989
 msgid "Pending:"
 msgstr "In behandeling:"
 
-#: urpm/cli/commands/media.py:1955
+#: urpm/cli/commands/media.py:1991
 msgid "Already present:"
 msgstr "Al aanwezig:"
 
-#: urpm/cli/commands/media.py:1957
+#: urpm/cli/commands/media.py:1993
 msgid "Skipped:"
 msgstr "Overgeslagen:"
 
-#: urpm/cli/commands/media.py:1965
+#: urpm/cli/commands/media.py:2001
 #, python-brace-format
 msgid ""
 "{added} added, {mirrorlist} mirrorlist-based, {replaced} replaced, {errors} "
 "errors"
 msgstr ""
-"{added} toegevoegd, {mirrorlist} mirrorlist-gebaseerd, {replaced} vervangen, "
-"{errors} fouten"
+"{added} toegevoegd, {mirrorlist} mirrorlist-gebaseerd, {replaced} vervangen,"
+" {errors} fouten"
 
-#: urpm/cli/commands/media.py:1972
+#: urpm/cli/commands/media.py:2008
 #, python-brace-format
 msgid ""
 "Next step: run 'urpm server autoconfig' to attach servers to the {n} "
@@ -5767,12 +5780,12 @@ msgstr ""
 "Volgende stap: voer 'urpm server autoconfig' uit om servers te koppelen aan "
 "de {n} mirrorlist-gebaseerde media"
 
-#: urpm/cli/commands/media.py:1985
+#: urpm/cli/commands/media.py:2021
 #, python-brace-format
 msgid "Probing {count} servers..."
 msgstr "Controleren van {count} servers..."
 
-#: urpm/cli/commands/media.py:1997
+#: urpm/cli/commands/media.py:2033
 msgid ""
 "\n"
 "Run 'urpm media update' to fetch package lists"
@@ -5780,66 +5793,67 @@ msgstr ""
 "\n"
 "Voer 'urpm media update' uit om pakketlijsten op te halen"
 
-#: urpm/cli/commands/media.py:2013
+#: urpm/cli/commands/media.py:2049
 msgid "Media name required"
 msgstr "Medianaam vereist"
 
-#: urpm/cli/commands/media.py:2036
+#: urpm/cli/commands/media.py:2072
 #, python-brace-format
 msgid "Invalid replication policy: {policy}"
 msgstr "Ongeldig replicatiebeleid: {policy}"
 
-#: urpm/cli/commands/media.py:2037
+#: urpm/cli/commands/media.py:2073
 msgid "Valid values: none, on_demand, seed"
 msgstr "Geldige waarden: none, on_demand, seed"
 
-#: urpm/cli/commands/media.py:2060 urpm/cli/commands/mirror.py:129
+#: urpm/cli/commands/media.py:2096 urpm/cli/commands/mirror.py:129
 #, python-brace-format
 msgid "Invalid size format: {size}"
 msgstr "Ongeldig formaat voor grootte: {size}"
 
-#: urpm/cli/commands/media.py:2072
+#: urpm/cli/commands/media.py:2108
 msgid "No changes specified"
 msgstr "Geen wijzigingen opgegeven"
 
-#: urpm/cli/commands/media.py:2073
+#: urpm/cli/commands/media.py:2109
 msgid ""
 "Use --shared, --replication, --seeds, --quota, --retention or --priority"
 msgstr ""
 "Gebruik --shared, --replication, --seeds, --quota, --retention of --priority"
 
-#: urpm/cli/commands/media.py:2096
+#: urpm/cli/commands/media.py:2132
 #, python-brace-format
 msgid "Updated '{name}':"
 msgstr "Bijgewerkt '{name}':"
 
-#: urpm/cli/commands/media.py:2117
+#: urpm/cli/commands/media.py:2153
 #, python-brace-format
 msgid "Media '{name}' has replication_policy='{policy}', not 'seed'"
 msgstr "Media '{name}' heeft replication_policy='{policy}', niet 'seed'"
 
-#: urpm/cli/commands/media.py:2118
+#: urpm/cli/commands/media.py:2154
 msgid ""
-"Use: urpm media set <name> --replication=seed --seeds=INSTALL,CAT_PLASMA5,..."
+"Use: urpm media set <name> --replication=seed "
+"--seeds=INSTALL,CAT_PLASMA5,..."
 msgstr ""
-"Gebruik: urpm media set <naam> --replication=seed --"
-"seeds=INSTALL,CAT_PLASMA5,..."
+"Gebruik: urpm media set <naam> --replication=seed "
+"--seeds=INSTALL,CAT_PLASMA5,..."
 
-#: urpm/cli/commands/media.py:2150
+#: urpm/cli/commands/media.py:2186
 msgid "Invalid replication_seeds JSON in database"
 msgstr "Ongeldige replication_seeds JSON in database"
 
-#: urpm/cli/commands/media.py:2155
+#: urpm/cli/commands/media.py:2191
 #, python-brace-format
 msgid "Media: {name}"
 msgstr "Media: {name}"
 
-#: urpm/cli/commands/media.py:2156
+#: urpm/cli/commands/media.py:2192
 #, python-brace-format
 msgid "Sections: {sections}"
 msgstr "Secties: {sections}"
 
-#: urpm/cli/commands/media.py:2160
+#: urpm/cli/commands/media.py:2196
 #, python-brace-format
 msgid ""
 "\n"
@@ -5848,37 +5862,38 @@ msgstr ""
 "\n"
 "rpmsrate-raw niet gevonden op {path}"
 
-#: urpm/cli/commands/media.py:2161 urpm/cli/commands/mirror.py:309
+#: urpm/cli/commands/media.py:2197 urpm/cli/commands/mirror.py:309
 msgid "Install the meta-task package to enable seed-based replication"
 msgstr ""
-"Installeer het meta-task-pakket om seed-gebaseerde replicatie in te schakelen"
+"Installeer het meta-task-pakket om seed-gebaseerde replicatie in te "
+"schakelen"
 
-#: urpm/cli/commands/media.py:2169 urpm/cli/commands/mirror.py:316
+#: urpm/cli/commands/media.py:2205 urpm/cli/commands/mirror.py:316
 #, python-brace-format
 msgid "Error parsing rpmsrate-raw: {error}"
 msgstr "Fout bij ontleden van rpmsrate-raw: {error}"
 
-#: urpm/cli/commands/media.py:2183
+#: urpm/cli/commands/media.py:2219
 #, python-brace-format
 msgid "Packages from rpmsrate: {count}"
 msgstr "Pakketten van rpmsrate: {count}"
 
-#: urpm/cli/commands/media.py:2190
+#: urpm/cli/commands/media.py:2226
 #, python-brace-format
 msgid "Matching in this media: {count}"
 msgstr "Overeenkomsten in deze media: {count}"
 
-#: urpm/cli/commands/media.py:2194
+#: urpm/cli/commands/media.py:2230
 #, python-brace-format
 msgid "Installed size (seeds only): {size} GB"
 msgstr "Geïnstalleerde grootte (alleen seeds): {size} GB"
 
-#: urpm/cli/commands/media.py:2199
+#: urpm/cli/commands/media.py:2235
 #, python-brace-format
 msgid "{count} seeds not in media: {names}..."
 msgstr "{count} seeds niet in media: {names}..."
 
-#: urpm/cli/commands/media.py:2201
+#: urpm/cli/commands/media.py:2237
 msgid ""
 "\n"
 "Collecting dependencies..."
@@ -5886,165 +5901,166 @@ msgstr ""
 "\n"
 "Verzamelen van afhankelijkheden..."
 
-#: urpm/cli/commands/media.py:2210 urpm/cli/commands/mirror.py:348
+#: urpm/cli/commands/media.py:2246 urpm/cli/commands/mirror.py:348
 #, python-brace-format
 msgid "With dependencies: {count} packages"
 msgstr "Met afhankelijkheden: {count} pakketten"
 
-#: urpm/cli/commands/media.py:2212
+#: urpm/cli/commands/media.py:2248
 #, python-brace-format
 msgid "Estimated download: ~{download} GB (installed: {installed:.1f} GB)"
-msgstr "Geschatte download: ~{download} GB (geïnstalleerd: {installed:.1f} GB)"
+msgstr ""
+"Geschatte download: ~{download} GB (geïnstalleerd: {installed:.1f} GB)"
 
-#: urpm/cli/commands/media.py:2216
+#: urpm/cli/commands/media.py:2252
 #, python-brace-format
 msgid "  - Seeds: {seeds}, Dependencies: {deps}"
 msgstr " - Seeds: {seeds}, Afhankelijkheden: {deps}"
 
-#: urpm/cli/commands/media.py:2219
+#: urpm/cli/commands/media.py:2255
 #, python-brace-format
 msgid "Not found: {count} ({names}...)"
 msgstr "Niet gevonden: {count} ({names}...)"
 
-#: urpm/cli/commands/media.py:2222
+#: urpm/cli/commands/media.py:2258
 #, python-brace-format
 msgid "Dependency collection failed: {error}"
 msgstr "Verzamelen van afhankelijkheden mislukt: {error}"
 
-#: urpm/cli/commands/media.py:2228
+#: urpm/cli/commands/media.py:2264
 #, python-brace-format
 msgid "Example seed packages: {packages}..."
 msgstr "Voorbeeld seed-pakketten: {packages}..."
 
-#: urpm/cli/commands/media.py:2277
+#: urpm/cli/commands/media.py:2313
 #, python-brace-format
 msgid "Checking {count} servers..."
 msgstr "Controleren van {count} servers..."
 
-#: urpm/cli/commands/media.py:2321
+#: urpm/cli/commands/media.py:2357
 #, python-brace-format
 msgid "Added: {names}"
 msgstr "Toegevoegd: {names}"
 
-#: urpm/cli/commands/media.py:2323
+#: urpm/cli/commands/media.py:2359
 #, python-brace-format
 msgid "Removed: {names}"
 msgstr "Verwijderd: {names}"
 
-#: urpm/cli/commands/media.py:2325
+#: urpm/cli/commands/media.py:2361
 #, python-brace-format
 msgid "Skipped (media not available): {names}"
 msgstr "Overgeslagen (media niet beschikbaar): {names}"
 
-#: urpm/cli/commands/media.py:2334
+#: urpm/cli/commands/media.py:2370
 #, python-brace-format
 msgid "Servers for '{name}':"
 msgstr "Servers voor '{name}':"
 
-#: urpm/cli/commands/media.py:2336
+#: urpm/cli/commands/media.py:2372
 msgid "[ ]"
 msgstr "[ ]"
 
-#: urpm/cli/commands/media.py:2339
+#: urpm/cli/commands/media.py:2375
 #, python-brace-format
 msgid "No servers linked to '{name}'"
 msgstr "Geen servers gekoppeld aan '{name}'"
 
-#: urpm/cli/commands/media.py:2369
+#: urpm/cli/commands/media.py:2405
 #, python-brace-format
 msgid "Auto-configuring media for Mageia {release} ({arch})"
 msgstr "Automatisch configureren van media voor Mageia {release} ({arch})"
 
-#: urpm/cli/commands/media.py:2389
+#: urpm/cli/commands/media.py:2425
 msgid "Fetching mirrorlist..."
 msgstr "Ophalen van mirrorlist..."
 
-#: urpm/cli/commands/media.py:2398
+#: urpm/cli/commands/media.py:2434
 msgid "no http/https mirrors found"
 msgstr "geen http/https-mirrors gevonden"
 
-#: urpm/cli/commands/media.py:2403
+#: urpm/cli/commands/media.py:2439
 #, python-brace-format
 msgid "{count} http(s) mirror"
 msgid_plural "{count} http(s) mirrors"
 msgstr[0] "{count} http(s)-mirror"
 msgstr[1] "{count} http(s)-mirrors"
 
-#: urpm/cli/commands/media.py:2406
+#: urpm/cli/commands/media.py:2442
 msgid "Testing mirror latency..."
 msgstr "Mirrorlatentie testen..."
 
-#: urpm/cli/commands/media.py:2437
+#: urpm/cli/commands/media.py:2473
 msgid "all mirrors unreachable"
 msgstr "alle mirrors onbereikbaar"
 
-#: urpm/cli/commands/media.py:2444
+#: urpm/cli/commands/media.py:2480
 #, python-brace-format
 msgid "best: {latency:.0f}ms"
 msgstr "beste: {latency:.0f} ms"
 
-#: urpm/cli/commands/media.py:2488
+#: urpm/cli/commands/media.py:2524
 #, python-brace-format
 msgid "Failed to fetch catalogue: {error}"
 msgstr "Kon catalogus niet ophalen: {error}"
 
-#: urpm/cli/commands/media.py:2494
+#: urpm/cli/commands/media.py:2530
 #, python-brace-format
 msgid "Dry run — would attach {n} media from {n_mirrors} mirror(s):"
 msgstr "Dry run — zou {n} media koppelen vanaf {n_mirrors} spiegel(s):"
 
-#: urpm/cli/commands/media.py:2517
+#: urpm/cli/commands/media.py:2553
 #, python-brace-format
 msgid "  Skipping {url}: {exc}"
 msgstr "  {url} overgeslagen: {exc}"
 
-#: urpm/cli/commands/media.py:2521
+#: urpm/cli/commands/media.py:2557
 #, python-brace-format
 msgid "  Skipping {url}: missing {field}"
 msgstr "  {url} overgeslagen: {field} ontbreekt"
 
-#: urpm/cli/commands/media.py:2527
+#: urpm/cli/commands/media.py:2563
 #, python-brace-format
 msgid "  Added server: {name} ({lat:.0f}ms)"
 msgstr "  Server toegevoegd: {name} ({lat:.0f}ms)"
 
-#: urpm/cli/commands/media.py:2541
+#: urpm/cli/commands/media.py:2577
 #, python-brace-format
 msgid "Added {servers} server(s), {added} new media, {relinked} re-linked"
 msgstr ""
 "{servers} server(s) toegevoegd, {added} nieuwe media, {relinked} opnieuw "
 "gekoppeld"
 
-#: urpm/cli/commands/media.py:2544 urpm/cli/commands/media.py:2884
+#: urpm/cli/commands/media.py:2580 urpm/cli/commands/media.py:2920
 msgid "Run 'urpm media update' to sync metadata"
 msgstr "Voer 'urpm media update' uit om metadata te synchroniseren"
 
-#: urpm/cli/commands/media.py:2623
+#: urpm/cli/commands/media.py:2659
 #, python-brace-format
 msgid "Fetching media.cfg from {url}..."
 msgstr "Ophalen van mirrorlist van {url}..."
 
-#: urpm/cli/commands/media.py:2635
+#: urpm/cli/commands/media.py:2671
 msgid "media.cfg has no version — cannot proceed"
 msgstr "media.cfg heeft geen versie — kan niet doorgaan"
 
-#: urpm/cli/commands/media.py:2653
+#: urpm/cli/commands/media.py:2689
 msgid "No media found in media.cfg"
 msgstr "Geen media gevonden in bestand"
 
-#: urpm/cli/commands/media.py:2661
+#: urpm/cli/commands/media.py:2697
 msgid "  Detected nonfree packages installed"
 msgstr "  Geïnstalleerde nonfree-pakketten gedetecteerd"
 
-#: urpm/cli/commands/media.py:2663
+#: urpm/cli/commands/media.py:2699
 msgid "  Detected tainted packages installed"
 msgstr "  Geïnstalleerde tainted-pakketten gedetecteerd"
 
-#: urpm/cli/commands/media.py:2665
+#: urpm/cli/commands/media.py:2701
 msgid "  Detected 32-bit packages installed"
 msgstr "  Geïnstalleerde 32-bits pakketten gedetecteerd"
 
-#: urpm/cli/commands/media.py:2683
+#: urpm/cli/commands/media.py:2719
 #, python-brace-format
 msgid ""
 "Warning: these media are for Mageia {repo_ver}, this system runs Mageia "
@@ -6053,38 +6069,38 @@ msgstr ""
 "Waarschuwing: deze media zijn voor Mageia {repo_ver}, dit systeem draait "
 "Mageia {local_ver}"
 
-#: urpm/cli/commands/media.py:2687
+#: urpm/cli/commands/media.py:2723
 msgid "  They will only be served to LAN peers, not used locally."
 msgstr "  Ze worden alleen aangeboden aan LAN-peers, niet lokaal gebruikt."
 
-#: urpm/cli/commands/media.py:2691
+#: urpm/cli/commands/media.py:2727
 #, python-brace-format
 msgid "Found {n} media for {branch} {version} ({arch}):"
 msgstr "{n} media gevonden voor {branch} {version} ({arch}):"
 
-#: urpm/cli/commands/media.py:2709 urpm/cli/commands/server.py:40
-#: urpm/cli/commands/server.py:1012 urpm/cli/commands/cache.py:215
+#: urpm/cli/commands/media.py:2745 urpm/cli/commands/server.py:40
+#: urpm/cli/commands/server.py:1025 urpm/cli/commands/cache.py:215
 #: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:24
 msgid "enabled"
 msgstr "ingeschakeld"
 
-#: urpm/cli/commands/media.py:2709 urpm/cli/commands/server.py:42
-#: urpm/cli/commands/server.py:1014 urpm/cli/commands/cache.py:215
+#: urpm/cli/commands/media.py:2745 urpm/cli/commands/server.py:42
+#: urpm/cli/commands/server.py:1027 urpm/cli/commands/cache.py:215
 #: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:24
 msgid "disabled"
 msgstr "uitgeschakeld"
 
-#: urpm/cli/commands/media.py:2719
+#: urpm/cli/commands/media.py:2755
 #, python-brace-format
 msgid "  ({n} source media hidden, use --sources to include)"
 msgstr "  ({n} bronmedia verborgen, gebruik --sources om ze op te nemen)"
 
-#: urpm/cli/commands/media.py:2721
+#: urpm/cli/commands/media.py:2757
 #, python-brace-format
 msgid "  ({n} debug media hidden, use --debug to include)"
 msgstr "  ({n} debug-media verborgen, gebruik --debug om ze op te nemen)"
 
-#: urpm/cli/commands/media.py:2724
+#: urpm/cli/commands/media.py:2760
 msgid ""
 "\n"
 "Dry run — no changes made"
@@ -6092,27 +6108,27 @@ msgstr ""
 "\n"
 "(droogloop - geen wijzigingen aangebracht)"
 
-#: urpm/cli/commands/media.py:2749
+#: urpm/cli/commands/media.py:2785
 msgid "--import-keys: no enabled media to sample a pubkey from"
 msgstr ""
 "--import-keys: geen ingeschakeld medium om een openbare sleutel te samplen"
 
-#: urpm/cli/commands/media.py:2758
+#: urpm/cli/commands/media.py:2794
 #, python-brace-format
 msgid "  {media}: could not fetch pubkey ({error})"
 msgstr "  {media}: kan openbare sleutel niet ophalen ({error})"
 
-#: urpm/cli/commands/media.py:2763
+#: urpm/cli/commands/media.py:2799
 #, python-brace-format
 msgid "  {media}: no pubkey published"
 msgstr "  {media}: geen openbare sleutel gepubliceerd"
 
-#: urpm/cli/commands/media.py:2768
+#: urpm/cli/commands/media.py:2804
 #, python-brace-format
 msgid "  {media}: could not parse pubkey"
 msgstr "  {media}: kan openbare sleutel niet ontleden"
 
-#: urpm/cli/commands/media.py:2775
+#: urpm/cli/commands/media.py:2811
 #, python-brace-format
 msgid ""
 "\n"
@@ -6121,27 +6137,27 @@ msgstr ""
 "\n"
 "Sleutel aangekondigd door {media}:"
 
-#: urpm/cli/commands/media.py:2832
+#: urpm/cli/commands/media.py:2868
 #, python-brace-format
 msgid "Cannot determine {field} for media — {exc}"
 msgstr "Kan {field} voor medium niet bepalen — {exc}"
 
-#: urpm/cli/commands/media.py:2838
+#: urpm/cli/commands/media.py:2874
 #, python-brace-format
 msgid "  Server: {name} (new)"
 msgstr " Server toegevoegd: {name}"
 
-#: urpm/cli/commands/media.py:2840
+#: urpm/cli/commands/media.py:2876
 #, python-brace-format
 msgid "  Server: {name} (existing)"
 msgstr "  Server: {name} (bestaand)"
 
-#: urpm/cli/commands/media.py:2876
+#: urpm/cli/commands/media.py:2912
 #, python-brace-format
 msgid "{count} additional server-media links (MD5 verified)"
 msgstr "{count} extra server-media-koppelingen (MD5 geverifieerd)"
 
-#: urpm/cli/commands/media.py:2881
+#: urpm/cli/commands/media.py:2917
 #, python-brace-format
 msgid ""
 "\n"
@@ -6150,61 +6166,62 @@ msgstr ""
 "\n"
 "{added} media toegevoegd, {existed} bestonden al"
 
-#: urpm/cli/commands/media.py:2922
+#: urpm/cli/commands/media.py:2958
 msgid "No disc is mounted."
 msgstr "Er is geen schijf aangekoppeld."
 
-#: urpm/cli/commands/media.py:2924
+#: urpm/cli/commands/media.py:2960
 msgid ""
-"Insert the disc. On a desktop session it is mounted for you; otherwise mount "
-"it yourself, then run this command again."
+"Insert the disc. On a desktop session it is mounted for you; otherwise mount"
+" it yourself, then run this command again."
 msgstr ""
 "Plaats de schijf. In een bureaubladsessie wordt ze voor u aangekoppeld; "
 "koppel ze anders zelf aan en voer deze opdracht opnieuw uit."
 
-#: urpm/cli/commands/media.py:2940
+#: urpm/cli/commands/media.py:2976
 #, python-brace-format
 msgid "{path}: not a Mageia media disc ({reason})"
 msgstr "{path}: geen Mageia-mediaschijf ({reason})"
 
-#: urpm/cli/commands/media.py:2944
+#: urpm/cli/commands/media.py:2980
 msgid "No mounted disc carries Mageia media."
 msgstr "Geen enkele aangekoppelde schijf bevat Mageia-media."
 
-#: urpm/cli/commands/media.py:2949
+#: urpm/cli/commands/media.py:2985
 msgid "Several media discs are mounted; add them one at a time:"
-msgstr "Er zijn meerdere mediaschijven aangekoppeld; voeg ze één voor één toe:"
+msgstr ""
+"Er zijn meerdere mediaschijven aangekoppeld; voeg ze één voor één toe:"
 
-#: urpm/cli/commands/media.py:2955
+#: urpm/cli/commands/media.py:2991
 #, python-brace-format
 msgid "{label}, Mageia {version} {arch}"
 msgstr "{label}, Mageia {version} {arch}"
 
-#: urpm/cli/commands/media.py:2960
+#: urpm/cli/commands/media.py:2996
 #, python-brace-format
 msgid "{name} at {path}"
 msgstr "{name} in {path}"
 
-#: urpm/cli/commands/media.py:2965
+#: urpm/cli/commands/media.py:3001
 msgid "Nothing written (--dry-run)."
 msgstr "Er is niets geschreven (--dry-run)."
 
-#: urpm/cli/commands/media.py:2975
+#: urpm/cli/commands/media.py:3011
 #, python-brace-format
 msgid "{name} created, served by this disc"
 msgstr "{name} aangemaakt, geleverd door deze schijf"
 
-#: urpm/cli/commands/media.py:2979
+#: urpm/cli/commands/media.py:3015
 #, python-brace-format
 msgid "{name} is now also served by this disc"
 msgstr "{name} wordt nu ook door deze schijf geleverd"
 
-#: urpm/cli/commands/media.py:2982
+#: urpm/cli/commands/media.py:3018
 #, python-brace-format
 msgid "{name} skipped: {reason}"
 msgstr "{name} overgeslagen: {reason}"
 
-#: urpm/cli/commands/media.py:2988
+#: urpm/cli/commands/media.py:3024
 msgid "Run 'urpm media update' to read the metadata off the disc"
 msgstr "Voer 'urpm media update' uit om de metadata van de schijf te lezen"
 
@@ -6216,11 +6233,11 @@ msgstr "Geen servers geconfigureerd"
 msgid "Name"
 msgstr "Naam"
 
-#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:970
+#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:983
 msgid "Protocol"
 msgstr "Protocol"
 
-#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:971
+#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:984
 msgid "Host"
 msgstr "Host"
 
@@ -6241,7 +6258,7 @@ msgid "Lat"
 msgstr "Latentie"
 
 #: urpm/cli/commands/server.py:31 urpm/cli/commands/server.py:446
-#: urpm/cli/commands/server.py:1012 urpm/cli/commands/server.py:1014
+#: urpm/cli/commands/server.py:1025 urpm/cli/commands/server.py:1027
 #: urpm/cli/commands/history.py:182 urpm/cli/commands/peer.py:67
 msgid "Status"
 msgstr "Status"
@@ -6303,7 +6320,7 @@ msgstr " Status: uitgeschakeld"
 msgid "Failed to add server: {error}"
 msgstr "Toevoegen van server mislukt: {error}"
 
-#: urpm/cli/commands/server.py:175 urpm/cli/commands/server.py:868
+#: urpm/cli/commands/server.py:175 urpm/cli/commands/server.py:881
 #, python-brace-format
 msgid "Scanning {count} media..."
 msgid_plural "Scanning {count} media..."
@@ -6478,9 +6495,11 @@ msgstr "Geen distributieboom: {url}"
 
 #: urpm/cli/commands/server.py:614
 msgid ""
-"Expected the http(s) URL of the directory holding media/media_info/media.cfg."
+"Expected the http(s) URL of the directory holding "
+"media/media_info/media.cfg."
 msgstr ""
-"Verwacht werd de http(s)-URL van de map die media/media_info/media.cfg bevat."
+"Verwacht werd de http(s)-URL van de map die media/media_info/media.cfg "
+"bevat."
 
 #: urpm/cli/commands/server.py:618
 #, python-brace-format
@@ -6491,85 +6510,89 @@ msgstr "Ophalen van mirrorlist voor Mageia {version} ({arch})..."
 msgid "empty"
 msgstr "leeg"
 
-#: urpm/cli/commands/server.py:644
-msgid ""
-"The mirror API lists no mirror for this release.  That is what a release not "
-"yet published looks like, and what an archived one looks like too."
-msgstr ""
-"De mirror-API vermeldt geen enkele mirror voor deze uitgave. Zo ziet een nog "
-"niet uitgebrachte uitgave uit, en een gearchiveerde ook."
-
 #: urpm/cli/commands/server.py:648
-msgid ""
-"An archived release is still served from the archive trees: give one as a "
-"whole with --distrib, as in 'urpm init --release 9 --distrib https://"
-"<mirror>/<archive>/distrib/9/x86_64'."
+#, python-brace-format
+msgid "Mageia {version} is archived, using the archive tree at {url}"
 msgstr ""
-"Een gearchiveerde uitgave wordt nog steeds vanuit de archiefbomen "
-"aangeboden: geef er een in zijn geheel met --distrib, zoals in 'urpm init --"
-"release 9 --distrib https://<mirror>/<archief>/distrib/9/x86_64'."
+"Mageia {version} is gearchiveerd, de archiefboom op {url} wordt gebruikt"
 
-#: urpm/cli/commands/server.py:654
+#: urpm/cli/commands/server.py:658
+msgid ""
+"The mirror API lists no mirror for this release, and no archive serves it "
+"either.  That is what a release not yet published looks like."
+msgstr ""
+"De spiegel-API noemt geen enkele spiegel voor deze versie, en geen archief "
+"levert haar. Zo ziet een nog niet uitgebrachte versie eruit."
+
+#: urpm/cli/commands/server.py:662
+msgid ""
+"A tree of your own is given as a whole with --distrib, as in 'urpm init "
+"--release 9 --distrib https://<mirror>/<archive>/distrib/9/x86_64'."
+msgstr ""
+"Een eigen boom geeft u in zijn geheel op met --distrib, zoals in 'urpm init "
+"--release 9 --distrib https://<spiegel>/<archief>/distrib/9/x86_64'."
+
+#: urpm/cli/commands/server.py:667
 #, python-brace-format
 msgid "{count} mirror"
 msgid_plural "{count} mirrors"
 msgstr[0] "{count} mirror"
 msgstr[1] "{count} mirrors"
 
-#: urpm/cli/commands/server.py:706
+#: urpm/cli/commands/server.py:719
 msgid "No new servers to add"
 msgstr "Geen nieuwe servers toe te voegen"
 
-#: urpm/cli/commands/server.py:708
+#: urpm/cli/commands/server.py:721
 #, python-brace-format
 msgid "({count} already configured or duplicates)"
 msgstr "({count} al geconfigureerd)"
 
-#: urpm/cli/commands/server.py:713
+#: urpm/cli/commands/server.py:726
 #, python-brace-format
 msgid "Testing latency to {count} candidates..."
 msgstr "Testen van latency naar {count} kandidaten..."
 
-#: urpm/cli/commands/server.py:736
+#: urpm/cli/commands/server.py:749
 #, python-brace-format
 msgid "{count} reachable"
 msgstr "{count} bereikbaar"
 
-#: urpm/cli/commands/server.py:739
+#: urpm/cli/commands/server.py:752
 msgid "No reachable mirrors found"
 msgstr "Geen bereikbare mirrors gevonden"
 
-#: urpm/cli/commands/server.py:744
+#: urpm/cli/commands/server.py:757
 #, python-brace-format
 msgid "Probed: {url}"
 msgstr "Gesondeerde URL: {url}"
 
-#: urpm/cli/commands/server.py:791
+#: urpm/cli/commands/server.py:804
 #, python-brace-format
 msgid "Added: {name} ({latency}ms)"
 msgstr "Toegevoegd: {name} ({latency} ms)"
 
-#: urpm/cli/commands/server.py:805
+#: urpm/cli/commands/server.py:818
 #, python-brace-format
 msgid "Failed to add {name}: {error}"
 msgstr "Toevoegen van {name} mislukt: {error}"
 
-#: urpm/cli/commands/server.py:839
+#: urpm/cli/commands/server.py:852
 msgid "Cannot detect Mageia version from /etc/os-release"
 msgstr "Kan Mageia-versie niet detecteren vanuit /etc/os-release"
 
-#: urpm/cli/commands/server.py:840
+#: urpm/cli/commands/server.py:853
 msgid "Use --release to specify manually (e.g., --release 9)"
 msgstr "Gebruik --release om handmatig op te geven (bijv. --release 9)"
 
-#: urpm/cli/commands/server.py:853
+#: urpm/cli/commands/server.py:866
 #, python-brace-format
 msgid "Would add {count} server:"
 msgid_plural "Would add {count} servers:"
 msgstr[0] "Zou {count} server toevoegen:"
 msgstr[1] "Zou {count} servers toevoegen:"
 
-#: urpm/cli/commands/server.py:866
+#: urpm/cli/commands/server.py:879
 msgid ""
 "\n"
 "No media to scan"
@@ -6577,47 +6600,47 @@ msgstr ""
 "\n"
 "Geen media om te scannen"
 
-#: urpm/cli/commands/server.py:871
+#: urpm/cli/commands/server.py:884
 #, python-brace-format
 msgid "{count} links created"
 msgstr "{count} koppelingen aangemaakt"
 
-#: urpm/cli/commands/server.py:876
+#: urpm/cli/commands/server.py:889
 #, python-brace-format
 msgid "Added {added} server, now have {total} enabled"
 msgid_plural "Added {added} servers, now have {total} enabled"
 msgstr[0] "{added} server toegevoegd, nu {total} ingeschakeld"
 msgstr[1] "{added} servers toegevoegd, nu {total} ingeschakeld"
 
-#: urpm/cli/commands/server.py:899 urpm/cli/commands/server.py:966
-#: urpm/cli/commands/server.py:1058
+#: urpm/cli/commands/server.py:912 urpm/cli/commands/server.py:979
+#: urpm/cli/commands/server.py:1071
 #, python-brace-format
 msgid "Error: server '{name}' not found"
 msgstr "Fout: server '{name}' niet gevonden"
 
-#: urpm/cli/commands/server.py:904 urpm/cli/commands/server.py:1063
+#: urpm/cli/commands/server.py:917 urpm/cli/commands/server.py:1076
 #, python-brace-format
 msgid "Server '{name}' is not blacklisted."
 msgstr "Server '{name}' staat niet op de blacklist."
 
-#: urpm/cli/commands/server.py:912
+#: urpm/cli/commands/server.py:925
 msgid "⚠ You are about to re-enable a BLACKLISTED server."
 msgstr ""
 "⚠ U staat op het punt een server op de BLACKLIST opnieuw in te schakelen."
 
-#: urpm/cli/commands/server.py:913
+#: urpm/cli/commands/server.py:926
 msgid "  Server:  "
 msgstr "  Server:  "
 
-#: urpm/cli/commands/server.py:914
+#: urpm/cli/commands/server.py:927
 msgid "  Reason:  "
 msgstr "  Reden:   "
 
-#: urpm/cli/commands/server.py:915
+#: urpm/cli/commands/server.py:928
 msgid "  Since:   "
 msgstr "  Sinds:   "
 
-#: urpm/cli/commands/server.py:917
+#: urpm/cli/commands/server.py:930
 msgid ""
 "\n"
 "  Re-enabling means you have manually verified the media"
@@ -6625,59 +6648,59 @@ msgstr ""
 "\n"
 "  Opnieuw inschakelen betekent dat u de media handmatig heeft geverifieerd"
 
-#: urpm/cli/commands/server.py:920
+#: urpm/cli/commands/server.py:933
 msgid "  integrity (GPG keys, mirror source authenticity)."
 msgstr "  op integriteit (GPG-sleutels, authenticiteit van de mirror-bron)."
 
-#: urpm/cli/commands/server.py:926
+#: urpm/cli/commands/server.py:939
 msgid "Type 'yes' to confirm reactivation: "
 msgstr "Typ 'yes' om reactivering te bevestigen: "
 
-#: urpm/cli/commands/server.py:943
+#: urpm/cli/commands/server.py:956
 #, python-brace-format
 msgid "Server '{name}' is no longer blacklisted."
 msgstr "Server '{name}' staat niet langer op de blacklist."
 
-#: urpm/cli/commands/server.py:948
+#: urpm/cli/commands/server.py:961
 #, python-brace-format
 msgid "Server '{name}' was no longer blacklisted (cleared concurrently)."
 msgstr ""
 "Server '{name}' stond al niet meer op de blacklist (gelijktijdig gewist)."
 
-#: urpm/cli/commands/server.py:972
+#: urpm/cli/commands/server.py:985
 msgid "Path"
 msgstr "Pad"
 
-#: urpm/cli/commands/server.py:978
+#: urpm/cli/commands/server.py:991
 msgid "  Security blacklist: ACTIVE"
 msgstr "  Beveiligings-blacklist: ACTIEF"
 
-#: urpm/cli/commands/server.py:979
+#: urpm/cli/commands/server.py:992
 msgid "    Reason: "
 msgstr "    Reden:  "
 
-#: urpm/cli/commands/server.py:981
+#: urpm/cli/commands/server.py:994
 msgid "    Since:  "
 msgstr "    Sinds:  "
 
-#: urpm/cli/commands/server.py:986
+#: urpm/cli/commands/server.py:999
 msgid "    Ack'd:  "
 msgstr "    Erkend: "
 
-#: urpm/cli/commands/server.py:987
+#: urpm/cli/commands/server.py:1000
 msgid " (persistent reminder silenced)"
 msgstr " (aanhoudende herinnering uitgeschakeld)"
 
-#: urpm/cli/commands/server.py:990
+#: urpm/cli/commands/server.py:1003
 #, python-brace-format
 msgid ""
-"    Run 'urpm server ack-blacklist {name}' to silence the reminder while you "
-"investigate."
+"    Run 'urpm server ack-blacklist {name}' to silence the reminder while you"
+" investigate."
 msgstr ""
 "    Voer 'urpm server ack-blacklist {name}' uit om de herinnering uit te "
 "schakelen terwijl u onderzoek doet."
 
-#: urpm/cli/commands/server.py:993
+#: urpm/cli/commands/server.py:1006
 #, python-brace-format
 msgid ""
 "    Run 'urpm server unblacklist {name}' after manual verification to re-"
@@ -6686,15 +6709,15 @@ msgstr ""
 "    Voer 'urpm server unblacklist {name}' uit na handmatige verificatie om "
 "opnieuw in te schakelen."
 
-#: urpm/cli/commands/server.py:1004
+#: urpm/cli/commands/server.py:1017
 msgid "  Compromise history (signature failures):"
 msgstr "  Compromisgeschiedenis (handtekeningfouten):"
 
-#: urpm/cli/commands/server.py:1023
+#: urpm/cli/commands/server.py:1036
 msgid "Reputation"
 msgstr "Reputatie"
 
-#: urpm/cli/commands/server.py:1027
+#: urpm/cli/commands/server.py:1040
 msgid ""
 "\n"
 "Recent failures (last 24h):"
@@ -6702,12 +6725,12 @@ msgstr ""
 "\n"
 "Recente fouten (laatste 24u):"
 
-#: urpm/cli/commands/server.py:1068
+#: urpm/cli/commands/server.py:1081
 #, python-brace-format
 msgid "Server '{name}' was already acknowledged."
 msgstr "Server '{name}' was al erkend."
 
-#: urpm/cli/commands/server.py:1074
+#: urpm/cli/commands/server.py:1087
 #, python-brace-format
 msgid ""
 "Acknowledged blacklist of '{name}'.  The persistent reminder is now "
@@ -7320,10 +7343,11 @@ msgstr "Onbekende modus '{mode}' — gebruik system|cauldron|auto"
 #: urpm/cli/commands/config.py:100
 #, python-brace-format
 msgid ""
-"No enabled media carry identity {id} — nothing for the resolver to pick from."
+"No enabled media carry identity {id} — nothing for the resolver to pick "
+"from."
 msgstr ""
-"Geen ingeschakeld medium draagt identiteit {id} — de resolver heeft niets te "
-"verwerken."
+"Geen ingeschakeld medium draagt identiteit {id} — de resolver heeft niets te"
+" verwerken."
 
 #: urpm/cli/commands/config.py:103
 #, python-brace-format
@@ -7333,11 +7357,11 @@ msgstr "    Voeg ze eerst toe: urpm media autoconfig -r {id}"
 #: urpm/cli/commands/config.py:109
 #, python-brace-format
 msgid ""
-"{n} enabled media stay tagged with a different identity and will drop out of "
-"the resolver's view:"
+"{n} enabled media stay tagged with a different identity and will drop out of"
+" the resolver's view:"
 msgstr ""
-"{n} ingeschakelde media houden een andere identiteit en vallen uit het zicht "
-"van de resolver:"
+"{n} ingeschakelde media houden een andere identiteit en vallen uit het zicht"
+" van de resolver:"
 
 #: urpm/cli/commands/config.py:116
 #, python-brace-format
@@ -7515,8 +7539,8 @@ msgid ""
 "show-all: on, long lists are printed whole. Pass --no-show-all for a "
 "truncated run."
 msgstr ""
-"show-all: aan, lange lijsten komen volledig uit. Geef --no-show-all voor een "
-"afgekapte uitvoering."
+"show-all: aan, lange lijsten komen volledig uit. Geef --no-show-all voor een"
+" afgekapte uitvoering."
 
 #: urpm/cli/commands/config.py:338
 msgid ""
@@ -7614,7 +7638,8 @@ msgstr "Fout: downloaden van sleutel mislukt: {error}"
 
 #: urpm/cli/commands/config.py:484
 msgid "Error: HTTP URLs are not allowed for security reasons. Use HTTPS."
-msgstr "Fout: HTTP-URL's niet toegestaan om veiligheidsredenen. Gebruik HTTPS."
+msgstr ""
+"Fout: HTTP-URL's niet toegestaan om veiligheidsredenen. Gebruik HTTPS."
 
 #: urpm/cli/commands/config.py:523
 #, python-brace-format
@@ -8048,7 +8073,8 @@ msgstr "Unieke pakketten om te mirroren: {count} (--latest-only)"
 #, python-brace-format
 msgid "Total packages to mirror: {count} (release + updates, latest versions)"
 msgstr ""
-"Totaal pakketten om te mirroren: {count} (release + updates, laatste versies)"
+"Totaal pakketten om te mirroren: {count} (release + updates, laatste "
+"versies)"
 
 #: urpm/cli/commands/mirror.py:428
 #, python-brace-format
@@ -8373,11 +8399,11 @@ msgstr[1] ""
 
 #: urpm/cli/commands/cleanup.py:108
 msgid ""
-"--interactive only triages orphans ; drop --kernels / --faildeps / --"
-"buildrequires / --all."
+"--interactive only triages orphans ; drop --kernels / --faildeps / "
+"--buildrequires / --all."
 msgstr ""
-"--interactive sorteert alleen wezen ; verwijder --kernels / --faildeps / --"
-"buildrequires / --all."
+"--interactive sorteert alleen wezen ; verwijder --kernels / --faildeps / "
+"--buildrequires / --all."
 
 #: urpm/cli/commands/cleanup.py:134 urpm/cli/commands/cleanup.py:461
 msgid "Searching for orphaned packages..."
@@ -8547,7 +8573,8 @@ msgstr ""
 "Deze pakketten verwijderen? [j/N] "
 
 #: urpm/cli/commands/cleanup.py:322 urpm/cli/commands/cleanup.py:577
-#: urpm/cli/commands/cleanup.py:1057 urpm/cli/commands/_install_pipeline.py:151
+#: urpm/cli/commands/cleanup.py:1057
+#: urpm/cli/commands/_install_pipeline.py:163
 msgid ""
 "\n"
 "\n"
@@ -8558,7 +8585,8 @@ msgstr ""
 "Forceren afbreken!"
 
 #: urpm/cli/commands/cleanup.py:328 urpm/cli/commands/cleanup.py:583
-#: urpm/cli/commands/cleanup.py:1063 urpm/cli/commands/_install_pipeline.py:156
+#: urpm/cli/commands/cleanup.py:1063
+#: urpm/cli/commands/_install_pipeline.py:172
 msgid ""
 "\n"
 "\n"
@@ -8732,7 +8760,8 @@ msgstr "Vergrendeld: {packages}"
 msgid ""
 "These packages will be protected from upgrades and obsoletes replacement."
 msgstr ""
-"Deze pakketten worden beschermd tegen upgrades en vervanging door verouderde."
+"Deze pakketten worden beschermd tegen upgrades en vervanging door "
+"verouderde."
 
 #: urpm/cli/commands/cleanup.py:966
 #, python-brace-format
@@ -8895,7 +8924,8 @@ msgstr "[Fase 1/2] Bootstrap-chroot bouwen → {tag}"
 #, python-brace-format
 msgid "[Phase 1/2] Reusing cached {tag} (remove with: podman rmi {tag})"
 msgstr ""
-"[Fase 1/2] Hergebruik van gecachete {tag} (verwijderen met: podman rmi {tag})"
+"[Fase 1/2] Hergebruik van gecachete {tag} (verwijderen met: podman rmi "
+"{tag})"
 
 #: urpm/cli/commands/build.py:302
 #, python-brace-format
@@ -9654,7 +9684,7 @@ msgstr "Aanmaken van metainfo mislukt: {error}"
 msgid "Unknown appstream command: {command}"
 msgstr "Onbekende appstream-opdracht: {command}"
 
-#: urpm/cli/commands/_install_pipeline.py:218
+#: urpm/cli/commands/_install_pipeline.py:234
 #, python-brace-format
 msgid "{count} package could not be installed due to verification errors:"
 msgid_plural ""
@@ -9664,7 +9694,7 @@ msgstr[0] ""
 msgstr[1] ""
 "{count} pakketten konden niet geïnstalleerd worden door verificatiefouten:"
 
-#: urpm/cli/commands/_install_pipeline.py:224
+#: urpm/cli/commands/_install_pipeline.py:240
 #, python-brace-format
 msgid "{count} package could not be upgraded due to verification errors:"
 msgid_plural ""
@@ -9672,34 +9702,40 @@ msgid_plural ""
 msgstr[0] "{count} pakket kan worden bijgewerkt"
 msgstr[1] "{count} pakketten kunnen worden bijgewerkt"
 
-#: urpm/cli/commands/_install_pipeline.py:232
+#: urpm/cli/commands/_install_pipeline.py:248
 msgid "These packages will be retried on the next update."
 msgstr ""
-"Deze pakketten worden beschermd tegen upgrades en vervanging door verouderde."
+"Deze pakketten worden beschermd tegen upgrades en vervanging door "
+"verouderde."
 
-#: urpm/cli/commands/_install_pipeline.py:236
+#: urpm/cli/commands/_install_pipeline.py:252
 msgid "Operation interrupted"
 msgstr "Bewerking onderbroken"
 
-#: urpm/cli/commands/_install_pipeline.py:242
+#: urpm/cli/commands/_install_pipeline.py:258
 msgid "Installation failed:"
 msgstr "Installatie mislukt:"
 
-#: urpm/cli/commands/_install_pipeline.py:242
+#: urpm/cli/commands/_install_pipeline.py:258
 msgid "Upgrade failed:"
 msgstr "Bijwerken mislukt:"
 
-#: urpm/cli/commands/_install_pipeline.py:258
+#: urpm/cli/commands/_install_pipeline.py:274
 #, python-brace-format
 msgid "{count} package upgraded"
 msgid_plural "{count} packages upgraded"
 msgstr[0] "{count} pakket bijgewerkt"
 msgstr[1] "{count} pakketten bijgewerkt"
 
-#: urpm/cli/commands/_install_pipeline.py:319
+#: urpm/cli/commands/_install_pipeline.py:336
 #, python-brace-format
 msgid "Post-operation rules could not be evaluated: {error}"
 msgstr "De regels na de bewerking konden niet worden geëvalueerd: {error}"
+
+#: urpm/cli/commands/_install_pipeline.py:373
+#, python-brace-format
+msgid "The operation went through; reporting it did not: {error}"
+msgstr "De bewerking is geslaagd, het verslag ervan niet: {error}"
 
 #: urpm/cli/helpers/audit_report.py:83
 #, python-brace-format
@@ -9737,20 +9773,16 @@ msgstr "onbekende reden"
 #, python-brace-format
 msgid ""
 "Network isolation is unavailable in this container ({reason}).\n"
-"The runtime would not grant SYS_ADMIN / NET_ADMIN. Build with --net-"
-"isolation=auto to continue with the network open, or --net-isolation=off to "
-"stop asking."
+"The runtime would not grant SYS_ADMIN / NET_ADMIN. Build with --net-isolation=auto to continue with the network open, or --net-isolation=off to stop asking."
 msgstr ""
 "Netwerkisolatie is niet beschikbaar in deze container ({reason}).\n"
-"De runtime heeft SYS_ADMIN / NET_ADMIN niet toegekend. Bouw met --net-"
-"isolation=auto om verder te gaan met open netwerk, of met --net-"
-"isolation=off om er niet meer om te vragen."
+"De runtime heeft SYS_ADMIN / NET_ADMIN niet toegekend. Bouw met --net-isolation=auto om verder te gaan met open netwerk, of met --net-isolation=off om er niet meer om te vragen."
 
 #: urpm/cli/helpers/build_chain.py:247
 #, python-brace-format
 msgid ""
-"  Warning: building with the network OPEN — this container cannot isolate it "
-"({reason}). The spec's %prep / %build / %install / %check can reach the "
+"  Warning: building with the network OPEN — this container cannot isolate it"
+" ({reason}). The spec's %prep / %build / %install / %check can reach the "
 "outside."
 msgstr ""
 "  Let op: bouwen met OPEN netwerk, deze container kan het niet isoleren "
@@ -10362,22 +10394,15 @@ msgstr ""
 #: urpm/cli/helpers/distupgrade_mesh.py:181
 #, python-brace-format
 msgid ""
-"WARNING: a Mageia distupgrade is at stage '{stage}' and currently suspended "
-"(no live process).\n"
-"This operation will touch the source rpmdb while the distupgrade is "
-"suspended.\n"
+"WARNING: a Mageia distupgrade is at stage '{stage}' and currently suspended (no live process).\n"
+"This operation will touch the source rpmdb while the distupgrade is suspended.\n"
 "\n"
-"The install/erase escape hatch is meant for targeted repair — removing a "
-"package that crashed Tx A, installing a missing dependency.  Anything else "
-"risks leaving the distupgrade unresumable."
+"The install/erase escape hatch is meant for targeted repair — removing a package that crashed Tx A, installing a missing dependency.  Anything else risks leaving the distupgrade unresumable."
 msgstr ""
-"LET OP: een Mageia-distributieopwaardering staat in fase ‘{stage}’ en is "
-"momenteel opgeschort (geen levend proces).\n"
+"LET OP: een Mageia-distributieopwaardering staat in fase ‘{stage}’ en is momenteel opgeschort (geen levend proces).\n"
 "Deze bewerking raakt de bron-rpmdb terwijl de opwaardering opgeschort is.\n"
 "\n"
-"De install/erase-nooduitgang is bedoeld voor gerichte reparatie — een pakket "
-"verwijderen dat Tx A liet vastlopen, een ontbrekende afhankelijkheid "
-"installeren.  Al het andere riskeert de opwaardering onhervatbaar te maken."
+"De install/erase-nooduitgang is bedoeld voor gerichte reparatie — een pakket verwijderen dat Tx A liet vastlopen, een ontbrekende afhankelijkheid installeren.  Al het andere riskeert de opwaardering onhervatbaar te maken."
 
 #: urpm/cli/helpers/distupgrade_mesh.py:194
 #, python-brace-format
@@ -10392,57 +10417,77 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "a Mageia distupgrade is at stage '{stage}' (transaction interrupted).\n"
-"Continue with `urpm distupgrade --resume`, or give it up with `urpm "
-"distupgrade --abort`."
+"Continue with `urpm distupgrade --resume`, or give it up with `urpm distupgrade --abort`."
 msgstr ""
-"een Mageia-distributieopwaardering staat in fase ‘{stage}’ (transactie "
-"onderbroken).\n"
-"Ga verder met `urpm distupgrade --resume`, of geef ze op met `urpm "
-"distupgrade --abort`."
+"een Mageia-distributieopwaardering staat in fase ‘{stage}’ (transactie onderbroken).\n"
+"Ga verder met `urpm distupgrade --resume`, of geef ze op met `urpm distupgrade --abort`."
 
-#: urpm/cli/helpers/hook_report.py:119
+#: urpm/cli/helpers/hook_report.py:176
 #, python-brace-format
 msgid "{n} action will run once this command has finished:"
 msgid_plural "{n} actions will run once this command has finished:"
 msgstr[0] "{n} actie wordt uitgevoerd nadat dit commando klaar is:"
 msgstr[1] "{n} acties worden uitgevoerd nadat dit commando klaar is:"
 
-#: urpm/cli/helpers/hook_report.py:157
+#: urpm/cli/helpers/hook_report.py:204
+msgid ""
+"urpm-ng was replaced while this operation ran, so this rule could not be "
+"told which command it was:"
+msgid_plural ""
+"urpm-ng was replaced while this operation ran, so these rules could not be "
+"told which command it was:"
+msgstr[0] ""
+"urpm-ng is tijdens deze bewerking vervangen, waardoor deze regel niet kon "
+"weten welke opdracht het was:"
+msgstr[1] ""
+"urpm-ng is tijdens deze bewerking vervangen, waardoor deze regels niet "
+"konden weten welke opdracht het was:"
+
+#: urpm/cli/helpers/hook_report.py:209
+#, python-brace-format
+msgid "{rule}: reported, {action} not carried out"
+msgstr "{rule}: gemeld, {action} niet uitgevoerd"
+
+#: urpm/cli/helpers/hook_report.py:213
+msgid "Run the command again to have them evaluated in full."
+msgstr "Voer de opdracht opnieuw uit zodat ze volledig worden geëvalueerd."
+
+#: urpm/cli/helpers/hook_report.py:248
 #, python-brace-format
 msgid "This service is running replaced code: {services}"
 msgid_plural "These services are running replaced code: {services}"
 msgstr[0] "Deze dienst draait vervangen code: {services}"
 msgstr[1] "Deze diensten draaien vervangen code: {services}"
 
-#: urpm/cli/helpers/hook_report.py:161
+#: urpm/cli/helpers/hook_report.py:252
 msgid "Restart it when convenient:"
 msgid_plural "Restart them when convenient:"
 msgstr[0] "Start hem opnieuw wanneer het uitkomt:"
 msgstr[1] "Start ze opnieuw wanneer het uitkomt:"
 
-#: urpm/cli/helpers/hook_report.py:178
+#: urpm/cli/helpers/hook_report.py:269
 #, python-brace-format
 msgid "Rule {rule} asked for a restart without naming a service"
 msgstr "Regel {rule} vraagt om een herstart zonder een dienst te noemen"
 
-#: urpm/cli/helpers/hook_report.py:199
+#: urpm/cli/helpers/hook_report.py:296
 #, python-brace-format
 msgid "Could not move urpmi's media to Mageia {tgt}: {reason}"
 msgstr "Kan de media van urpmi niet naar Mageia {tgt} verplaatsen: {reason}"
 
-#: urpm/cli/helpers/hook_report.py:206
+#: urpm/cli/helpers/hook_report.py:303
 #, python-brace-format
 msgid "urpmi: {n} medium URL moved to Mageia {tgt}"
 msgid_plural "urpmi: {n} media URLs moved to Mageia {tgt}"
 msgstr[0] "urpmi: {n} media-URL verplaatst naar Mageia {tgt}"
 msgstr[1] "urpmi: {n} media-URL's verplaatst naar Mageia {tgt}"
 
-#: urpm/cli/helpers/hook_report.py:212
+#: urpm/cli/helpers/hook_report.py:309
 #, python-brace-format
 msgid "urpmi's previous configuration kept as {path}"
 msgstr "vorige urpmi-configuratie bewaard als {path}"
 
-#: urpm/cli/helpers/hook_report.py:219
+#: urpm/cli/helpers/hook_report.py:316
 #, python-brace-format
 msgid "{n} entry still names Mageia {src} and was left alone:"
 msgid_plural "{n} entries still name Mageia {src} and were left alone:"
@@ -10451,7 +10496,7 @@ msgstr[0] ""
 msgstr[1] ""
 "{n} vermeldingen noemen nog steeds Mageia {src} en zijn ongemoeid gelaten:"
 
-#: urpm/cli/helpers/hook_report.py:231
+#: urpm/cli/helpers/hook_report.py:328
 #, python-brace-format
 msgid "{n} medium has nothing published for Mageia {tgt} and was disabled:"
 msgid_plural ""
@@ -10463,46 +10508,47 @@ msgstr[1] ""
 "Voor {n} media is niets gepubliceerd voor Mageia {tgt}, ze zijn "
 "uitgeschakeld:"
 
-#: urpm/cli/helpers/hook_report.py:244
+#: urpm/cli/helpers/hook_report.py:341
 #, python-brace-format
 msgid "{n} local medium now points at a path that is not there:"
 msgid_plural "{n} local media now point at paths that are not there:"
 msgstr[0] "{n} lokaal medium wijst nu naar een pad dat er niet is:"
 msgstr[1] "{n} lokale media wijzen nu naar paden die er niet zijn:"
 
-#: urpm/cli/helpers/hook_report.py:250
+#: urpm/cli/helpers/hook_report.py:347
 msgid ""
 "A disc medium only needs its disc mounted; otherwise the path is to be "
 "corrected by hand."
 msgstr ""
-"Een medium op schijf heeft alleen zijn gemonteerde schijf nodig; anders moet "
-"het pad met de hand worden gecorrigeerd."
+"Een medium op schijf heeft alleen zijn gemonteerde schijf nodig; anders moet"
+" het pad met de hand worden gecorrigeerd."
 
-#: urpm/cli/helpers/hook_report.py:263
+#: urpm/cli/helpers/hook_report.py:363
 #, python-brace-format
 msgid "not restarting {service} (context = distupgrade)"
 msgstr "{service} wordt niet herstart (context: distupgrade)"
 
-#: urpm/cli/helpers/hook_report.py:268
+#: urpm/cli/helpers/hook_report.py:368
 #, python-brace-format
 msgid "{service} restarted"
 msgstr "{service} opnieuw gestart"
 
-#: urpm/cli/helpers/hook_report.py:272
+#: urpm/cli/helpers/hook_report.py:372
 #, python-brace-format
 msgid "{service} was not running, left alone"
 msgstr "{service} draaide niet en is ongemoeid gelaten"
 
-#: urpm/cli/helpers/hook_report.py:277
+#: urpm/cli/helpers/hook_report.py:377
 #, python-brace-format
 msgid "Cannot restart {service}: no service command on this system"
 msgstr ""
 "Kan {service} niet opnieuw starten: geen service-opdracht op dit systeem"
 
-#: urpm/cli/helpers/hook_report.py:281
+#: urpm/cli/helpers/hook_report.py:381
 #, python-brace-format
 msgid "Could not restart {service}, try: service {service} restart"
-msgstr "Kon {service} niet opnieuw starten, probeer: service {service} restart"
+msgstr ""
+"Kon {service} niet opnieuw starten, probeer: service {service} restart"
 
 #: urpm/cli/helpers/security.py:48
 #, python-brace-format
@@ -10604,7 +10650,8 @@ msgstr ""
 #: urpm/cli/helpers/transaction_sizes.py:67
 #, python-brace-format
 msgid "Total : {n} package(s), download {dl}, installed footprint {inst}."
-msgstr "Totaal : {n} pakket(ten), download {dl}, geïnstalleerde omvang {inst}."
+msgstr ""
+"Totaal : {n} pakket(ten), download {dl}, geïnstalleerde omvang {inst}."
 
 #: urpm/core/resolver.py:991
 #, python-brace-format
@@ -10637,15 +10684,10 @@ msgstr "resolver-anomalie; zie log voor details"
 #, python-brace-format
 msgid ""
 "Not enough space in {directory}: {required} needed, {available} available.\n"
-"Free some space, or point the download elsewhere with --download-dir, or set "
-"'payload_dir' in the [download] section of /etc/urpm/conf.d/ to move it for "
-"good."
+"Free some space, or point the download elsewhere with --download-dir, or set 'payload_dir' in the [download] section of /etc/urpm/conf.d/ to move it for good."
 msgstr ""
-"Onvoldoende ruimte in {directory}: {required} nodig, {available} "
-"beschikbaar.\n"
-"Maak ruimte vrij, of stuur de download elders heen met --download-dir, of "
-"stel 'payload_dir' in onder [download] in /etc/urpm/conf.d/ om het blijvend "
-"te verplaatsen."
+"Onvoldoende ruimte in {directory}: {required} nodig, {available} beschikbaar.\n"
+"Maak ruimte vrij, of stuur de download elders heen met --download-dir, of stel 'payload_dir' in onder [download] in /etc/urpm/conf.d/ om het blijvend te verplaatsen."
 
 #: urpm/core/download.py:209
 msgid "the URL does not name an .rpm file"
@@ -10762,12 +10804,10 @@ msgstr "Uitvoeren: {package}"
 #: urpm/core/userns.py:253
 #, python-brace-format
 msgid ""
-"    give '{user}' a single range of at least {needed} ids in /etc/subuid "
-"and /etc/subgid,\n"
+"    give '{user}' a single range of at least {needed} ids in /etc/subuid and /etc/subgid,\n"
 "    keeping the start it has today"
 msgstr ""
-"    geef '{user}' één bereik van ten minste {needed} identificatoren in /etc/"
-"subuid en /etc/subgid,\n"
+"    geef '{user}' één bereik van ten minste {needed} identificatoren in /etc/subuid en /etc/subgid,\n"
 "    met behoud van het begin dat het vandaag heeft"
 
 #: urpm/core/userns.py:281
@@ -10775,54 +10815,35 @@ msgstr ""
 msgid ""
 "The delegated id range is too narrow for a faithful build.\n"
 "\n"
-"'{user}' has {count} delegated ids. A spec's %check is ordinary code and may "
-"name any uid the kernel accepts: python's test_posix chowns to {needed} on "
-"purpose, to exercise large values. Past the delegated range the kernel "
-"answers EINVAL, and the build dies in the middle of the test suite on an "
-"error that never mentions identifier delegation.\n"
+"'{user}' has {count} delegated ids. A spec's %check is ordinary code and may name any uid the kernel accepts: python's test_posix chowns to {needed} on purpose, to exercise large values. Past the delegated range the kernel answers EINVAL, and the build dies in the middle of the test suite on an error that never mentions identifier delegation.\n"
 "\n"
 "To widen it, in a root shell (not sudo):\n"
 "{commands}\n"
 "\n"
-"Leave the range start where it is: the first ids keep the same translation, "
-"so images and layers already on disk stay valid. Then, back as '{user}' and "
-"with no container running:\n"
+"Leave the range start where it is: the first ids keep the same translation, so images and layers already on disk stay valid. Then, back as '{user}' and with no container running:\n"
 "\n"
 "    podman system migrate\n"
 "\n"
-"The pause process holds the old map alive until then, which is why the "
-"change looks ignored if a container is up."
+"The pause process holds the old map alive until then, which is why the change looks ignored if a container is up."
 msgstr ""
-"Het gedelegeerde bereik van identificatoren is te smal voor een getrouwe "
-"bouw.\n"
+"Het gedelegeerde bereik van identificatoren is te smal voor een getrouwe bouw.\n"
 "\n"
-"'{user}' heeft {count} gedelegeerde identificatoren. Het %check van een spec "
-"is gewone code en mag elke uid noemen die de kernel aanvaardt: de test_posix "
-"van python chownt met opzet naar {needed}, om grote waarden te beproeven. "
-"Voorbij het gedelegeerde bereik antwoordt de kernel met EINVAL, en sterft de "
-"bouw midden in de testsuite met een fout die de delegatie van "
-"identificatoren nooit noemt.\n"
+"'{user}' heeft {count} gedelegeerde identificatoren. Het %check van een spec is gewone code en mag elke uid noemen die de kernel aanvaardt: de test_posix van python chownt met opzet naar {needed}, om grote waarden te beproeven. Voorbij het gedelegeerde bereik antwoordt de kernel met EINVAL, en sterft de bouw midden in de testsuite met een fout die de delegatie van identificatoren nooit noemt.\n"
 "\n"
 "Om het te verruimen, in een root-shell (geen sudo):\n"
 "{commands}\n"
 "\n"
-"Laat het begin van het bereik staan: de eerste identificatoren houden "
-"dezelfde vertaling, zodat images en lagen die al op schijf staan geldig "
-"blijven. Daarna, terug als '{user}' en zonder draaiende container:\n"
+"Laat het begin van het bereik staan: de eerste identificatoren houden dezelfde vertaling, zodat images en lagen die al op schijf staan geldig blijven. Daarna, terug als '{user}' en zonder draaiende container:\n"
 "\n"
 "    podman system migrate\n"
 "\n"
-"Tot dan houdt het pause-proces de oude afbeelding in leven, en daarom lijkt "
-"de wijziging genegeerd als er een container draait."
+"Tot dan houdt het pause-proces de oude afbeelding in leven, en daarom lijkt de wijziging genegeerd als er een container draait."
 
 #: urpm/core/userns.py:320
 #, python-brace-format
 msgid ""
-"User '{user}' has no usable subuid/subgid range (subuid_count={subuid}, "
-"subgid_count={subgid}).\n"
-"Rootless container operations (podman, podman unshare, rpm chroot install) "
-"will fail silently or with confusing cpio errors like 'chown failed - "
-"Directory not empty'.\n"
+"User '{user}' has no usable subuid/subgid range (subuid_count={subuid}, subgid_count={subgid}).\n"
+"Rootless container operations (podman, podman unshare, rpm chroot install) will fail silently or with confusing cpio errors like 'chown failed - Directory not empty'.\n"
 "\n"
 "Fix — as root :\n"
 "    usermod --add-subuids 100000-165535 --add-subgids 100000-165535 {user}\n"
@@ -10831,11 +10852,8 @@ msgid ""
 "To force through anyway (not recommended, silent failures expected) :\n"
 "    {bypass}=1 <your command>"
 msgstr ""
-"Gebruiker '{user}' heeft geen bruikbaar subuid/subgid-bereik "
-"(subuid_count={subuid}, subgid_count={subgid}).\n"
-"Rootless container-operaties (podman, podman unshare, rpm chroot install) "
-"zullen stilzwijgend mislukken of met verwarrende cpio-fouten zoals 'chown "
-"failed - Directory not empty'.\n"
+"Gebruiker '{user}' heeft geen bruikbaar subuid/subgid-bereik (subuid_count={subuid}, subgid_count={subgid}).\n"
+"Rootless container-operaties (podman, podman unshare, rpm chroot install) zullen stilzwijgend mislukken of met verwarrende cpio-fouten zoals 'chown failed - Directory not empty'.\n"
 "\n"
 "Oplossing — als root :\n"
 "    usermod --add-subuids 100000-165535 --add-subgids 100000-165535 {user}\n"
@@ -10876,11 +10894,11 @@ msgstr "voer daarna `urpm distupgrade` opnieuw uit."
 #: urpm/core/distupgrade/checks.py:222
 #, python-brace-format
 msgid ""
-"The running kernel ({rk}) is too old for the target glibc (which requires at "
-"least kernel {mk})."
+"The running kernel ({rk}) is too old for the target glibc (which requires at"
+" least kernel {mk})."
 msgstr ""
-"De draaiende kernel ({rk}) is te oud voor de doel-glibc (die minstens kernel "
-"{mk} vereist)."
+"De draaiende kernel ({rk}) is te oud voor de doel-glibc (die minstens kernel"
+" {mk} vereist)."
 
 #: urpm/core/distupgrade/checks.py:225
 msgid ""
@@ -11018,16 +11036,16 @@ msgid ""
 "payload moves ; the database and the media metadata stay put."
 msgstr ""
 "De downloadcache kan duurzaam naar een ander bestandssysteem verhuizen : "
-"stel `payload_dir` in de sectie [download] van de configuratie in. Alleen de "
-"pakketten verhuizen ; de database en de mediametadata blijven staan."
+"stel `payload_dir` in de sectie [download] van de configuratie in. Alleen de"
+" pakketten verhuizen ; de database en de mediametadata blijven staan."
 
 #: urpm/core/distupgrade/root_space.py:606
 msgid ""
 "These figures do not count what the system regenerates while installing — "
 "the initramfs, the font and icon caches. Allow for more than they show."
 msgstr ""
-"Deze cijfers tellen niet mee wat het systeem tijdens het installeren opnieuw "
-"aanmaakt — de initramfs, de lettertype- en pictogramcaches. Reken op meer "
+"Deze cijfers tellen niet mee wat het systeem tijdens het installeren opnieuw"
+" aanmaakt — de initramfs, de lettertype- en pictogramcaches. Reken op meer "
 "dan ze aangeven."
 
 #: urpm/core/image_urpm_ng.py:927
@@ -11036,8 +11054,7 @@ msgid ""
 "  Local urpm-ng-core is newer ({local}) than the media version ({media}).\n"
 "  Use the local build?  [y/N] "
 msgstr ""
-"  De lokale urpm-ng-core is nieuwer ({local}) dan de versie op het medium "
-"({media}).\n"
+"  De lokale urpm-ng-core is nieuwer ({local}) dan de versie op het medium ({media}).\n"
 "  De lokale build gebruiken?  [j/N] "
 
 #: urpm/core/resolution/diagnose.py:203
@@ -11112,8 +11129,7 @@ msgstr "Probeer één van:"
 
 #, python-brace-format
 #~ msgid ""
-#~ "({peers} from peers, {upstream} from mirrors), {cached} from cache in "
-#~ "{time}"
+#~ "({peers} from peers, {upstream} from mirrors), {cached} from cache in {time}"
 #~ msgstr ""
 #~ "({peers} van peers, {upstream} van mirrors), {cached} uit cache in {time}"
 
@@ -11126,8 +11142,8 @@ msgstr "Probeer één van:"
 #~ "{downloaded} ({from_peers} from peers, {from_upstream} from mirrors), "
 #~ "{cached} from cache in {time}"
 #~ msgstr ""
-#~ "{downloaded} ({from_peers} van peers, {from_upstream} van mirrors), "
-#~ "{cached} uit cache in {time}"
+#~ "{downloaded} ({from_peers} van peers, {from_upstream} van mirrors), {cached}"
+#~ " uit cache in {time}"
 
 # distupgrade i18n restore (idempotent)
 #, python-brace-format
@@ -11135,8 +11151,8 @@ msgstr "Probeer één van:"
 #~ "{n_dl} downloaded ({n_peers} from peers, {n_up} from mirrors, {n_cached} "
 #~ "from cache) in {time}"
 #~ msgstr ""
-#~ "{n_dl} gedownload ({n_peers} van peers, {n_up} van mirrors, {n_cached} "
-#~ "uit cache) in {time}"
+#~ "{n_dl} gedownload ({n_peers} van peers, {n_up} van mirrors, {n_cached} uit "
+#~ "cache) in {time}"
 
 #, python-brace-format
 #~ msgid "No masked package ({path})"
@@ -11161,8 +11177,8 @@ msgstr "Probeer één van:"
 
 #~ msgid "Package names to hold (or list holds if empty)"
 #~ msgstr ""
-#~ "Namen van vast te zetten pakketten (of vastgezette pakketten weergeven "
-#~ "als leeg)"
+#~ "Namen van vast te zetten pakketten (of vastgezette pakketten weergeven als "
+#~ "leeg)"
 
 #~ msgid "  sudo appstreamcli refresh-cache --force"
 #~ msgstr " sudo appstreamcli refresh-cache --force"
@@ -11181,11 +11197,11 @@ msgstr "Probeer één van:"
 
 #, python-brace-format
 #~ msgid ""
-#~ "Note: {count} enabled media have no files.xml.lzma on disk (run 'urpm "
-#~ "media update' to fetch)."
+#~ "Note: {count} enabled media have no files.xml.lzma on disk (run 'urpm media "
+#~ "update' to fetch)."
 #~ msgstr ""
-#~ "Opmerking: {count} ingeschakelde media hebben geen files.xml.lzma op "
-#~ "schijf (voer 'urpm media update' uit om ze op te halen)."
+#~ "Opmerking: {count} ingeschakelde media hebben geen files.xml.lzma op schijf "
+#~ "(voer 'urpm media update' uit om ze op te halen)."
 
 #, python-brace-format
 #~ msgid ""
@@ -11210,8 +11226,7 @@ msgstr "Probeer één van:"
 #~ msgstr "Nieuwe identiteit: <cauldron|N|cauldron:N>"
 
 #~ msgid "Media name (legacy mode, for non-Mageia URLs without --custom)"
-#~ msgstr ""
-#~ "Medianaam (verouderde modus, voor niet-Mageia URL's zonder --custom)"
+#~ msgstr "Medianaam (verouderde modus, voor niet-Mageia URL's zonder --custom)"
 
 #~ msgid "Add as custom media with display name and short identifier"
 #~ msgstr ""
@@ -11221,8 +11236,8 @@ msgstr "Probeer één van:"
 #~ "No .rpmnew, no failed scriptlet, no residual, no orphan media — clean "
 #~ "upgrade."
 #~ msgstr ""
-#~ "Geen .rpmnew, geen mislukte scriptlet, geen resten, geen weesmedia — "
-#~ "schone upgrade."
+#~ "Geen .rpmnew, geen mislukte scriptlet, geen resten, geen weesmedia — schone "
+#~ "upgrade."
 
 #~ msgid "Missing target — pass 'urpm distro-switch <cauldron|N|cauldron:N>'"
 #~ msgstr ""
@@ -11259,12 +11274,11 @@ msgstr "Probeer één van:"
 #~ "gezichtsveld van de resolver verdwijnen:"
 
 #~ msgid ""
-#~ "  Disable them (`urpm media disable NAME`) or rerun `urpm media "
-#~ "autoconfig` for the new identity if you want them aligned."
+#~ "  Disable them (`urpm media disable NAME`) or rerun `urpm media autoconfig` "
+#~ "for the new identity if you want them aligned."
 #~ msgstr ""
-#~ "  Deactiveer ze (`urpm media disable NAME`) of voer `urpm media "
-#~ "autoconfig` opnieuw uit voor de nieuwe identiteit als je ze wilt "
-#~ "uitlijnen."
+#~ "  Deactiveer ze (`urpm media disable NAME`) of voer `urpm media autoconfig` "
+#~ "opnieuw uit voor de nieuwe identiteit als je ze wilt uitlijnen."
 
 #, python-brace-format
 #~ msgid "Target numeric: {n} (probed from {url})"
@@ -11274,15 +11288,14 @@ msgstr "Probeer één van:"
 #~ "Could not determine cauldron's numeric — pass 'cauldron:N' when online to "
 #~ "set it explicitly."
 #~ msgstr ""
-#~ "Kon cauldron's numeriek niet bepalen — geef 'cauldron:N' door wanneer "
-#~ "online om het expliciet in te stellen."
+#~ "Kon cauldron's numeriek niet bepalen — geef 'cauldron:N' door wanneer online"
+#~ " om het expliciet in te stellen."
 
 #, python-brace-format
 #~ msgid "Switched to {id}"
 #~ msgstr "Overgeschakeld naar {id}"
 
-#~ msgid ""
-#~ "  Next: run 'urpm media update' to sync metadata for the new identity."
+#~ msgid "  Next: run 'urpm media update' to sync metadata for the new identity."
 #~ msgstr ""
 #~ "  Vervolgens: voer 'urpm media update' uit om de metadata van de nieuwe "
 #~ "identiteit te synchroniseren."
@@ -11292,8 +11305,7 @@ msgstr "Probeer één van:"
 #~ msgstr "  {label}    {n:>4} pkts   {sz}"
 
 #~ msgid "  [f]      free-form filter   [s] summary and apply   [q] quit"
-#~ msgstr ""
-#~ "  [f]      vrij filter   [s] samenvatting + toepassen   [q] afsluiten"
+#~ msgstr "  [f]      vrij filter   [s] samenvatting + toepassen   [q] afsluiten"
 
 #~ msgid ""
 #~ "  [k]eep  [r]emove  [s]kip  [n]ext  [p]rev  [b]atch  [f]ilter  [q]uit  "
@@ -11320,8 +11332,7 @@ msgstr "Probeer één van:"
 #~ "Examples:\n"
 #~ "  urpm --urpm-root /tmp/rootfs cleanup\n"
 #~ msgstr ""
-#~ "Bestandssystemen ontkoppelen die door 'urpm init' in een chroot zijn "
-#~ "aangekoppeld.\n"
+#~ "Bestandssystemen ontkoppelen die door 'urpm init' in een chroot zijn aangekoppeld.\n"
 #~ "\n"
 #~ "Voorbeelden:\n"
 #~ "  urpm --urpm-root /tmp/rootfs cleanup\n"
@@ -11381,8 +11392,8 @@ msgstr "Probeer één van:"
 #~ msgstr "Media '{name}' toegevoegd (id={id}) [legacy-modus]"
 
 #~ msgid ""
-#~ "Error: derived name {name!r} already taken by media #{id} ({existing}); "
-#~ "pass --name to override"
+#~ "Error: derived name {name!r} already taken by media #{id} ({existing}); pass"
+#~ " --name to override"
 #~ msgstr ""
 #~ "Fout: afgeleide naam {name!r} is al in gebruik door media #{id} "
 #~ "({existing}); geef --name op om te overschrijven"
@@ -11425,16 +11436,15 @@ msgstr "Probeer één van:"
 #~ "  Skipping {section}: display name '{name}' already taken by media #{id} "
 #~ "('{existing}')"
 #~ msgstr ""
-#~ "  {section} overgeslagen: weergavenaam '{name}' is al in gebruik door "
-#~ "media #{id} ('{existing}')"
+#~ "  {section} overgeslagen: weergavenaam '{name}' is al in gebruik door media "
+#~ "#{id} ('{existing}')"
 
 #~ msgid "Failed to install coreutils"
 #~ msgstr "Installeren van coreutils mislukt"
 
 #, python-brace-format
 #~ msgid "    repos failed, looking for local urpm-ng RPM ({arch})..."
-#~ msgstr ""
-#~ "    repositories mislukt, zoeken naar lokale urpm-ng RPM ({arch})..."
+#~ msgstr "    repositories mislukt, zoeken naar lokale urpm-ng RPM ({arch})..."
 
 #, python-brace-format
 #~ msgid ""
@@ -11447,12 +11457,12 @@ msgstr "Probeer één van:"
 #, python-brace-format
 #~ msgid ""
 #~ "    No local urpm-ng RPM found matching arch '{arch}'.  Build one on a "
-#~ "matching host (or in a {arch} container) and drop it into ~/Downloads "
-#~ "or ./rpmbuild/RPMS/{arch}/."
+#~ "matching host (or in a {arch} container) and drop it into ~/Downloads or "
+#~ "./rpmbuild/RPMS/{arch}/."
 #~ msgstr ""
-#~ "    Geen lokale urpm-ng RPM gevonden voor arch '{arch}'.  Bouw er een op "
-#~ "een overeenkomstige host (of in een {arch}-container) en plaats die in ~/"
-#~ "Downloads of ./rpmbuild/RPMS/{arch}/."
+#~ "    Geen lokale urpm-ng RPM gevonden voor arch '{arch}'.  Bouw er een op een"
+#~ " overeenkomstige host (of in een {arch}-container) en plaats die in "
+#~ "~/Downloads of ./rpmbuild/RPMS/{arch}/."
 
 #, python-brace-format
 #~ msgid "  Path to urpm-ng RPM file ({arch}): "
@@ -11483,8 +11493,8 @@ msgstr "Probeer één van:"
 #~ "Search only in available packages (requires files.xml, see: urpm media "
 #~ "update --files)"
 #~ msgstr ""
-#~ "Alleen zoeken in beschikbare pakketten (vereist files.xml, zie: urpm "
-#~ "media update --files)"
+#~ "Alleen zoeken in beschikbare pakketten (vereist files.xml, zie: urpm media "
+#~ "update --files)"
 
 #~ msgid "Also sync files.xml for media with sync_files enabled"
 #~ msgstr ""
@@ -11494,8 +11504,8 @@ msgstr "Probeer één van:"
 #~ "Also download and index files.xml.lzma (enables file search in available "
 #~ "packages)"
 #~ msgstr ""
-#~ "Ook files.xml.lzma downloaden en indexeren (maakt bestandszoeken mogelijk "
-#~ "in beschikbare pakketten)"
+#~ "Ook files.xml.lzma downloaden en indexeren (maakt bestandszoeken mogelijk in"
+#~ " beschikbare pakketten)"
 
 #~ msgid "Media name (or use --all)"
 #~ msgstr "Medianaam (of gebruik --all)"
@@ -11504,8 +11514,7 @@ msgstr "Probeer één van:"
 #~ msgstr "Toepassen op alle ingeschakelde media"
 
 #~ msgid "Enable auto-sync of files.xml for urpm find"
-#~ msgstr ""
-#~ "Automatische synchronisatie van files.xml inschakelen voor urpm find"
+#~ msgstr "Automatische synchronisatie van files.xml inschakelen voor urpm find"
 
 #~ msgid "Disable auto-sync of files.xml"
 #~ msgstr "Automatische synchronisatie van files.xml uitschakelen"
@@ -11513,13 +11522,11 @@ msgstr "Probeer één van:"
 #~ msgid "Rebuild FTS index for fast file search"
 #~ msgstr "FTS-index opnieuw opbouwen voor snel zoeken in bestanden"
 
-#~ msgid ""
-#~ "La recherche dans les paquets disponibles nécessite le téléchargement"
+#~ msgid "La recherche dans les paquets disponibles nécessite le téléchargement"
 #~ msgstr "Zoeken in beschikbare pakketten vereist het downloaden"
 
 #~ msgid "des fichiers files.xml (~500 Mo, ~10-15 minutes la première fois)."
-#~ msgstr ""
-#~ "van de files.xml-bestanden (~500 MB, ~10-15 minuten de eerste keer)."
+#~ msgstr "van de files.xml-bestanden (~500 MB, ~10-15 minuten de eerste keer)."
 
 #~ msgid "Activer cette fonctionnalité ? [o/N] "
 #~ msgstr "Deze functie activeren? [j/N] "
@@ -11542,8 +11549,7 @@ msgstr "Probeer één van:"
 
 #~ msgid ""
 #~ "sync_files est activé mais les données ne sont pas encore téléchargées."
-#~ msgstr ""
-#~ "sync_files is geactiveerd maar de gegevens zijn nog niet gedownload."
+#~ msgstr "sync_files is geactiveerd maar de gegevens zijn nog niet gedownload."
 
 #~ msgid "Lancez: sudo urpm media update --files"
 #~ msgstr "Voer uit: sudo urpm media update --files"
@@ -11908,8 +11914,7 @@ msgstr "Probeer één van:"
 #~ msgid "{count} orphaned package being removed in background..."
 #~ msgid_plural "{count} orphaned packages being removed in background..."
 #~ msgstr[0] "{count} verweesd pakket wordt op de achtergrond verwijderd..."
-#~ msgstr[1] ""
-#~ "{count} verweesde pakketten worden op de achtergrond verwijderd..."
+#~ msgstr[1] "{count} verweesde pakketten worden op de achtergrond verwijderd..."
 
 #, python-brace-format
 #~ msgid "No URLs found in mirrorlist"
@@ -11956,15 +11961,13 @@ msgstr "Probeer één van:"
 
 #, python-brace-format
 #~ msgid "Usage: urpm config <blacklist|redlist|kernel-keep|version-mode> ..."
-#~ msgstr ""
-#~ "Gebruik: urpm config <blacklist|redlist|kernel-keep|version-mode> ..."
+#~ msgstr "Gebruik: urpm config <blacklist|redlist|kernel-keep|version-mode> ..."
 
 #~ msgctxt "server"
 #~ msgid "Media"
 #~ msgstr "Media"
 
-#~ msgid ""
-#~ "    Kept ; drop later with :  urpm distupgrade --drop-migrated-medias"
+#~ msgid "    Kept ; drop later with :  urpm distupgrade --drop-migrated-medias"
 #~ msgstr ""
 #~ "    Behouden ; later verwijderen met :  urpm distupgrade --drop-migrated-"
 #~ "medias"

@@ -224,6 +224,18 @@ class ServerSettings:
     Takes precedence over :attr:`continent_blacklist`.
     """
 
+    archive_roots: list = field(default_factory=list)
+    """Roots serving the trees of archived releases, one per line or
+    comma-separated, as ``<root>/<release>/<arch>``.
+
+    Replaces the built-in list of
+    :mod:`urpm.core.archive` when set.  It exists because Mageia
+    publishes nothing about its archives: they are absent from the
+    mirror API, so an archive mirror cannot be discovered and can only
+    be named.  Two are known and shipped; an operator serving their own
+    copy of an archived release names it here.
+    """
+
     pool_ratio: float = 1.5
     """Server-to-slot ratio for parallel downloads.
 
@@ -340,6 +352,18 @@ def _as_code_list(value: str) -> list:
     if not value or not value.strip():
         return []
     return [c.strip().upper() for c in value.split(",") if c.strip()]
+
+
+def _as_url_list(value: str) -> list:
+    """Parse a list of URLs, written on one line or on several.
+
+    Case is preserved, unlike :func:`_as_code_list`: a path is
+    case-sensitive and ``Mageia-archive`` is not ``mageia-archive``.
+    """
+    if not value or not value.strip():
+        return []
+    separated = value.replace(",", "\n")
+    return [u.strip() for u in separated.split("\n") if u.strip()]
 
 
 # ─── Config loading ─────────────────────────────────────────────────────
@@ -505,6 +529,8 @@ def _apply(cp: configparser.ConfigParser, settings: Settings) -> None:
                 ):
                     codes = _as_code_list(raw)
                     setattr(settings.server, key, codes)
+                elif key == "archive_roots":
+                    settings.server.archive_roots = _as_url_list(raw)
             except ValueError:
                 pass
 
@@ -681,6 +707,7 @@ def format_settings(settings: Settings = None) -> str:
     lines.append(f"country_whitelist = {', '.join(settings.server.country_whitelist)}")
     lines.append(f"continent_blacklist = {', '.join(settings.server.continent_blacklist)}")
     lines.append(f"continent_whitelist = {', '.join(settings.server.continent_whitelist)}")
+    lines.append(f"archive_roots = {', '.join(settings.server.archive_roots)}")
 
     lines.append("")
     lines.append("[display]")

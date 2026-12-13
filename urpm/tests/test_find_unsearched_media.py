@@ -300,3 +300,138 @@ class TestWhatCmdFindReports:
 
         query_mod.cmd_find(args, three_media)
         assert seen['urpm_root'] == "/tmp/elsewhere"
+
+
+class TestPublishesFileIndex:
+    """What a medium's own ``MD5SUM`` says it offers.
+
+    The question is read off the listing already in the medium's cache,
+    downloaded with the synthesis.  It is the only statement we have
+    about what the medium *publishes*, as opposed to what we happen to
+    hold.
+    """
+
+    def _md5sum(self, tmp_path, content):
+        from urpm.core.sync import MD5SUM_PATH
+        path = tmp_path / MD5SUM_PATH
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return tmp_path
+
+    def test_a_listing_naming_the_index_answers_yes(self, tmp_path):
+        from urpm.core.sync import publishes_file_index
+        root = self._md5sum(tmp_path, (
+            "538c415c1c298003d8931e288e71d576  synthesis.hdlist.cz\n"
+            "c319340e1aadcc3487dc9a37f2c696dd  files.xml.lzma\n"))
+
+        assert publishes_file_index(root) is True
+
+    def test_a_listing_without_it_answers_no(self, tmp_path):
+        """A medium built by hand, which is what a local tree usually is."""
+        from urpm.core.sync import publishes_file_index
+        root = self._md5sum(tmp_path, (
+            "538c415c1c298003d8931e288e71d576  synthesis.hdlist.cz\n"))
+
+        assert publishes_file_index(root) is False
+
+    @pytest.mark.parametrize("content", ["", "   \n"])
+    def test_no_listing_at_all_is_not_an_answer(self, tmp_path, content):
+        """``None`` is « cannot tell », and must not pass for « no »."""
+        from urpm.core.sync import publishes_file_index
+        root = self._md5sum(tmp_path, content)
+
+        assert publishes_file_index(root) is None
+
+    def test_an_absent_listing_is_not_an_answer_either(self, tmp_path):
+        from urpm.core.sync import publishes_file_index
+
+        assert publishes_file_index(tmp_path) is None
+
+
+def _fat_index() -> bytes:
+    """An index big enough not to read as the empty stub."""
+    entries = b''.join(
+        b'<files fn="filler%d-1.0-1.mga10.x86_64">\n/usr/lib64/filler%d.so\n'
+        b'</files>' % (i, i)
+        for i in range(200)
+    )
+    payload = lzma.compress(b'<media_info>' + entries + b'</media_info>')
+    assert len(payload) > FILES_XML_STUB_SIZE
+    return payload
+
+
+@pytest.fixture
+def three_kinds_of_medium(tmp_path, monkeypatch):
+    """Searchable, publishes no index, has not fetched its own.
+
+    The last two show the same absent file on disk and call for
+    opposite answers; the medium's own ``MD5SUM`` is what tells them
+    apart.
+    """
+    from urpm.core.sync import FILES_XML_PATH, MD5SUM_PATH
+
+    media = [
+        {"id": 1, "name": "Core Release", "enabled": 1},
+        {"id": 2, "name": "Local Tree", "enabled": 1},
+        {"id": 3, "name": "Tainted Release", "enabled": 1},
+    ]
+
+    def local_path(m, base_dir=None):
+        return tmp_path / str(m["id"])
+
+    index = tmp_path / "1" / FILES_XML_PATH
+    index.parent.mkdir(parents=True)
+    index.write_bytes(_fat_index())
+
+    listing = tmp_path / "2" / MD5SUM_PATH
+    listing.parent.mkdir(parents=True)
+    listing.write_text(
+        "538c415c1c298003d8931e288e71d576  synthesis.hdlist.cz\n",
+        encoding="utf-8")
+
+    (tmp_path / "3").mkdir()
+
+    monkeypatch.setattr("urpm.core.config.get_base_dir", lambda **kw: tmp_path)
+    monkeypatch.setattr("urpm.core.config.get_media_local_path", local_path)
+    return _FakeDB(media)
+
+
+class TestAMediumThatPublishesNoIndex:
+    """« Index de fichiers non téléchargé » was wrong for this one.
+
+    The medium publishes none, so the advice to run ``urpm media
+    update`` sent the operator after something that would never
+    arrive, and they could follow it for ever.
+    """
+
+    def test_it_is_named_with_its_own_reason(self, three_kinds_of_medium,
+                                             args, capsys):
+        assert query_mod.cmd_find(args, three_kinds_of_medium) == 1
+        out = _capture(capsys)
+
+        assert "Local Tree" in out
+        assert _reason_for(out, "Local Tree") != \
+            _reason_for(out, "Tainted Release")
+
+    def test_the_advice_still_stands_for_the_other_one(
+            self, three_kinds_of_medium, args, capsys):
+        """One medium does have an index waiting on a mirror, so the
+        advice is for it, and it is printed once for the block."""
+        query_mod.cmd_find(args, three_kinds_of_medium)
+
+        assert "urpm media update" in _capture(capsys)
+
+    def test_nothing_is_advised_when_nothing_can_be_fetched(
+            self, three_kinds_of_medium, args, capsys, tmp_path,
+            monkeypatch):
+        """With only the medium that publishes none, no advice at all.
+
+        That is the whole defect: an operator following it would wait
+        for a file the medium was never going to serve.
+        """
+        only_local = _FakeDB([{"id": 2, "name": "Local Tree", "enabled": 1}])
+
+        query_mod.cmd_find(args, only_local)
+        out = _capture(capsys)
+
+        assert "urpm media update" not in out

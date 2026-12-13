@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Iterable, Optional, Callable, Tuple, List, Dict
 from dataclasses import dataclass
 
+from .archive import Relocation, relocate_media
 from .compression import decompress, decompress_stream
 from .synthesis import parse_synthesis
 from .hdlist import parse_hdlist
@@ -59,6 +60,15 @@ MEDIA_INFO_MODES = {
     APPSTREAM_PATH.rsplit('/', 1)[-1]: MEDIA_FILE_MODE,
 }
 
+#: Statuses that say « this file is not here and asking again will not
+#: change that ».  All of a medium's servers answering one of these is
+#: the shape of a release whose tree has moved, and the only case where
+#: :mod:`urpm.core.archive` is asked where it went.  410 is the exact
+#: statement of it; 404 is what a mirror that purged a tree actually
+#: serves; 403 is what some mirrors answer for a directory they no
+#: longer index.
+MOVED_AWAY = frozenset({403, 404, 410})
+
 
 # Import from config
 from .config import (get_base_dir, get_media_local_path, build_server_url,
@@ -89,6 +99,12 @@ class DownloadResult:
     size: int = 0
     md5: Optional[str] = None
     error: Optional[str] = None
+    #: HTTP status when the server answered with one.  Kept apart from
+    #: ``error`` so a caller can tell a refusal from a timeout without
+    #: reading the sentence we wrote for a human: a release that moved
+    #: answers 404 on every mirror, and that is the one case worth
+    #: acting on (see :mod:`urpm.core.archive`).
+    http_code: Optional[int] = None
 
 
 @dataclass
@@ -103,6 +119,11 @@ class SyncResult:
     # changed and no synthesis re-parse was needed.  Distinguishes
     # "up-to-date" from a genuinely-empty medium.
     skipped: bool = False
+    #: Set when the medium had to be pointed somewhere else before it
+    #: could be read at all, see :mod:`urpm.core.archive`.  Carried up
+    #: rather than printed here: the wording belongs to the CLI, which
+    #: is also where the translations are.
+    relocation: Optional["Relocation"] = None
     # Hostname of the server that actually served this media (the one
     # that won the failover race, or the only enabled server).  ``None``
     # when the sync failed before any server responded, or when the
@@ -171,7 +192,8 @@ def download_file(url: str, dest: Path,
             )
 
     except urllib.error.HTTPError as e:
-        return DownloadResult(success=False, error=f"HTTP {e.code}: {e.reason}")
+        return DownloadResult(success=False, error=f"HTTP {e.code}: {e.reason}",
+                              http_code=e.code)
     except urllib.error.URLError as e:
         return DownloadResult(success=False, error=f"URL error: {e.reason}")
     except Exception as e:
@@ -405,6 +427,39 @@ def parse_md5sum_file(content: str) -> dict:
             filename = filename.lstrip('./')
             result[filename] = md5
     return result
+
+
+def publishes_file_index(media_dir: Path) -> Optional[bool]:
+    """Does this medium publish a file index at all?
+
+    Read from the ``MD5SUM`` already sitting in the medium's own cache,
+    which lists what the publisher generated.  No network: the file was
+    downloaded with the synthesis, and it is the only statement we have
+    about what the medium *offers* rather than about what we happen to
+    hold.
+
+    The question exists because an absent ``files.xml.lzma`` has two
+    opposite meanings.  Either the medium publishes one and we have not
+    fetched it, which an update repairs, or the medium publishes none,
+    and then telling the operator to run an update sends them after
+    something that will never arrive.  A medium built by hand, which is
+    what a local tree usually is, often has no index at all.
+
+    Returns:
+        ``True`` when the index is advertised, ``False`` when the
+        listing is there and does not mention it, and ``None`` when
+        there is no listing to read, which is not an answer and must
+        not be treated as one.
+    """
+    md5sum = media_dir / MD5SUM_PATH
+    try:
+        content = md5sum.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return None
+    advertised = parse_md5sum_file(content)
+    if not advertised:
+        return None
+    return FILES_XML_PATH.rsplit('/', 1)[-1] in advertised
 
 
 def head_synthesis(synthesis_url: str, server: dict = None,
@@ -845,7 +900,8 @@ def sync_media(db: PackageDatabase, media_name: str,
                download_hdlist: bool = False,
                urpm_root: str = None,
                skip_appstream: bool = False,
-               defer_tail: bool = False) -> SyncResult:
+               defer_tail: bool = False,
+               relocation: Optional[Relocation] = None) -> SyncResult:
     """Synchronize a media source.
 
     Downloads synthesis (and optionally hdlist), parses and imports into DB.
@@ -859,6 +915,12 @@ def sync_media(db: PackageDatabase, media_name: str,
         download_hdlist: Also download hdlist for full metadata
         urpm_root: If set, store files in <urpm_root>/var/lib/urpm/
         skip_appstream: Skip AppStream sync (default: False)
+        relocation: What was done to make this medium reachable, when
+            this call is the second one, after
+            :func:`~urpm.core.archive.relocate_media` moved it.  Set by
+            that retry and by nothing else: it is both the answer
+            carried back to the caller and the guard that keeps the
+            retry from happening twice.
 
     Returns:
         SyncResult with status
@@ -915,6 +977,7 @@ def sync_media(db: PackageDatabase, media_name: str,
             return SyncResult(
                 success=True, packages_count=0, skipped=True,
                 server_host=(first_server or {}).get('host'),
+                relocation=relocation,
             )
 
     # Create temp directory for downloads
@@ -937,6 +1000,13 @@ def sync_media(db: PackageDatabase, media_name: str,
         media_url = None
         result = None
         all_errors = []
+        # One entry per server that failed, holding the status it
+        # answered with, or None when it did not answer at all
+        # (timeout, TLS, DNS).  A server whose body did not match what
+        # the medium advertises leaves no entry at all: it *has* the
+        # file.  Read below, where relocating asks that every server
+        # have refused and that every refusal be a definitive one.
+        refusals = []
 
         for candidate, candidate_url in server_candidates:
             synthesis_url = (
@@ -993,11 +1063,30 @@ def sync_media(db: PackageDatabase, media_name: str,
                 advertised_md5 = expected
                 break
 
+            refusals.append(attempt.http_code)
             all_errors.append(f"{name}: {attempt.error}")
             # logger.warning(f"Sync failed on {name}: {attempt.error}")
             print((f"Sync failed on {name}: {attempt.error}"))
 
         if result is None or not result.success:
+            # Every server refused the file outright, which is what a
+            # release that moved looks like: the path is still correct,
+            # the mirrors simply no longer carry it.  Ask once where it
+            # went, repair the medium's server list, and try again.  A
+            # timeout or a certificate error does not come here: those
+            # are one mirror's own trouble, and re-pointing a medium
+            # over them would be acting on noise.
+            if (relocation is None
+                    and len(refusals) == len(server_candidates)
+                    and all(code in MOVED_AWAY for code in refusals)):
+                moved = relocate_media(db, media)
+                if moved is not None:
+                    return sync_media(
+                        db, media_name, progress_callback=progress_callback,
+                        force=force, download_hdlist=download_hdlist,
+                        urpm_root=urpm_root, skip_appstream=skip_appstream,
+                        defer_tail=defer_tail, relocation=moved,
+                    )
             return SyncResult(
                 success=False,
                 error=f"Failed to download synthesis (tried {len(server_candidates)} server(s)): "
@@ -1204,6 +1293,7 @@ def sync_media(db: PackageDatabase, media_name: str,
             synthesis_downloaded=synthesis_downloaded,
             hdlist_downloaded=hdlist_downloaded,
             server_host=(server or {}).get('host'),
+            relocation=relocation,
         )
 
 

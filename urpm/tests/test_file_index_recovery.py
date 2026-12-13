@@ -144,11 +144,20 @@ class TestWhichMediaNeedTheTail:
 
 
 class _Result:
-    """Enough of a ``SyncResult`` for the dispatcher."""
+    """Enough of a ``SyncResult`` for the dispatcher.
 
-    def __init__(self, success=True, skipped=False):
+    Every field the reporting path reads, even the ones this file does
+    not exercise: a stub that answers less than the real class turns a
+    missing attribute into a test failure far from its cause, which is
+    exactly how ``relocation`` showed up here.
+    """
+
+    def __init__(self, success=True, skipped=False, relocation=None):
         self.success = success
         self.skipped = skipped
+        self.packages_count = 0
+        self.server_host = None
+        self.relocation = relocation
 
 
 class TestMediaUpdateRepairsIt:

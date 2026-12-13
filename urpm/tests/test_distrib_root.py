@@ -244,3 +244,74 @@ class TestTheCommandsOfferIt:
 
         assert rc == 1
         assert seen['distrib'] == ARCHIVE
+
+
+class TestAnArchivedReleaseNeedsNoUrlFromTheOperator:
+    """The API's silence is ambiguous; the archive resolves it.
+
+    An empty answer is what a release not yet published looks like and
+    what an archived one looks like too.  Asking the archive roots
+    whether they serve the release settles it on evidence, and spares
+    the operator from going to find a URL that urpm-ng already knows.
+    """
+
+    @pytest.fixture
+    def archive_says_yes(self, monkeypatch):
+        from urpm.core import archive as archive_mod
+
+        probed: list = []
+
+        monkeypatch.setattr(archive_mod, "archive_roots",
+                            lambda: ("https://archive.example/pub/distrib",))
+
+        def serves(url, timeout=10):
+            probed.append(url)
+            return True
+
+        monkeypatch.setattr(archive_mod, "_serves", serves)
+        return probed
+
+    @pytest.fixture
+    def archive_says_no(self, monkeypatch):
+        from urpm.core import archive as archive_mod
+
+        monkeypatch.setattr(archive_mod, "archive_roots",
+                            lambda: ("https://archive.example/pub/distrib",))
+        monkeypatch.setattr(archive_mod, "_serves",
+                            lambda url, timeout=10: False)
+
+    @pytest.fixture
+    def empty_mirror_api(self, monkeypatch):
+        monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors",
+                            lambda *a, **kw: [])
+
+    def test_the_archive_becomes_the_server(self, db, empty_mirror_api,
+                                            archive_says_yes, reachable):
+        from urpm.cli.commands.server import autoconfig_servers
+
+        added = autoconfig_servers(db, "9", "x86_64", count=3)
+
+        assert len(added) == 1
+        assert added[0]["host"] == "archive.example"
+        assert added[0]["base_path"] == "/pub/distrib"
+
+    def test_the_question_asked_is_the_one_discovery_asks_next(
+            self, db, empty_mirror_api, archive_says_yes, reachable):
+        """``media.cfg`` and not the root: a 200 here guarantees the
+        discover step that follows will not 404."""
+        from urpm.cli.commands.server import autoconfig_servers
+
+        autoconfig_servers(db, "9", "x86_64", count=3)
+
+        assert archive_says_yes == [
+            "https://archive.example/pub/distrib/9/x86_64"
+            "/media/media_info/media.cfg"]
+
+    def test_a_release_not_published_yet_is_still_refused(
+            self, db, empty_mirror_api, archive_says_no, capsys):
+        """Nothing published and nothing archived: the operator is
+        early, and inventing servers would only move the failure."""
+        from urpm.cli.commands.server import autoconfig_servers
+
+        assert autoconfig_servers(db, "12", "x86_64", count=3) == []
+        assert db.list_servers() == []

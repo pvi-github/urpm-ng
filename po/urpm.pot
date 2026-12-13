@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: urpm-ng 0.9.14\n"
 "Report-Msgid-Bugs-To: i18n@mageia.org\n"
-"POT-Creation-Date: 2026-11-29 21:25+0100\n"
+"POT-Creation-Date: 2026-12-13 20:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "y"
 msgstr ""
 
-#: urpm/i18n.py:122 urpm/cli/commands/server.py:927
+#: urpm/i18n.py:122 urpm/cli/commands/server.py:940
 #: urpm/cli/helpers/orphans_triage.py:439
 msgid "yes"
 msgstr ""
@@ -2412,7 +2412,7 @@ msgstr ""
 #: urpm/cli/commands/distupgrade.py:568 urpm/cli/commands/distupgrade.py:793
 #: urpm/cli/commands/distupgrade.py:810 urpm/cli/commands/distupgrade.py:834
 #: urpm/cli/commands/system.py:720 urpm/cli/commands/system.py:776
-#: urpm/cli/commands/system.py:811 urpm/cli/commands/media.py:1902
+#: urpm/cli/commands/system.py:811 urpm/cli/commands/media.py:1938
 #: urpm/cli/commands/cleanup.py:288
 msgid ""
 "\n"
@@ -2480,7 +2480,7 @@ msgstr ""
 #: urpm/cli/commands/upgrade.py:340 urpm/cli/commands/distupgrade.py:796
 #: urpm/cli/commands/distupgrade.py:813 urpm/cli/commands/distupgrade.py:837
 #: urpm/cli/commands/system.py:723 urpm/cli/commands/system.py:779
-#: urpm/cli/commands/media.py:1899 urpm/cli/commands/server.py:928
+#: urpm/cli/commands/media.py:1935 urpm/cli/commands/server.py:941
 #: urpm/cli/commands/cleanup.py:285 urpm/cli/helpers/hold.py:125
 msgid "Aborted."
 msgstr ""
@@ -2527,9 +2527,9 @@ msgid "Install recommended packages? [Y/n] "
 msgstr ""
 
 #: urpm/cli/commands/install.py:689 urpm/cli/commands/install.py:702
-#: urpm/cli/commands/install.py:875 urpm/cli/commands/media.py:592
-#: urpm/cli/commands/media.py:1014 urpm/cli/commands/media.py:1214
-#: urpm/cli/commands/media.py:1246 urpm/cli/commands/media.py:2795
+#: urpm/cli/commands/install.py:875 urpm/cli/commands/media.py:619
+#: urpm/cli/commands/media.py:1041 urpm/cli/commands/media.py:1241
+#: urpm/cli/commands/media.py:1273 urpm/cli/commands/media.py:2831
 #: urpm/cli/commands/cache.py:106 urpm/cli/commands/history.py:298
 #: urpm/cli/commands/history.py:763 urpm/cli/commands/config.py:535
 #: urpm/cli/commands/peer.py:206 urpm/cli/commands/cleanup.py:1041
@@ -2605,9 +2605,9 @@ msgid ""
 "Proceed with installation? [y/N] "
 msgstr ""
 
-#: urpm/cli/commands/install.py:872 urpm/cli/commands/media.py:589
-#: urpm/cli/commands/media.py:1011 urpm/cli/commands/media.py:1217
-#: urpm/cli/commands/media.py:1249 urpm/cli/commands/media.py:2792
+#: urpm/cli/commands/install.py:872 urpm/cli/commands/media.py:616
+#: urpm/cli/commands/media.py:1038 urpm/cli/commands/media.py:1244
+#: urpm/cli/commands/media.py:1276 urpm/cli/commands/media.py:2828
 #: urpm/cli/commands/cache.py:103 urpm/cli/commands/cache.py:328
 #: urpm/cli/commands/history.py:295 urpm/cli/commands/history.py:760
 #: urpm/cli/commands/config.py:532 urpm/cli/commands/peer.py:203
@@ -2925,21 +2925,21 @@ msgstr[1] ""
 #: urpm/cli/commands/remove.py:240 urpm/cli/commands/history.py:319
 #: urpm/cli/commands/history.py:784 urpm/cli/commands/cleanup.py:343
 #: urpm/cli/commands/cleanup.py:591 urpm/cli/commands/cleanup.py:1112
-#: urpm/cli/commands/_install_pipeline.py:169
+#: urpm/cli/commands/_install_pipeline.py:185
 msgid "  RPM database is locked by another process."
 msgstr ""
 
 #: urpm/cli/commands/remove.py:241 urpm/cli/commands/history.py:320
 #: urpm/cli/commands/history.py:785 urpm/cli/commands/cleanup.py:344
 #: urpm/cli/commands/cleanup.py:592 urpm/cli/commands/cleanup.py:1113
-#: urpm/cli/commands/_install_pipeline.py:171
+#: urpm/cli/commands/_install_pipeline.py:187
 msgid "  Waiting for lock... (Ctrl+C to cancel)"
 msgstr ""
 
 #: urpm/cli/commands/remove.py:330 urpm/cli/commands/history.py:354
 #: urpm/cli/commands/history.py:546 urpm/cli/commands/history.py:819
 #: urpm/cli/commands/cleanup.py:376 urpm/cli/commands/cleanup.py:622
-#: urpm/cli/commands/cleanup.py:1150 urpm/cli/commands/_install_pipeline.py:209
+#: urpm/cli/commands/cleanup.py:1150 urpm/cli/commands/_install_pipeline.py:225
 msgid "done"
 msgstr ""
 
@@ -4163,7 +4163,7 @@ msgstr ""
 msgid "Group:"
 msgstr ""
 
-#: urpm/cli/commands/query.py:256 urpm/cli/commands/media.py:1964
+#: urpm/cli/commands/query.py:256 urpm/cli/commands/media.py:2000
 msgid "Summary:"
 msgstr ""
 
@@ -4238,7 +4238,7 @@ msgstr ""
 msgid "Changelog:"
 msgstr ""
 
-#: urpm/cli/commands/query.py:453 urpm/cli/commands/_install_pipeline.py:252
+#: urpm/cli/commands/query.py:453 urpm/cli/commands/_install_pipeline.py:268
 #, python-brace-format
 msgid "{count} package installed"
 msgid_plural "{count} packages installed"
@@ -4288,7 +4288,7 @@ msgstr ""
 msgid "No package provides '{capability}'"
 msgstr ""
 
-#: urpm/cli/commands/query.py:708 urpm/cli/commands/query.py:1038
+#: urpm/cli/commands/query.py:708 urpm/cli/commands/query.py:1062
 msgid "Installed:"
 msgstr ""
 
@@ -4296,309 +4296,325 @@ msgstr ""
 msgid "Available:"
 msgstr ""
 
-#: urpm/cli/commands/query.py:767
+#: urpm/cli/commands/query.py:773
 msgid "No media are enabled."
 msgstr ""
 
-#: urpm/cli/commands/query.py:773
+#: urpm/cli/commands/query.py:779
 #, python-brace-format
 msgid "None of the {total} enabled media has a file index on disk."
 msgstr ""
 
-#: urpm/cli/commands/query.py:777
+#: urpm/cli/commands/query.py:783
 #, python-brace-format
 msgid "{count} medium of {total} could not be searched:"
 msgid_plural "{count} media of {total} could not be searched:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/query.py:787
+#: urpm/cli/commands/query.py:794
 msgid "Run 'urpm media update' to fetch the missing file indexes."
 msgstr ""
 
-#: urpm/cli/commands/query.py:792
+#: urpm/cli/commands/query.py:799
 #, python-brace-format
 msgid "{count} medium of {total} carries no file: {names}"
 msgid_plural "{count} media of {total} carry no file: {names}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/query.py:798
+#: urpm/cli/commands/query.py:805
 msgid "Its tree holds no package, so there is nothing to fetch."
 msgid_plural "Their trees hold no package, so there is nothing to fetch."
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/query.py:943
+#: urpm/cli/commands/query.py:962
+msgid "publishes no file index"
+msgstr ""
+
+#: urpm/cli/commands/query.py:966
 msgid "file index not downloaded"
 msgstr ""
 
-#: urpm/cli/commands/query.py:947
+#: urpm/cli/commands/query.py:970
 #, python-brace-format
 msgid "file index unreadable ({reason})"
 msgstr ""
 
-#: urpm/cli/commands/query.py:973
+#: urpm/cli/commands/query.py:996
 #, python-brace-format
 msgid "No package contains '{pattern}'"
 msgstr ""
 
-#: urpm/cli/commands/query.py:1029
+#: urpm/cli/commands/query.py:1053
 #, python-brace-format
 msgid "({count} more)"
 msgstr ""
 
-#: urpm/cli/commands/query.py:1052
+#: urpm/cli/commands/query.py:1076
 msgid "Available (not installed):"
 msgstr ""
 
-#: urpm/cli/commands/query.py:1060
+#: urpm/cli/commands/query.py:1084
 #, python-brace-format
 msgid "{count} files hidden (use --show-all to see all)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:154 urpm/cli/commands/cache.py:145
+#: urpm/cli/commands/media.py:114
+#, python-brace-format
+msgid "Mageia {release} is archived, this medium now reads from {host}"
+msgstr ""
+
+#: urpm/cli/commands/media.py:117
+#, python-brace-format
+msgid ""
+"The mirror list for Mageia {release} was renewed, this medium now reads from "
+"{host}"
+msgstr ""
+
+#: urpm/cli/commands/media.py:181 urpm/cli/commands/cache.py:145
 #: urpm/cli/commands/appstream.py:91
 msgid "No media configured"
 msgstr ""
 
-#: urpm/cli/commands/media.py:162
+#: urpm/cli/commands/media.py:189
 msgid "No enabled media (use --all to see disabled)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:177 urpm/cli/commands/media.py:2336
+#: urpm/cli/commands/media.py:204 urpm/cli/commands/media.py:2372
 msgid "[x]"
 msgstr ""
 
-#: urpm/cli/commands/media.py:177
+#: urpm/cli/commands/media.py:204
 msgid "[D]"
 msgstr ""
 
-#: urpm/cli/commands/media.py:180
+#: urpm/cli/commands/media.py:207
 msgid "U"
 msgstr ""
 
-#: urpm/cli/commands/media.py:207
+#: urpm/cli/commands/media.py:234
 msgid "(no server)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:213
+#: urpm/cli/commands/media.py:240
 #, python-brace-format
 msgid "({n} disabled media hidden — use --all to see them)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:250
+#: urpm/cli/commands/media.py:277
 #, python-brace-format
 msgid "Release read from the URL: {identity}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:263
+#: urpm/cli/commands/media.py:290
 #, python-brace-format
 msgid "Using mirrorlist: {url}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:265
+#: urpm/cli/commands/media.py:292
 msgid "Either --mirrorlist or --release is required"
 msgstr ""
 
-#: urpm/cli/commands/media.py:266
+#: urpm/cli/commands/media.py:293
 msgid "Examples:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:267
+#: urpm/cli/commands/media.py:294
 msgid "  urpm init --release 10"
 msgstr ""
 
-#: urpm/cli/commands/media.py:268
+#: urpm/cli/commands/media.py:295
 msgid "  urpm init --release cauldron"
 msgstr ""
 
-#: urpm/cli/commands/media.py:269
+#: urpm/cli/commands/media.py:296
 msgid "  urpm init --release cauldron:11  (explicit numeric)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:270
+#: urpm/cli/commands/media.py:297
 msgid ""
 "  urpm init --mirrorlist 'https://mirrors.mageia.org/api/"
 "mageia.10.x86_64.list'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:295
+#: urpm/cli/commands/media.py:322
 msgid "Cannot determine Mageia version"
 msgstr ""
 
-#: urpm/cli/commands/media.py:296
+#: urpm/cli/commands/media.py:323
 msgid "Use --release to specify (e.g., --release 10 or --release cauldron)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:338
+#: urpm/cli/commands/media.py:365
 #, python-brace-format
 msgid "Target numeric version: {n} (explicit)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:346
+#: urpm/cli/commands/media.py:373
 #, python-brace-format
 msgid "Initializing urpm in {path}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:352
+#: urpm/cli/commands/media.py:379
 msgid "Preparing chroot filesystem..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:430
+#: urpm/cli/commands/media.py:457
 msgid "  Skipping mount operations (image chroot)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:433
+#: urpm/cli/commands/media.py:460
 msgid "  Filesystem has nodev - bind mounting /dev from host..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:435
+#: urpm/cli/commands/media.py:462
 msgid "  Bind mounting /dev from host..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:443 urpm/cli/commands/media.py:511
+#: urpm/cli/commands/media.py:470 urpm/cli/commands/media.py:538
 #, python-brace-format
 msgid "  (unmount with: umount {path})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:445
+#: urpm/cli/commands/media.py:472
 #, python-brace-format
 msgid "  Failed to mount /dev: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:447
+#: urpm/cli/commands/media.py:474
 msgid "  Falling back to creating device nodes..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:468
+#: urpm/cli/commands/media.py:495
 msgid "  /dev already mounted"
 msgstr ""
 
-#: urpm/cli/commands/media.py:505
+#: urpm/cli/commands/media.py:532
 msgid "  Mounting /proc..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:513
+#: urpm/cli/commands/media.py:540
 #, python-brace-format
 msgid "  Failed to mount /proc: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:515
+#: urpm/cli/commands/media.py:542
 msgid "  /proc already mounted"
 msgstr ""
 
-#: urpm/cli/commands/media.py:543
+#: urpm/cli/commands/media.py:570
 msgid "Initializing rpmdb..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:554
+#: urpm/cli/commands/media.py:581
 #, python-brace-format
 msgid "Failed to initialize rpmdb: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:558
+#: urpm/cli/commands/media.py:585
 msgid "Importing Mageia GPG key..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:572
+#: urpm/cli/commands/media.py:599
 #, python-brace-format
 msgid "  Imported key from {path}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:576
+#: urpm/cli/commands/media.py:603
 msgid "  Could not import GPG key (use --nosignature if needed)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:578
+#: urpm/cli/commands/media.py:605
 #, python-brace-format
 msgid "Initializing urpm for Mageia {version} ({arch})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:583
+#: urpm/cli/commands/media.py:610
 #, python-brace-format
 msgid "Warning: {count} media already configured"
 msgstr ""
 
-#: urpm/cli/commands/media.py:587
+#: urpm/cli/commands/media.py:614
 msgid "Continue and add more? [y/N] "
 msgstr ""
 
-#: urpm/cli/commands/media.py:604
+#: urpm/cli/commands/media.py:631
 msgid "No servers could be added"
 msgstr ""
 
-#: urpm/cli/commands/media.py:623
+#: urpm/cli/commands/media.py:650
 #, python-brace-format
 msgid "Target numeric version: {n} (probed from {url})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:627
+#: urpm/cli/commands/media.py:654
 msgid ""
 "Could not probe cauldron numeric — build/mkimage will fall back to /etc/"
 "mageia-release at read time.  Re-run with '--release cauldron:N' when online "
 "to set it explicitly."
 msgstr ""
 
-#: urpm/cli/commands/media.py:644
+#: urpm/cli/commands/media.py:671
 #, python-brace-format
 msgid ""
 "\n"
 "Discovering media for Mageia {version} ({arch})..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:666
+#: urpm/cli/commands/media.py:693
 #, python-brace-format
 msgid "  {name}: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:680
+#: urpm/cli/commands/media.py:707
 msgid "No media could be added"
 msgstr ""
 
-#: urpm/cli/commands/media.py:684
+#: urpm/cli/commands/media.py:711
 #, python-brace-format
 msgid "  {name} (id={id})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:687
+#: urpm/cli/commands/media.py:714
 #, python-brace-format
 msgid ""
 "\n"
 "Initialized with {servers} server(s) and {media} media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:702
+#: urpm/cli/commands/media.py:729
 #, python-brace-format
 msgid "  Mesh-linked {n} extra server↔media pairs."
 msgstr ""
 
-#: urpm/cli/commands/media.py:730
+#: urpm/cli/commands/media.py:757
 #, python-brace-format
 msgid ""
 "\n"
 "Syncing metadata for {n} enabled media..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:734
+#: urpm/cli/commands/media.py:761
 #, python-brace-format
 msgid "  Syncing {name}..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:740 urpm/cli/commands/mirror.py:438
+#: urpm/cli/commands/media.py:767 urpm/cli/commands/mirror.py:438
 #, python-brace-format
 msgid "{count} package"
 msgid_plural "{count} packages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/media.py:744 urpm/cli/commands/media.py:747
-#: urpm/cli/commands/media.py:2394 urpm/cli/commands/server.py:633
+#: urpm/cli/commands/media.py:771 urpm/cli/commands/media.py:774
+#: urpm/cli/commands/media.py:2430 urpm/cli/commands/server.py:633
 #, python-brace-format
 msgid "failed: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:784
+#: urpm/cli/commands/media.py:811
 #, python-brace-format
 msgid ""
 "\n"
@@ -4606,55 +4622,55 @@ msgid ""
 "no download)..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:819
+#: urpm/cli/commands/media.py:846
 #, python-brace-format
 msgid "{n}/{total} disabled media covered by at least one mirror"
 msgstr ""
 
-#: urpm/cli/commands/media.py:828
+#: urpm/cli/commands/media.py:855
 #, python-brace-format
 msgid "{name}: 404 on {srv} (kept for retry)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:834
+#: urpm/cli/commands/media.py:861
 #, python-brace-format
 msgid "{n} orphan media (no mirror hosts them):"
 msgid_plural "{n} orphan media (no mirror hosts them):"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/media.py:841
+#: urpm/cli/commands/media.py:868
 msgid ""
 "\n"
 "Done! You can now install packages."
 msgstr ""
 
-#: urpm/cli/commands/media.py:843
+#: urpm/cli/commands/media.py:870
 #, python-brace-format
 msgid ""
 "Example: urpm --urpm-root {root} --root {root} install basesystem-minimal"
 msgstr ""
 
-#: urpm/cli/commands/media.py:881
+#: urpm/cli/commands/media.py:908
 #, python-brace-format
 msgid "Error: could not parse URL: {url}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:897
+#: urpm/cli/commands/media.py:924
 #, python-brace-format
 msgid "Error: could not derive a name/short_name from URL: {url}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:900
+#: urpm/cli/commands/media.py:927
 msgid "Pass --name and --shortname explicitly to bypass the auto-generator."
 msgstr ""
 
-#: urpm/cli/commands/media.py:927
+#: urpm/cli/commands/media.py:954
 msgid ""
 "Error: SRPMS URLs point to source packages, not to installable binary media."
 msgstr ""
 
-#: urpm/cli/commands/media.py:930
+#: urpm/cli/commands/media.py:957
 msgid ""
 "SRPMS are used by tools like 'urpm build' to rebuild packages from source; "
 "they are not added as install media.  If you really need to track this tree "
@@ -4662,827 +4678,827 @@ msgid ""
 "short_name."
 msgstr ""
 
-#: urpm/cli/commands/media.py:936
+#: urpm/cli/commands/media.py:963
 msgid "Error: URL not recognized as official Mageia media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:937 urpm/cli/commands/media.py:1074
+#: urpm/cli/commands/media.py:964 urpm/cli/commands/media.py:1101
 msgid ""
 "For official media, URL must contain: .../version/arch/media/class/type/"
 msgstr ""
 
-#: urpm/cli/commands/media.py:938 urpm/cli/commands/media.py:1075
+#: urpm/cli/commands/media.py:965 urpm/cli/commands/media.py:1102
 msgid ""
 "For custom media, use: urpm media add --custom <url>\n"
 "  (--name and --shortname are optional; both are derived from\n"
 "  the URL when left out)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:964
+#: urpm/cli/commands/media.py:991
 msgid "Error: --allow-unsigned can only be used with custom media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:976
+#: urpm/cli/commands/media.py:1003
 #, python-brace-format
 msgid "Fetching GPG key from {url}/media_info/pubkey..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:981
+#: urpm/cli/commands/media.py:1008
 #, python-brace-format
 msgid "Error: could not fetch pubkey: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:985
+#: urpm/cli/commands/media.py:1012
 msgid "Error: no pubkey found at media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:990
+#: urpm/cli/commands/media.py:1017
 msgid "Error: could not parse pubkey"
 msgstr ""
 
-#: urpm/cli/commands/media.py:994 urpm/cli/commands/media.py:2776
+#: urpm/cli/commands/media.py:1021 urpm/cli/commands/media.py:2812
 #, python-brace-format
 msgid "  Key ID:      {keyid}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:998 urpm/cli/commands/media.py:2781
+#: urpm/cli/commands/media.py:1025 urpm/cli/commands/media.py:2817
 #, python-brace-format
 msgid "  Fingerprint: {fingerprint}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1000 urpm/cli/commands/media.py:2784
+#: urpm/cli/commands/media.py:1027 urpm/cli/commands/media.py:2820
 #, python-brace-format
 msgid "  User ID:     {uid}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1003 urpm/cli/commands/media.py:2787
+#: urpm/cli/commands/media.py:1030 urpm/cli/commands/media.py:2823
 #, python-brace-format
 msgid "  Key {keyid} already in keyring"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1009 urpm/cli/commands/media.py:2790
+#: urpm/cli/commands/media.py:1036 urpm/cli/commands/media.py:2826
 msgid ""
 "\n"
 "Import this key? [y/N] "
 msgstr ""
 
-#: urpm/cli/commands/media.py:1020 urpm/cli/commands/media.py:2799
+#: urpm/cli/commands/media.py:1047 urpm/cli/commands/media.py:2835
 #, python-brace-format
 msgid "  Key {keyid} imported"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1022 urpm/cli/commands/media.py:2801
+#: urpm/cli/commands/media.py:1049 urpm/cli/commands/media.py:2837
 msgid "  Failed to import key"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1039
+#: urpm/cli/commands/media.py:1066
 msgid ""
 "Error: media name {name!r} already taken by media #{id} ({existing}); pass a "
 "different --name"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1073
+#: urpm/cli/commands/media.py:1100
 msgid "Error: URL not recognized as a media tree."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1081
+#: urpm/cli/commands/media.py:1108
 #, python-brace-format
 msgid "Cannot determine {field} for this media — {exc}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1096
+#: urpm/cli/commands/media.py:1123
 #, python-brace-format
 msgid "  Created server '{name}' (id={id})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1099
+#: urpm/cli/commands/media.py:1126
 #, python-brace-format
 msgid "  Using existing server '{name}' (id={id})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1107
+#: urpm/cli/commands/media.py:1134
 msgid ""
 "Pass --name to choose a different display name, or remove the colliding "
 "media first."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1112
+#: urpm/cli/commands/media.py:1139
 #, python-brace-format
 msgid "  Created media '{name}' (id={id})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1115
+#: urpm/cli/commands/media.py:1142
 #, python-brace-format
 msgid "  Using existing media '{name}' (id={id})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1127
+#: urpm/cli/commands/media.py:1154
 #, python-brace-format
 msgid "  Media '{name}' re-enabled (was disabled)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1131
+#: urpm/cli/commands/media.py:1158
 #, python-brace-format
 msgid "  Linked server '{server}' -> media '{media}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1134
+#: urpm/cli/commands/media.py:1161
 #, python-brace-format
 msgid "  Link already exists: server '{server}' -> media '{media}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1142
+#: urpm/cli/commands/media.py:1169
 #, python-brace-format
 msgid "Added media '{name}' with new server"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1144
+#: urpm/cli/commands/media.py:1171
 #, python-brace-format
 msgid "Added media '{name}' to existing server"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1146
+#: urpm/cli/commands/media.py:1173
 #, python-brace-format
 msgid "Added new server for existing media '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1148
+#: urpm/cli/commands/media.py:1175
 #, python-brace-format
 msgid "Re-enabled existing media '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1150
+#: urpm/cli/commands/media.py:1177
 #, python-brace-format
 msgid "Linked existing server to existing media '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1199
+#: urpm/cli/commands/media.py:1226
 msgid ""
 "--all, --distupgraded and an explicit list of names are mutually exclusive"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1206
+#: urpm/cli/commands/media.py:1233
 msgid "No media to remove"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1210
+#: urpm/cli/commands/media.py:1237
 #, python-brace-format
 msgid "About to remove ALL {n} media sources"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1212 urpm/cli/commands/media.py:1244
+#: urpm/cli/commands/media.py:1239 urpm/cli/commands/media.py:1271
 msgid "Proceed? [y/N] "
 msgstr ""
 
-#: urpm/cli/commands/media.py:1231
+#: urpm/cli/commands/media.py:1258
 msgid "No distupgrade-migrated media to remove"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1236
+#: urpm/cli/commands/media.py:1263
 #, python-brace-format
 msgid "About to remove {n} distupgrade-migrated media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1242
+#: urpm/cli/commands/media.py:1269
 #, python-brace-format
 msgid "  (+ {n} more)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1255
+#: urpm/cli/commands/media.py:1282
 msgid ""
 "Missing media name; pass one or more names, or --all to remove everything, "
 "or --distupgraded to remove migrated media only"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1263 urpm/cli/commands/media.py:1298
-#: urpm/cli/commands/media.py:1476 urpm/cli/commands/media.py:2018
-#: urpm/cli/commands/media.py:2112 urpm/cli/commands/media.py:2246
+#: urpm/cli/commands/media.py:1290 urpm/cli/commands/media.py:1325
+#: urpm/cli/commands/media.py:1503 urpm/cli/commands/media.py:2054
+#: urpm/cli/commands/media.py:2148 urpm/cli/commands/media.py:2282
 #, python-brace-format
 msgid "Media '{name}' not found"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1267
+#: urpm/cli/commands/media.py:1294
 #, python-brace-format
 msgid "Removed media '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1280
+#: urpm/cli/commands/media.py:1307
 #, python-brace-format
 msgid "Removed orphan server '{name}' (no media left)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1301
+#: urpm/cli/commands/media.py:1328
 #, python-brace-format
 msgid "  Did you mean: {names}?"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1316
+#: urpm/cli/commands/media.py:1343
 #, python-brace-format
 msgid "Enabled media '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1330
+#: urpm/cli/commands/media.py:1357
 #, python-brace-format
 msgid "Disabled media '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1370
+#: urpm/cli/commands/media.py:1397
 #, python-brace-format
 msgid "Media update already in progress (PID {pid})."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1373
+#: urpm/cli/commands/media.py:1400
 msgid "Media update already in progress."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1374
+#: urpm/cli/commands/media.py:1401
 msgid "Waiting for lock... (Ctrl+C to cancel)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1385
+#: urpm/cli/commands/media.py:1412
 msgid "Database is busy. Another operation may be in progress."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1386
+#: urpm/cli/commands/media.py:1413
 msgid "Please retry in a few moments."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1445
+#: urpm/cli/commands/media.py:1472
 msgid "File index and application catalogue refreshing in the background."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1449
+#: urpm/cli/commands/media.py:1476
 msgid "Refreshing the file index..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1479
+#: urpm/cli/commands/media.py:1506
 #, python-brace-format
 msgid "Updating {name}..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1492 urpm/cli/commands/media.py:1594
+#: urpm/cli/commands/media.py:1519 urpm/cli/commands/media.py:1623
 msgid "up-to-date"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1502
+#: urpm/cli/commands/media.py:1529
 #, python-brace-format
 msgid "  {count} package"
 msgid_plural "  {count} packages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/media.py:1505
+#: urpm/cli/commands/media.py:1534
 msgid "Error"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1510
+#: urpm/cli/commands/media.py:1539
 msgid "Updating all media (parallel)..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1578
+#: urpm/cli/commands/media.py:1607
 #, python-brace-format
 msgid "ERROR - {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1600
+#: urpm/cli/commands/media.py:1630
 msgid "package"
 msgid_plural "packages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/media.py:1614 urpm/cli/commands/media.py:1616
-#: urpm/cli/commands/media.py:1618
+#: urpm/cli/commands/media.py:1650 urpm/cli/commands/media.py:1652
+#: urpm/cli/commands/media.py:1654
 msgid "Total"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1614
+#: urpm/cli/commands/media.py:1650
 #, python-brace-format
 msgid "packages from {count} media in {elapsed} ({errors} errors)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1616
+#: urpm/cli/commands/media.py:1652
 #, python-brace-format
 msgid "all {count} media up-to-date in {elapsed}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1618
+#: urpm/cli/commands/media.py:1654
 #, python-brace-format
 msgid "packages from {count} media in {elapsed}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1789 urpm/cli/commands/config.py:279
+#: urpm/cli/commands/media.py:1825 urpm/cli/commands/config.py:279
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1795
+#: urpm/cli/commands/media.py:1831
 #, python-brace-format
 msgid "Failed to parse {path}: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1799
+#: urpm/cli/commands/media.py:1835
 msgid "No media found in file"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1852
+#: urpm/cli/commands/media.py:1888
 msgid "Import from:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1853
+#: urpm/cli/commands/media.py:1889
 #, python-brace-format
 msgid "Found: {total} media ({direct} with URL, {mirrorlist} mirrorlist-based)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1856
+#: urpm/cli/commands/media.py:1892
 #, python-brace-format
 msgid "Cannot resolve version for {n} mirrorlist media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1857
+#: urpm/cli/commands/media.py:1893
 msgid "    Pass --release <version> so the target Mageia version is known."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1860
+#: urpm/cli/commands/media.py:1896
 msgid "Mirrorlist-based to add (server links via `urpm server autoconfig`):"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1870
+#: urpm/cli/commands/media.py:1906
 msgid "To add:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1880
+#: urpm/cli/commands/media.py:1916
 msgid "To replace:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1885
+#: urpm/cli/commands/media.py:1921
 msgid "Skipped (already exist):"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1890
+#: urpm/cli/commands/media.py:1926
 msgid ""
 "\n"
 "Nothing to import"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1897
+#: urpm/cli/commands/media.py:1933
 #, python-brace-format
 msgid "Import {count} media? [y/N] "
 msgstr ""
 
-#: urpm/cli/commands/media.py:1917
+#: urpm/cli/commands/media.py:1953
 msgid "Replaced:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1919 urpm/cli/commands/media.py:1928
-#: urpm/cli/commands/media.py:1961
+#: urpm/cli/commands/media.py:1955 urpm/cli/commands/media.py:1964
+#: urpm/cli/commands/media.py:1997
 msgid "Error:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1926
+#: urpm/cli/commands/media.py:1962
 msgid "Added:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1953
+#: urpm/cli/commands/media.py:1989
 msgid "Pending:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1955
+#: urpm/cli/commands/media.py:1991
 msgid "Already present:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1957
+#: urpm/cli/commands/media.py:1993
 msgid "Skipped:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1965
+#: urpm/cli/commands/media.py:2001
 #, python-brace-format
 msgid ""
 "{added} added, {mirrorlist} mirrorlist-based, {replaced} replaced, {errors} "
 "errors"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1972
+#: urpm/cli/commands/media.py:2008
 #, python-brace-format
 msgid ""
 "Next step: run 'urpm server autoconfig' to attach servers to the {n} "
 "mirrorlist-based media"
 msgstr ""
 
-#: urpm/cli/commands/media.py:1985
+#: urpm/cli/commands/media.py:2021
 #, python-brace-format
 msgid "Probing {count} servers..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:1997
+#: urpm/cli/commands/media.py:2033
 msgid ""
 "\n"
 "Run 'urpm media update' to fetch package lists"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2013
+#: urpm/cli/commands/media.py:2049
 msgid "Media name required"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2036
+#: urpm/cli/commands/media.py:2072
 #, python-brace-format
 msgid "Invalid replication policy: {policy}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2037
+#: urpm/cli/commands/media.py:2073
 msgid "Valid values: none, on_demand, seed"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2060 urpm/cli/commands/mirror.py:129
+#: urpm/cli/commands/media.py:2096 urpm/cli/commands/mirror.py:129
 #, python-brace-format
 msgid "Invalid size format: {size}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2072
+#: urpm/cli/commands/media.py:2108
 msgid "No changes specified"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2073
+#: urpm/cli/commands/media.py:2109
 msgid ""
 "Use --shared, --replication, --seeds, --quota, --retention or --priority"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2096
+#: urpm/cli/commands/media.py:2132
 #, python-brace-format
 msgid "Updated '{name}':"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2117
+#: urpm/cli/commands/media.py:2153
 #, python-brace-format
 msgid "Media '{name}' has replication_policy='{policy}', not 'seed'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2118
+#: urpm/cli/commands/media.py:2154
 msgid ""
 "Use: urpm media set <name> --replication=seed --seeds=INSTALL,CAT_PLASMA5,..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2150
+#: urpm/cli/commands/media.py:2186
 msgid "Invalid replication_seeds JSON in database"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2155
+#: urpm/cli/commands/media.py:2191
 #, python-brace-format
 msgid "Media: {name}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2156
+#: urpm/cli/commands/media.py:2192
 #, python-brace-format
 msgid "Sections: {sections}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2160
+#: urpm/cli/commands/media.py:2196
 #, python-brace-format
 msgid ""
 "\n"
 "rpmsrate-raw not found at {path}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2161 urpm/cli/commands/mirror.py:309
+#: urpm/cli/commands/media.py:2197 urpm/cli/commands/mirror.py:309
 msgid "Install the meta-task package to enable seed-based replication"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2169 urpm/cli/commands/mirror.py:316
+#: urpm/cli/commands/media.py:2205 urpm/cli/commands/mirror.py:316
 #, python-brace-format
 msgid "Error parsing rpmsrate-raw: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2183
+#: urpm/cli/commands/media.py:2219
 #, python-brace-format
 msgid "Packages from rpmsrate: {count}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2190
+#: urpm/cli/commands/media.py:2226
 #, python-brace-format
 msgid "Matching in this media: {count}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2194
+#: urpm/cli/commands/media.py:2230
 #, python-brace-format
 msgid "Installed size (seeds only): {size} GB"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2199
+#: urpm/cli/commands/media.py:2235
 #, python-brace-format
 msgid "{count} seeds not in media: {names}..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2201
+#: urpm/cli/commands/media.py:2237
 msgid ""
 "\n"
 "Collecting dependencies..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2210 urpm/cli/commands/mirror.py:348
+#: urpm/cli/commands/media.py:2246 urpm/cli/commands/mirror.py:348
 #, python-brace-format
 msgid "With dependencies: {count} packages"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2212
+#: urpm/cli/commands/media.py:2248
 #, python-brace-format
 msgid "Estimated download: ~{download} GB (installed: {installed:.1f} GB)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2216
+#: urpm/cli/commands/media.py:2252
 #, python-brace-format
 msgid "  - Seeds: {seeds}, Dependencies: {deps}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2219
+#: urpm/cli/commands/media.py:2255
 #, python-brace-format
 msgid "Not found: {count} ({names}...)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2222
+#: urpm/cli/commands/media.py:2258
 #, python-brace-format
 msgid "Dependency collection failed: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2228
+#: urpm/cli/commands/media.py:2264
 #, python-brace-format
 msgid "Example seed packages: {packages}..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2277
+#: urpm/cli/commands/media.py:2313
 #, python-brace-format
 msgid "Checking {count} servers..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2321
+#: urpm/cli/commands/media.py:2357
 #, python-brace-format
 msgid "Added: {names}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2323
+#: urpm/cli/commands/media.py:2359
 #, python-brace-format
 msgid "Removed: {names}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2325
+#: urpm/cli/commands/media.py:2361
 #, python-brace-format
 msgid "Skipped (media not available): {names}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2334
+#: urpm/cli/commands/media.py:2370
 #, python-brace-format
 msgid "Servers for '{name}':"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2336
+#: urpm/cli/commands/media.py:2372
 msgid "[ ]"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2339
+#: urpm/cli/commands/media.py:2375
 #, python-brace-format
 msgid "No servers linked to '{name}'"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2369
+#: urpm/cli/commands/media.py:2405
 #, python-brace-format
 msgid "Auto-configuring media for Mageia {release} ({arch})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2389
+#: urpm/cli/commands/media.py:2425
 msgid "Fetching mirrorlist..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2398
+#: urpm/cli/commands/media.py:2434
 msgid "no http/https mirrors found"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2403
+#: urpm/cli/commands/media.py:2439
 #, python-brace-format
 msgid "{count} http(s) mirror"
 msgid_plural "{count} http(s) mirrors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/media.py:2406
+#: urpm/cli/commands/media.py:2442
 msgid "Testing mirror latency..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2437
+#: urpm/cli/commands/media.py:2473
 msgid "all mirrors unreachable"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2444
+#: urpm/cli/commands/media.py:2480
 #, python-brace-format
 msgid "best: {latency:.0f}ms"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2488
+#: urpm/cli/commands/media.py:2524
 #, python-brace-format
 msgid "Failed to fetch catalogue: {error}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2494
+#: urpm/cli/commands/media.py:2530
 #, python-brace-format
 msgid "Dry run — would attach {n} media from {n_mirrors} mirror(s):"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2517
+#: urpm/cli/commands/media.py:2553
 #, python-brace-format
 msgid "  Skipping {url}: {exc}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2521
+#: urpm/cli/commands/media.py:2557
 #, python-brace-format
 msgid "  Skipping {url}: missing {field}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2527
+#: urpm/cli/commands/media.py:2563
 #, python-brace-format
 msgid "  Added server: {name} ({lat:.0f}ms)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2541
+#: urpm/cli/commands/media.py:2577
 #, python-brace-format
 msgid "Added {servers} server(s), {added} new media, {relinked} re-linked"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2544 urpm/cli/commands/media.py:2884
+#: urpm/cli/commands/media.py:2580 urpm/cli/commands/media.py:2920
 msgid "Run 'urpm media update' to sync metadata"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2623
+#: urpm/cli/commands/media.py:2659
 #, python-brace-format
 msgid "Fetching media.cfg from {url}..."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2635
+#: urpm/cli/commands/media.py:2671
 msgid "media.cfg has no version — cannot proceed"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2653
+#: urpm/cli/commands/media.py:2689
 msgid "No media found in media.cfg"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2661
+#: urpm/cli/commands/media.py:2697
 msgid "  Detected nonfree packages installed"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2663
+#: urpm/cli/commands/media.py:2699
 msgid "  Detected tainted packages installed"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2665
+#: urpm/cli/commands/media.py:2701
 msgid "  Detected 32-bit packages installed"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2683
+#: urpm/cli/commands/media.py:2719
 #, python-brace-format
 msgid ""
 "Warning: these media are for Mageia {repo_ver}, this system runs Mageia "
 "{local_ver}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2687
+#: urpm/cli/commands/media.py:2723
 msgid "  They will only be served to LAN peers, not used locally."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2691
+#: urpm/cli/commands/media.py:2727
 #, python-brace-format
 msgid "Found {n} media for {branch} {version} ({arch}):"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2709 urpm/cli/commands/server.py:40
-#: urpm/cli/commands/server.py:1012 urpm/cli/commands/cache.py:215
+#: urpm/cli/commands/media.py:2745 urpm/cli/commands/server.py:40
+#: urpm/cli/commands/server.py:1025 urpm/cli/commands/cache.py:215
 #: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:24
 msgid "enabled"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2709 urpm/cli/commands/server.py:42
-#: urpm/cli/commands/server.py:1014 urpm/cli/commands/cache.py:215
+#: urpm/cli/commands/media.py:2745 urpm/cli/commands/server.py:42
+#: urpm/cli/commands/server.py:1027 urpm/cli/commands/cache.py:215
 #: urpm/cli/commands/config.py:392 urpm/cli/commands/mirror.py:24
 msgid "disabled"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2719
+#: urpm/cli/commands/media.py:2755
 #, python-brace-format
 msgid "  ({n} source media hidden, use --sources to include)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2721
+#: urpm/cli/commands/media.py:2757
 #, python-brace-format
 msgid "  ({n} debug media hidden, use --debug to include)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2724
+#: urpm/cli/commands/media.py:2760
 msgid ""
 "\n"
 "Dry run — no changes made"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2749
+#: urpm/cli/commands/media.py:2785
 msgid "--import-keys: no enabled media to sample a pubkey from"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2758
+#: urpm/cli/commands/media.py:2794
 #, python-brace-format
 msgid "  {media}: could not fetch pubkey ({error})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2763
+#: urpm/cli/commands/media.py:2799
 #, python-brace-format
 msgid "  {media}: no pubkey published"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2768
+#: urpm/cli/commands/media.py:2804
 #, python-brace-format
 msgid "  {media}: could not parse pubkey"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2775
+#: urpm/cli/commands/media.py:2811
 #, python-brace-format
 msgid ""
 "\n"
 "Key advertised by {media}:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2832
+#: urpm/cli/commands/media.py:2868
 #, python-brace-format
 msgid "Cannot determine {field} for media — {exc}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2838
+#: urpm/cli/commands/media.py:2874
 #, python-brace-format
 msgid "  Server: {name} (new)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2840
+#: urpm/cli/commands/media.py:2876
 #, python-brace-format
 msgid "  Server: {name} (existing)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2876
+#: urpm/cli/commands/media.py:2912
 #, python-brace-format
 msgid "{count} additional server-media links (MD5 verified)"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2881
+#: urpm/cli/commands/media.py:2917
 #, python-brace-format
 msgid ""
 "\n"
 "{added} media added, {existed} already existed"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2922
+#: urpm/cli/commands/media.py:2958
 msgid "No disc is mounted."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2924
+#: urpm/cli/commands/media.py:2960
 msgid ""
 "Insert the disc. On a desktop session it is mounted for you; otherwise mount "
 "it yourself, then run this command again."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2940
+#: urpm/cli/commands/media.py:2976
 #, python-brace-format
 msgid "{path}: not a Mageia media disc ({reason})"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2944
+#: urpm/cli/commands/media.py:2980
 msgid "No mounted disc carries Mageia media."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2949
+#: urpm/cli/commands/media.py:2985
 msgid "Several media discs are mounted; add them one at a time:"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2955
+#: urpm/cli/commands/media.py:2991
 #, python-brace-format
 msgid "{label}, Mageia {version} {arch}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2960
+#: urpm/cli/commands/media.py:2996
 #, python-brace-format
 msgid "{name} at {path}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2965
+#: urpm/cli/commands/media.py:3001
 msgid "Nothing written (--dry-run)."
 msgstr ""
 
-#: urpm/cli/commands/media.py:2975
+#: urpm/cli/commands/media.py:3011
 #, python-brace-format
 msgid "{name} created, served by this disc"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2979
+#: urpm/cli/commands/media.py:3015
 #, python-brace-format
 msgid "{name} is now also served by this disc"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2982
+#: urpm/cli/commands/media.py:3018
 #, python-brace-format
 msgid "{name} skipped: {reason}"
 msgstr ""
 
-#: urpm/cli/commands/media.py:2988
+#: urpm/cli/commands/media.py:3024
 msgid "Run 'urpm media update' to read the metadata off the disc"
 msgstr ""
 
@@ -5494,11 +5510,11 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:970
+#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:983
 msgid "Protocol"
 msgstr ""
 
-#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:971
+#: urpm/cli/commands/server.py:28 urpm/cli/commands/server.py:984
 msgid "Host"
 msgstr ""
 
@@ -5519,7 +5535,7 @@ msgid "Lat"
 msgstr ""
 
 #: urpm/cli/commands/server.py:31 urpm/cli/commands/server.py:446
-#: urpm/cli/commands/server.py:1012 urpm/cli/commands/server.py:1014
+#: urpm/cli/commands/server.py:1025 urpm/cli/commands/server.py:1027
 #: urpm/cli/commands/history.py:182 urpm/cli/commands/peer.py:67
 msgid "Status"
 msgstr ""
@@ -5581,7 +5597,7 @@ msgstr ""
 msgid "Failed to add server: {error}"
 msgstr ""
 
-#: urpm/cli/commands/server.py:175 urpm/cli/commands/server.py:868
+#: urpm/cli/commands/server.py:175 urpm/cli/commands/server.py:881
 #, python-brace-format
 msgid "Scanning {count} media..."
 msgid_plural "Scanning {count} media..."
@@ -5766,206 +5782,210 @@ msgstr ""
 msgid "empty"
 msgstr ""
 
-#: urpm/cli/commands/server.py:644
-msgid ""
-"The mirror API lists no mirror for this release.  That is what a release not "
-"yet published looks like, and what an archived one looks like too."
-msgstr ""
-
 #: urpm/cli/commands/server.py:648
-msgid ""
-"An archived release is still served from the archive trees: give one as a "
-"whole with --distrib, as in 'urpm init --release 9 --distrib https://"
-"<mirror>/<archive>/distrib/9/x86_64'."
+#, python-brace-format
+msgid "Mageia {version} is archived, using the archive tree at {url}"
 msgstr ""
 
-#: urpm/cli/commands/server.py:654
+#: urpm/cli/commands/server.py:658
+msgid ""
+"The mirror API lists no mirror for this release, and no archive serves it "
+"either.  That is what a release not yet published looks like."
+msgstr ""
+
+#: urpm/cli/commands/server.py:662
+msgid ""
+"A tree of your own is given as a whole with --distrib, as in 'urpm init --"
+"release 9 --distrib https://<mirror>/<archive>/distrib/9/x86_64'."
+msgstr ""
+
+#: urpm/cli/commands/server.py:667
 #, python-brace-format
 msgid "{count} mirror"
 msgid_plural "{count} mirrors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/server.py:706
+#: urpm/cli/commands/server.py:719
 msgid "No new servers to add"
 msgstr ""
 
-#: urpm/cli/commands/server.py:708
+#: urpm/cli/commands/server.py:721
 #, python-brace-format
 msgid "({count} already configured or duplicates)"
 msgstr ""
 
-#: urpm/cli/commands/server.py:713
+#: urpm/cli/commands/server.py:726
 #, python-brace-format
 msgid "Testing latency to {count} candidates..."
 msgstr ""
 
-#: urpm/cli/commands/server.py:736
+#: urpm/cli/commands/server.py:749
 #, python-brace-format
 msgid "{count} reachable"
 msgstr ""
 
-#: urpm/cli/commands/server.py:739
+#: urpm/cli/commands/server.py:752
 msgid "No reachable mirrors found"
 msgstr ""
 
-#: urpm/cli/commands/server.py:744
+#: urpm/cli/commands/server.py:757
 #, python-brace-format
 msgid "Probed: {url}"
 msgstr ""
 
-#: urpm/cli/commands/server.py:791
+#: urpm/cli/commands/server.py:804
 #, python-brace-format
 msgid "Added: {name} ({latency}ms)"
 msgstr ""
 
-#: urpm/cli/commands/server.py:805
+#: urpm/cli/commands/server.py:818
 #, python-brace-format
 msgid "Failed to add {name}: {error}"
 msgstr ""
 
-#: urpm/cli/commands/server.py:839
+#: urpm/cli/commands/server.py:852
 msgid "Cannot detect Mageia version from /etc/os-release"
 msgstr ""
 
-#: urpm/cli/commands/server.py:840
+#: urpm/cli/commands/server.py:853
 msgid "Use --release to specify manually (e.g., --release 9)"
 msgstr ""
 
-#: urpm/cli/commands/server.py:853
+#: urpm/cli/commands/server.py:866
 #, python-brace-format
 msgid "Would add {count} server:"
 msgid_plural "Would add {count} servers:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/server.py:866
+#: urpm/cli/commands/server.py:879
 msgid ""
 "\n"
 "No media to scan"
 msgstr ""
 
-#: urpm/cli/commands/server.py:871
+#: urpm/cli/commands/server.py:884
 #, python-brace-format
 msgid "{count} links created"
 msgstr ""
 
-#: urpm/cli/commands/server.py:876
+#: urpm/cli/commands/server.py:889
 #, python-brace-format
 msgid "Added {added} server, now have {total} enabled"
 msgid_plural "Added {added} servers, now have {total} enabled"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/server.py:899 urpm/cli/commands/server.py:966
-#: urpm/cli/commands/server.py:1058
+#: urpm/cli/commands/server.py:912 urpm/cli/commands/server.py:979
+#: urpm/cli/commands/server.py:1071
 #, python-brace-format
 msgid "Error: server '{name}' not found"
 msgstr ""
 
-#: urpm/cli/commands/server.py:904 urpm/cli/commands/server.py:1063
+#: urpm/cli/commands/server.py:917 urpm/cli/commands/server.py:1076
 #, python-brace-format
 msgid "Server '{name}' is not blacklisted."
 msgstr ""
 
-#: urpm/cli/commands/server.py:912
+#: urpm/cli/commands/server.py:925
 msgid "⚠ You are about to re-enable a BLACKLISTED server."
 msgstr ""
 
-#: urpm/cli/commands/server.py:913
+#: urpm/cli/commands/server.py:926
 msgid "  Server:  "
 msgstr ""
 
-#: urpm/cli/commands/server.py:914
+#: urpm/cli/commands/server.py:927
 msgid "  Reason:  "
 msgstr ""
 
-#: urpm/cli/commands/server.py:915
+#: urpm/cli/commands/server.py:928
 msgid "  Since:   "
 msgstr ""
 
-#: urpm/cli/commands/server.py:917
+#: urpm/cli/commands/server.py:930
 msgid ""
 "\n"
 "  Re-enabling means you have manually verified the media"
 msgstr ""
 
-#: urpm/cli/commands/server.py:920
+#: urpm/cli/commands/server.py:933
 msgid "  integrity (GPG keys, mirror source authenticity)."
 msgstr ""
 
-#: urpm/cli/commands/server.py:926
+#: urpm/cli/commands/server.py:939
 msgid "Type 'yes' to confirm reactivation: "
 msgstr ""
 
-#: urpm/cli/commands/server.py:943
+#: urpm/cli/commands/server.py:956
 #, python-brace-format
 msgid "Server '{name}' is no longer blacklisted."
 msgstr ""
 
-#: urpm/cli/commands/server.py:948
+#: urpm/cli/commands/server.py:961
 #, python-brace-format
 msgid "Server '{name}' was no longer blacklisted (cleared concurrently)."
 msgstr ""
 
-#: urpm/cli/commands/server.py:972
+#: urpm/cli/commands/server.py:985
 msgid "Path"
 msgstr ""
 
-#: urpm/cli/commands/server.py:978
+#: urpm/cli/commands/server.py:991
 msgid "  Security blacklist: ACTIVE"
 msgstr ""
 
-#: urpm/cli/commands/server.py:979
+#: urpm/cli/commands/server.py:992
 msgid "    Reason: "
 msgstr ""
 
-#: urpm/cli/commands/server.py:981
+#: urpm/cli/commands/server.py:994
 msgid "    Since:  "
 msgstr ""
 
-#: urpm/cli/commands/server.py:986
+#: urpm/cli/commands/server.py:999
 msgid "    Ack'd:  "
 msgstr ""
 
-#: urpm/cli/commands/server.py:987
+#: urpm/cli/commands/server.py:1000
 msgid " (persistent reminder silenced)"
 msgstr ""
 
-#: urpm/cli/commands/server.py:990
+#: urpm/cli/commands/server.py:1003
 #, python-brace-format
 msgid ""
 "    Run 'urpm server ack-blacklist {name}' to silence the reminder while you "
 "investigate."
 msgstr ""
 
-#: urpm/cli/commands/server.py:993
+#: urpm/cli/commands/server.py:1006
 #, python-brace-format
 msgid ""
 "    Run 'urpm server unblacklist {name}' after manual verification to re-"
 "enable."
 msgstr ""
 
-#: urpm/cli/commands/server.py:1004
+#: urpm/cli/commands/server.py:1017
 msgid "  Compromise history (signature failures):"
 msgstr ""
 
-#: urpm/cli/commands/server.py:1023
+#: urpm/cli/commands/server.py:1036
 msgid "Reputation"
 msgstr ""
 
-#: urpm/cli/commands/server.py:1027
+#: urpm/cli/commands/server.py:1040
 msgid ""
 "\n"
 "Recent failures (last 24h):"
 msgstr ""
 
-#: urpm/cli/commands/server.py:1068
+#: urpm/cli/commands/server.py:1081
 #, python-brace-format
 msgid "Server '{name}' was already acknowledged."
 msgstr ""
 
-#: urpm/cli/commands/server.py:1074
+#: urpm/cli/commands/server.py:1087
 #, python-brace-format
 msgid ""
 "Acknowledged blacklist of '{name}'.  The persistent reminder is now "
@@ -7733,7 +7753,7 @@ msgid ""
 msgstr ""
 
 #: urpm/cli/commands/cleanup.py:322 urpm/cli/commands/cleanup.py:577
-#: urpm/cli/commands/cleanup.py:1057 urpm/cli/commands/_install_pipeline.py:151
+#: urpm/cli/commands/cleanup.py:1057 urpm/cli/commands/_install_pipeline.py:163
 msgid ""
 "\n"
 "\n"
@@ -7741,7 +7761,7 @@ msgid ""
 msgstr ""
 
 #: urpm/cli/commands/cleanup.py:328 urpm/cli/commands/cleanup.py:583
-#: urpm/cli/commands/cleanup.py:1063 urpm/cli/commands/_install_pipeline.py:156
+#: urpm/cli/commands/cleanup.py:1063 urpm/cli/commands/_install_pipeline.py:172
 msgid ""
 "\n"
 "\n"
@@ -8796,7 +8816,7 @@ msgstr ""
 msgid "Unknown appstream command: {command}"
 msgstr ""
 
-#: urpm/cli/commands/_install_pipeline.py:218
+#: urpm/cli/commands/_install_pipeline.py:234
 #, python-brace-format
 msgid "{count} package could not be installed due to verification errors:"
 msgid_plural ""
@@ -8804,7 +8824,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/_install_pipeline.py:224
+#: urpm/cli/commands/_install_pipeline.py:240
 #, python-brace-format
 msgid "{count} package could not be upgraded due to verification errors:"
 msgid_plural ""
@@ -8812,32 +8832,37 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/_install_pipeline.py:232
+#: urpm/cli/commands/_install_pipeline.py:248
 msgid "These packages will be retried on the next update."
 msgstr ""
 
-#: urpm/cli/commands/_install_pipeline.py:236
+#: urpm/cli/commands/_install_pipeline.py:252
 msgid "Operation interrupted"
 msgstr ""
 
-#: urpm/cli/commands/_install_pipeline.py:242
+#: urpm/cli/commands/_install_pipeline.py:258
 msgid "Installation failed:"
 msgstr ""
 
-#: urpm/cli/commands/_install_pipeline.py:242
+#: urpm/cli/commands/_install_pipeline.py:258
 msgid "Upgrade failed:"
 msgstr ""
 
-#: urpm/cli/commands/_install_pipeline.py:258
+#: urpm/cli/commands/_install_pipeline.py:274
 #, python-brace-format
 msgid "{count} package upgraded"
 msgid_plural "{count} packages upgraded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/commands/_install_pipeline.py:319
+#: urpm/cli/commands/_install_pipeline.py:336
 #, python-brace-format
 msgid "Post-operation rules could not be evaluated: {error}"
+msgstr ""
+
+#: urpm/cli/commands/_install_pipeline.py:373
+#, python-brace-format
+msgid "The operation went through; reporting it did not: {error}"
 msgstr ""
 
 #: urpm/cli/helpers/audit_report.py:83
@@ -9497,56 +9522,75 @@ msgid ""
 "distupgrade --abort`."
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:119
+#: urpm/cli/helpers/hook_report.py:176
 #, python-brace-format
 msgid "{n} action will run once this command has finished:"
 msgid_plural "{n} actions will run once this command has finished:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:157
+#: urpm/cli/helpers/hook_report.py:204
+msgid ""
+"urpm-ng was replaced while this operation ran, so this rule could not be "
+"told which command it was:"
+msgid_plural ""
+"urpm-ng was replaced while this operation ran, so these rules could not be "
+"told which command it was:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: urpm/cli/helpers/hook_report.py:209
+#, python-brace-format
+msgid "{rule}: reported, {action} not carried out"
+msgstr ""
+
+#: urpm/cli/helpers/hook_report.py:213
+msgid "Run the command again to have them evaluated in full."
+msgstr ""
+
+#: urpm/cli/helpers/hook_report.py:248
 #, python-brace-format
 msgid "This service is running replaced code: {services}"
 msgid_plural "These services are running replaced code: {services}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:161
+#: urpm/cli/helpers/hook_report.py:252
 msgid "Restart it when convenient:"
 msgid_plural "Restart them when convenient:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:178
+#: urpm/cli/helpers/hook_report.py:269
 #, python-brace-format
 msgid "Rule {rule} asked for a restart without naming a service"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:199
+#: urpm/cli/helpers/hook_report.py:296
 #, python-brace-format
 msgid "Could not move urpmi's media to Mageia {tgt}: {reason}"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:206
+#: urpm/cli/helpers/hook_report.py:303
 #, python-brace-format
 msgid "urpmi: {n} medium URL moved to Mageia {tgt}"
 msgid_plural "urpmi: {n} media URLs moved to Mageia {tgt}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:212
+#: urpm/cli/helpers/hook_report.py:309
 #, python-brace-format
 msgid "urpmi's previous configuration kept as {path}"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:219
+#: urpm/cli/helpers/hook_report.py:316
 #, python-brace-format
 msgid "{n} entry still names Mageia {src} and was left alone:"
 msgid_plural "{n} entries still name Mageia {src} and were left alone:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:231
+#: urpm/cli/helpers/hook_report.py:328
 #, python-brace-format
 msgid "{n} medium has nothing published for Mageia {tgt} and was disabled:"
 msgid_plural ""
@@ -9554,40 +9598,40 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:244
+#: urpm/cli/helpers/hook_report.py:341
 #, python-brace-format
 msgid "{n} local medium now points at a path that is not there:"
 msgid_plural "{n} local media now point at paths that are not there:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: urpm/cli/helpers/hook_report.py:250
+#: urpm/cli/helpers/hook_report.py:347
 msgid ""
 "A disc medium only needs its disc mounted; otherwise the path is to be "
 "corrected by hand."
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:263
+#: urpm/cli/helpers/hook_report.py:363
 #, python-brace-format
 msgid "not restarting {service} (context = distupgrade)"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:268
+#: urpm/cli/helpers/hook_report.py:368
 #, python-brace-format
 msgid "{service} restarted"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:272
+#: urpm/cli/helpers/hook_report.py:372
 #, python-brace-format
 msgid "{service} was not running, left alone"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:277
+#: urpm/cli/helpers/hook_report.py:377
 #, python-brace-format
 msgid "Cannot restart {service}: no service command on this system"
 msgstr ""
 
-#: urpm/cli/helpers/hook_report.py:281
+#: urpm/cli/helpers/hook_report.py:381
 #, python-brace-format
 msgid "Could not restart {service}, try: service {service} restart"
 msgstr ""

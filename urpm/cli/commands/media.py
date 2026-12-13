@@ -92,6 +92,33 @@ def _probe_cauldron_numeric(base_url: str, timeout: int = 5) -> str:
     return ""
 
 
+def _relocation_lines(relocation) -> list:
+    """Say that a medium had to be pointed somewhere else to work.
+
+    Empty for the ordinary sync, which is every sync but the one
+    following a release's move: the lines exist to explain a host that
+    suddenly changed, not to narrate a mechanism.
+
+    The wording is here rather than in :mod:`urpm.core.archive` because
+    this is where the translations are.  Two cases, and the difference
+    matters to whoever reads it: an archived release is a permanent
+    state of the distribution, where a renewed mirror list only says
+    our own copy had aged.
+    """
+    if relocation is None:
+        return []
+    from .. import colors
+    host = _shorten_host(relocation.host)
+    if relocation.kind == "archived":
+        return ["    " + colors.warning(_(
+            "Mageia {release} is archived, this medium now reads from {host}"
+        ).format(release=relocation.release, host=host))]
+    return ["    " + colors.dim(_(
+        "The mirror list for Mageia {release} was renewed, this medium now "
+        "reads from {host}"
+    ).format(release=relocation.release, host=host))]
+
+
 def _shorten_host(host: str) -> str:
     """Trim ``www.``, ``ftp.`` and other noise for compact display.
 
@@ -1500,6 +1527,8 @@ def _do_media_update(args, db: 'PackageDatabase', sync_lock) -> int:
                                    limit_to={media['id']})
             else:
                 print(colors.success(ngettext("  {count} package", "  {count} packages", result.packages_count).format(count=result.packages_count)))
+            for line in _relocation_lines(result.relocation):
+                print(line)
             return 0
         else:
             print("  " + colors.error(_("Error")) + ": " + str(result.error))
@@ -1593,12 +1622,19 @@ def _do_media_update(args, db: 'PackageDatabase', sync_lock) -> int:
                 print("  " + colors.info(name) + ": "
                       + colors.dim(_("up-to-date")) + host_suffix)
                 skipped_count += 1
-                continue
-            count = result.packages_count
-            count_str = colors.success(str(count)) if count > 0 else str(count)
-            print("  " + colors.info(name) + ": " + count_str + " "
-                  + ngettext("package", "packages", count) + host_suffix)
-            total_packages += count
+            else:
+                count = result.packages_count
+                count_str = (colors.success(str(count)) if count > 0
+                             else str(count))
+                print("  " + colors.info(name) + ": " + count_str + " "
+                      + ngettext("package", "packages", count) + host_suffix)
+                total_packages += count
+
+            # Said after the result rather than instead of it: the
+            # medium works, and this explains why it is suddenly
+            # served by somewhere else.
+            for line in _relocation_lines(result.relocation):
+                print(line)
 
         # The sweep for an index that is missing from disk runs either
         # way: that is the whole repair, and ``defer_tail`` is False

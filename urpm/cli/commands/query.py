@@ -728,7 +728,8 @@ def cmd_whatprovides(args, db: 'PackageDatabase') -> int:
 
 
 def _report_media_gaps(unsearched: list, empty: list, enabled_count: int,
-                       found_something: bool) -> None:
+                       found_something: bool,
+                       nothing_to_fetch: frozenset = frozenset()) -> None:
     """Say which enabled media did not contribute to the answer, and why.
 
     ``urpm f`` answers from the ``files.xml.lzma`` files already on
@@ -760,6 +761,11 @@ def _report_media_gaps(unsearched: list, empty: list, enabled_count: int,
     :param enabled_count: how many enabled media were considered, so
         the report can distinguish *some* of them from *all* of them.
     :param found_something: whether the search produced any match.
+    :param nothing_to_fetch: names, among *unsearched*, that an update
+        cannot help: a medium that publishes no file index at all has
+        nothing waiting on a mirror.  Naming it still matters, since
+        the search did not cover it, but sending the operator to
+        ``urpm media update`` for it does not.
     """
     from .. import colors
 
@@ -783,9 +789,10 @@ def _report_media_gaps(unsearched: list, empty: list, enabled_count: int,
                 print(f"  {colors.cyan(name.ljust(width))}  "
                       f"{colors.dim(reason)}")
 
-        print(colors.dim(_(
-            "Run 'urpm media update' to fetch the missing file indexes."
-        )))
+        if any(name not in nothing_to_fetch for name, _reason in unsearched):
+            print(colors.dim(_(
+                "Run 'urpm media update' to fetch the missing file indexes."
+            )))
 
     if empty and not found_something:
         print("\n" + colors.dim(ngettext(
@@ -831,6 +838,10 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
     enabled_count = 0
     unsearched = []
     empty_media = []
+    # Of the unsearched ones, those an update cannot help: the advice
+    # is worth printing only when something is really waiting to be
+    # fetched.
+    nothing_to_fetch = set()
 
     # Search in installed packages via rpm.  Three regimes, each with
     # the cheapest available path:
@@ -918,7 +929,7 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
     if search_available or search_both:
         from ...core.config import get_base_dir, get_media_local_path
         from ...core.files_xml import FILES_XML_STUB_SIZE, iter_file_matches
-        from ...core.sync import FILES_XML_PATH
+        from ...core.sync import FILES_XML_PATH, publishes_file_index
 
         import os
 
@@ -940,7 +951,19 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
                 with open(files_xml, 'rb') as fh:
                     size = os.fstat(fh.fileno()).st_size
             except FileNotFoundError:
-                unsearched.append((media['name'], _("file index not downloaded")))
+                # Two opposite meanings for one absent file, told apart
+                # by what the medium's own ``MD5SUM`` advertises: an
+                # index we have not fetched, which an update brings,
+                # or no index at all, where an update is a wild goose
+                # chase.  A medium built by hand often has none.
+                if publishes_file_index(
+                        get_media_local_path(media, base_dir)) is False:
+                    unsearched.append((media['name'],
+                                       _("publishes no file index")))
+                    nothing_to_fetch.add(media['name'])
+                else:
+                    unsearched.append((media['name'],
+                                       _("file index not downloaded")))
                 continue
             except OSError as exc:
                 unsearched.append((media['name'], _(
@@ -973,7 +996,8 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
         print(_("No package contains '{pattern}'").format(pattern=pattern))
         if search_available or search_both:
             _report_media_gaps(unsearched, empty_media, enabled_count,
-                               found_something=False)
+                               found_something=False,
+                               nothing_to_fetch=frozenset(nothing_to_fetch))
         return 1
 
     # Helper to highlight pattern in file path (green)
@@ -1061,7 +1085,8 @@ def cmd_find(args, db: 'PackageDatabase') -> int:
 
     if search_available or search_both:
         _report_media_gaps(unsearched, empty_media, enabled_count,
-                           found_something=True)
+                           found_something=True,
+                           nothing_to_fetch=frozenset(nothing_to_fetch))
 
     return 0
 
