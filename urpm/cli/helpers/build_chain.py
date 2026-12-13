@@ -379,21 +379,30 @@ def _rollback_to(container: "Container", cid: str, baseline_id: int) -> bool:
 def _add_produced_media_if_missing(container: "Container", cid: str) -> None:
     """Ensure the local ``produced-rpms`` media exists in the container.
 
-    Idempotent — safe to call every time we publish a new artefact.
-    ``urpm media add`` on an already-registered media is a no-op
-    that returns a non-zero exit code but does not disturb the DB,
-    which is why we don't return the result.
+    Idempotent — safe to call every time we publish a new artefact:
+    adding it a second time reuses the server, the media and the link
+    already there, and succeeds.
+
+    It used to pass the name twice as bare arguments, where ``media
+    add`` takes a single positional, the URL.  Three positionals for
+    one: argparse answered « unrecognized arguments » and exited
+    before doing anything, every time, so the media was never created.
+    The RPMs were still copied into its directory and the refresh that
+    follows failed on a media that did not exist, which is how a chain
+    build could not see the package the step before it had just
+    produced.
     """
     container.exec(cid, ['mkdir', '-p', PRODUCED_MEDIA_DIR])
     # ``--custom`` because ``file:///…`` is not an official Mageia
     # URL; ``--allow-unsigned`` because the RPMs we just built are
     # not signed (this is a local scratchpad, not a distribution
-    # channel).
+    # channel); ``--auto`` because nobody is at the keyboard.
     container.exec(cid, [
-        'urpm', 'media', 'add', '--custom',
-        PRODUCED_MEDIA_NAME, PRODUCED_MEDIA_NAME,
-        f'file://{PRODUCED_MEDIA_DIR}',
+        'urpm', 'media', 'add', '--custom', '--auto',
+        '--name', PRODUCED_MEDIA_NAME,
+        '--shortname', PRODUCED_MEDIA_NAME,
         '--allow-unsigned',
+        f'file://{PRODUCED_MEDIA_DIR}',
     ])
 
 
