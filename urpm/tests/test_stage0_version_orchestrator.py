@@ -121,6 +121,17 @@ class TestRunStage0:
         monkeypatch.setattr(
             "urpm.core.distupgrade.orchestrator.run_phase_a_refresh",
             lambda db: [])
+
+        # And the gate that reads the machine rather than the code: it
+        # refuses a distupgrade when a load-bearing package was
+        # installed since the last boot, so leaving it live made these
+        # tests pass or fail according to whether whoever ran them had
+        # rebooted.  The cases that want the refusal restore it, and
+        # :func:`~urpm.core.distupgrade.checks.check_pending_reboot`
+        # carries its own seams for testing the refusal itself.
+        monkeypatch.setattr(
+            "urpm.core.distupgrade.orchestrator.check_pending_reboot",
+            lambda: None)
         return state_db, tmp_path
 
     def test_happy_path_dry_run(self, tmp_path, monkeypatch):
