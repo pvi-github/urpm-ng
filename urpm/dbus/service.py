@@ -24,10 +24,13 @@ import sys
 import threading
 import time
 import uuid
-from pathlib import Path
 from typing import Optional
 
 from ..core.hooks import Operation
+from ..core.mixed_code import (
+    call_with_known_arguments, code_fingerprint, method_of,
+    reported_instead_of_acted,
+)
 from ..core.progress_scale import (
     PERCENTAGE_UNKNOWN, ProgressScale, item_percentage,
 )
@@ -45,10 +48,6 @@ INTERFACE_NAME = "org.mageia.Urpm.v1"
 ERROR_DISTUPGRADE_IN_PROGRESS = "org.mageia.Urpm.v1.Error.DistupgradeInProgress"
 ERROR_GENERIC = "org.mageia.Urpm.v1.Error"
 
-#: Root of the Python code this process runs, used to notice that a
-#: transaction has replaced it.
-_CODE_ROOT = Path(__file__).resolve().parent.parent
-
 #: Floor between two progress signals that say the same thing. Ten a
 #: second is what a download naturally produces and it reads as smooth;
 #: rpm's per-cpio-block callbacks reached three thousand a second.
@@ -63,25 +62,6 @@ STOP_QUIET_SECONDS = 3
 #: Ceiling on that waiting, so a client that keeps calling cannot keep
 #: us running the code a transaction has just replaced.
 STOP_MAX_SECONDS = 30
-
-
-def _code_fingerprint(root: Path = _CODE_ROOT) -> frozenset:
-    """Fingerprint the service's own code as it currently sits on disk.
-
-    Answers exactly one question: has the code this process is running
-    been replaced underneath it? Size and mtime rather than a hash,
-    because the answer is wanted after every transaction and has to stay
-    cheap. A file that cannot be stat'ed is simply left out; it will
-    read as a change next time, which is the safe direction.
-    """
-    prints = set()
-    for path in root.rglob('*.py'):
-        try:
-            stat = path.stat()
-        except OSError:
-            continue
-        prints.add((str(path), stat.st_mtime_ns, stat.st_size))
-    return frozenset(prints)
 
 
 class DistupgradeInProgressError(Exception):
@@ -152,7 +132,7 @@ class UrpmDBusService:
         self._lock = threading.Lock()
         # Snapshot taken before serving anything, so a later comparison
         # says whether a transaction has replaced us mid-flight.
-        self._code_at_startup = _code_fingerprint()
+        self._code_at_startup = code_fingerprint()
         self._last_progress = None
         self._last_progress_at = 0.0
 
@@ -256,12 +236,23 @@ class UrpmDBusService:
             recorded must not be reported as failed over a hook.
         """
         try:
-            triggered = self._ops.hooks_triggered_by(transaction_id,
-                                                      operation)
+            decide = method_of(self._ops, "hooks_triggered_by")
+            if decide is None:
+                return [], []
+            # A daemon is the process most likely to hold code older
+            # than the files on disk: it was started before the
+            # transaction and it serves the next call after it.  See
+            # :mod:`urpm.core.mixed_code`.
+            triggered, dropped = call_with_known_arguments(
+                decide, transaction_id, operation=operation)
+            if "operation" in dropped:
+                triggered = reported_instead_of_acted(triggered)
             if not triggered:
                 return [], []
-            return triggered, self._ops.packages_behind_hooks(
-                transaction_id, triggered)
+            behind = method_of(self._ops, "packages_behind_hooks")
+            if behind is None:
+                return triggered, []
+            return triggered, behind(transaction_id, triggered)
         except Exception:  # noqa: BLE001 — never fail a done operation
             logger.exception("could not read the post-operation rules")
             return [], []
@@ -277,7 +268,9 @@ class UrpmDBusService:
         if not triggered:
             return
         try:
-            self._ops.run_hooks(triggered)
+            act = method_of(self._ops, "run_hooks")
+            if act is not None:
+                act(triggered)
         except Exception:  # noqa: BLE001 — never fail a done operation
             logger.exception("a post-operation rule went wrong")
 
@@ -324,7 +317,7 @@ class UrpmDBusService:
         with self._lock:
             if self._active_operations:
                 return  # another transaction is running; it will re-check
-        if _code_fingerprint() == self._code_at_startup:
+        if code_fingerprint() == self._code_at_startup:
             return
 
         logger.info("own code replaced on disk, stopping to pick it up")

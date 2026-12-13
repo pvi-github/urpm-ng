@@ -196,14 +196,32 @@ def run_stage4(
     hook_lines: List[str] = []
     try:
         from ..hooks import Operation
+        from ..mixed_code import (
+            call_with_known_arguments, method_of, reported_instead_of_acted,
+        )
         from ..operations import PackageOperations
-        from ...cli.helpers.hook_report import render_hooks
+        from ...cli.helpers.hook_report import (
+            render_hooks, render_unknown_operation,
+        )
 
         if tx_ids:
             ops = PackageOperations(db)
-            triggered = ops.hooks_triggered_by(tx_ids, Operation.DISTUPGRADE)
+            # Tx A of a distupgrade upgrades urpm-ng itself, so by the
+            # time this stage reports, the class above can be older
+            # than this file.  See :mod:`urpm.core.mixed_code`.
+            decide = method_of(ops, "hooks_triggered_by")
+            triggered, dropped = [], frozenset()
+            if decide is not None:
+                triggered, dropped = call_with_known_arguments(
+                    decide, tx_ids, operation=Operation.DISTUPGRADE)
+            if "operation" in dropped:
+                narrowed = reported_instead_of_acted(triggered)
+                hook_lines = render_unknown_operation(triggered, narrowed)
+                triggered = narrowed
             if triggered:
-                hook_lines = render_hooks(triggered, ops.run_hooks(triggered))
+                act = method_of(ops, "run_hooks")
+                hook_lines += render_hooks(
+                    triggered, act(triggered) if act is not None else [])
     except Exception:  # noqa: BLE001 — never fail a finished upgrade
         logger.exception("post-operation rules went wrong in stage 4")
 

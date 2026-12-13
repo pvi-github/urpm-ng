@@ -1121,20 +1121,33 @@ class TestEveryPathNamesItsOperation:
         # Both entry points, the CLI helper and the decision method it
         # forwards to: the D-Bus service calls the second one directly,
         # and checking only the first is how that path was missed.
+        #
+        # The decision method is reached through
+        # :func:`urpm.core.mixed_code.call_with_known_arguments`, which
+        # offers ``operation`` rather than imposing it (a class older
+        # than the caller does not have it yet).  Offering it is still
+        # mandatory: a call site that says nothing matches every rule.
         wanted = {"run_post_operation_hooks": 3,
-                  "hooks_triggered_by": 2,
                   "_hook_advice": 2}
         offenders = []
         for path in (REPO / "urpm").rglob("*.py"):
             if path.name.startswith("test_"):
                 continue
-            tree = ast.parse(path.read_text(encoding="utf-8"))
+            source = path.read_text(encoding="utf-8")
+            tree = ast.parse(source)
             for name, arity in wanted.items():
                 for call in _calls_named(tree, name):
                     if len(call.args) < arity and not any(
                             kw.arg == "operation" for kw in call.keywords):
                         offenders.append(
                             f"{path.relative_to(REPO)}:{call.lineno} {name}")
+            if "hooks_triggered_by" not in source:
+                continue
+            for call in _calls_named(tree, "call_with_known_arguments"):
+                if not any(kw.arg == "operation" for kw in call.keywords):
+                    offenders.append(
+                        f"{path.relative_to(REPO)}:{call.lineno} "
+                        "call_with_known_arguments")
 
         assert offenders == [], (
             "these evaluate rules without naming the operation: "
@@ -1152,11 +1165,13 @@ class TestEveryPathNamesItsOperation:
         assert "Operation.UPGRADE" in named
 
     def test_stage_four_evaluates_rules_as_a_distupgrade(self):
-        tree = ast.parse(
-            (REPO / "urpm/core/distupgrade/stages_4_5.py").read_text(
-                encoding="utf-8"))
+        source = (REPO / "urpm/core/distupgrade/stages_4_5.py").read_text(
+            encoding="utf-8")
+        tree = ast.parse(source)
 
-        calls = _calls_named(tree, "hooks_triggered_by")
+        assert "hooks_triggered_by" in source, (
+            "stage 4 no longer evaluates the post-operation rules")
+        calls = _calls_named(tree, "call_with_known_arguments")
 
         assert calls, "stage 4 no longer evaluates the post-operation rules"
         for call in calls:

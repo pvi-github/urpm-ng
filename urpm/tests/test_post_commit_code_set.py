@@ -106,6 +106,52 @@ def test_the_dependency_marking_precedes_the_rules():
     assert line_of("mark_dependencies") < line_of("run_post_operation_hooks")
 
 
+def test_no_part_of_the_tail_can_fail_a_committed_operation():
+    """Quatrième geste : la protection couvre toute la queue.
+
+    Le troisième geste ne protégeait que les règles.  Tout le reste de
+    la queue, le crochet de l'appelant, l'affichage des scriptlets, le
+    marquage des dépendances, la bannière de blacklist, les
+    vérifications demandées, vivait encore dans le ``try`` dont le
+    gestionnaire appelle ``abort_transaction`` puis relance.  Une
+    exception là-dedans réécrivait en « abandonnée » une transaction
+    enregistrée comme complète une poignée de lignes plus haut, et la
+    commande rendait un échec pour des paquets posés sur le disque.
+
+    Le drapeau est ce qui sépare les deux moitiés, et ce test épingle
+    les trois endroits où il se lit et s'écrit.
+    """
+    body = _function(_tree("urpm/cli/commands/_install_pipeline.py"),
+                     "run_install_transaction")
+
+    # Les gestionnaires d'exception qui abandonnent la transaction, et
+    # eux seuls : le corps du ``try`` abandonne aussi, sur ses propres
+    # branches d'échec, où la transaction n'est pas encore validée.
+    aborting = [ast.unparse(handler)
+                for node in ast.walk(body) if isinstance(node, ast.Try)
+                for handler in node.handlers
+                if any(isinstance(c, ast.Call)
+                       and getattr(c.func, "attr", None)
+                       == "abort_transaction"
+                       for c in ast.walk(handler))]
+    assert aborting, "plus personne n'abandonne la transaction en échec"
+
+    for source in aborting:
+        assert "committed" in source, (
+            "le gestionnaire abandonne la transaction sans regarder si "
+            "elle est déjà validée")
+        assert source.index("committed") < source.index(
+            "abort_transaction"), (
+            "le drapeau doit être testé avant l'abandon")
+
+    # Et il est bien levé au commit, sinon le test ci-dessus garde une
+    # branche morte.
+    statements = ast.unparse(body)
+    assert "committed[0] = True" in statements
+    assert statements.index("complete_transaction") < statements.index(
+        "committed[0] = True")
+
+
 @pytest.mark.parametrize("relpath,func", sorted(SITES.items()))
 def test_the_rule_evaluation_cannot_fail_a_committed_operation(relpath, func):
     """Troisième geste : l'évaluation des règles est protégée.

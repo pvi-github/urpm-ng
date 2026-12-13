@@ -18,7 +18,9 @@ from pathlib import Path
 import pytest
 
 from urpm.dbus import service as service_module
-from urpm.dbus.service import UrpmDBusService, _code_fingerprint
+from urpm.core import mixed_code
+from urpm.core.mixed_code import code_fingerprint as _code_fingerprint
+from urpm.dbus.service import UrpmDBusService
 
 
 class _Invocation:
@@ -85,7 +87,7 @@ class TestCodeFingerprint:
     def test_it_covers_the_real_tree(self):
         """Guard the guard: an empty fingerprint would never notice anything."""
         assert len(_code_fingerprint()) > 50
-        assert service_module._CODE_ROOT.name == 'urpm'
+        assert mixed_code.CODE_ROOT.name == 'urpm'
 
 
 class TestStopWhenReplaced:
@@ -96,7 +98,7 @@ class TestStopWhenReplaced:
         """A service whose view of the code on disk the test controls."""
         instance = UrpmDBusService()
         instance._code_at_startup = 'before'
-        monkeypatch.setattr(service_module, '_code_fingerprint',
+        monkeypatch.setattr(service_module, 'code_fingerprint',
                             lambda *args, **kwargs: fingerprint)
 
         scheduled = []
@@ -169,7 +171,7 @@ class TestTheQuietWindow:
     def _service(monkeypatch):
         instance = UrpmDBusService()
         instance._code_at_startup = 'before'
-        monkeypatch.setattr(service_module, '_code_fingerprint',
+        monkeypatch.setattr(service_module, 'code_fingerprint',
                             lambda *a, **kw: 'after')
 
         armed, removed = [], []

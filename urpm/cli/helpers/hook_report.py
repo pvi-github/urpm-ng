@@ -23,6 +23,10 @@ from .. import colors
 from ...i18n import _, ngettext
 from ...core.hooks import Action, TriggeredHook
 from ...core.init_system import Result
+from ...core.mixed_code import (
+    NO_SUCH_VALUE, call_with_known_arguments, method_of,
+    reported_instead_of_acted, value_of,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +39,14 @@ def run_post_operation_hooks(ops, transaction_id: int,
     may fail the operation, so a rule that goes wrong is reported like
     any other outcome.
 
+    *ops* is reached through :mod:`urpm.core.mixed_code` because this
+    function is, by design, the first new code a self-upgrade runs: the
+    transaction that replaced urpm-ng's files has just been committed,
+    and the object answering here was built before it.  See that
+    module; the short of it is that ``operation`` is offered rather
+    than imposed, and a version that cannot take it gets the call
+    without it.
+
     Args:
         ops: The :class:`~urpm.core.operations.PackageOperations` that
             ran the transaction.
@@ -43,9 +55,26 @@ def run_post_operation_hooks(ops, transaction_id: int,
             :class:`~urpm.core.hooks.Operation`.  Empty when the caller
             does not distinguish, which every rule then matches.
     """
-    triggered = ops.hooks_triggered_by(transaction_id, operation)
+    decide = method_of(ops, "hooks_triggered_by")
+    if decide is None:
+        return
+
+    triggered, dropped = call_with_known_arguments(
+        decide, transaction_id, operation=operation)
+
+    if "operation" in dropped:
+        # The selection could not honour the rules' own ``on``
+        # restriction, so the restricted ones are reported instead of
+        # carried out, and said so.
+        narrowed = reported_instead_of_acted(triggered)
+        for line in render_unknown_operation(triggered, narrowed):
+            print(line)
+        triggered = narrowed
+
     if triggered:
-        for line in render_hooks(triggered, ops.run_hooks(triggered)):
+        act = method_of(ops, "run_hooks")
+        results = act(triggered) if act is not None else []
+        for line in render_hooks(triggered, results):
             print(line)
 
     for line in defer_post_exit_actions(ops, transaction_id, operation):
@@ -74,13 +103,41 @@ def defer_post_exit_actions(ops, transaction_id: int,
     the D-Bus path, and nothing anywhere said why.  Something taken as
     root that declines to act owes an explanation.
     """
-    from ...core.hooks import Moment
+    # The moment is asked of the generation in memory, not of this
+    # file: a generation that has no second moment has no deferred rule
+    # to hand over either, and ``Moment`` did not exist when the
+    # mechanism shipped.  See :func:`urpm.core.mixed_code.value_of`.
+    from ...core import hooks as hooks_in_memory
 
+    after_exit = value_of(
+        value_of(hooks_in_memory, "Moment"), "AFTER_EXIT")
+    if after_exit == NO_SUCH_VALUE:
+        logger.warning(
+            "the running code has no deferred moment; none deferred for "
+            "transaction %s", transaction_id)
+        return []
+
+    decide = method_of(ops, "hooks_triggered_by")
+    if decide is None:
+        return []
     try:
-        triggered = ops.hooks_triggered_by(transaction_id, operation,
-                                           moment=Moment.AFTER_EXIT)
+        triggered, dropped = call_with_known_arguments(
+            decide, transaction_id, operation=operation,
+            moment=after_exit)
     except Exception:  # noqa: BLE001 - a rule file must not break this
         logger.exception("could not read the deferred rules")
+        return []
+    if "moment" in dropped:
+        # Here a dropped keyword changes what the answer *means*: the
+        # rules that came back are the immediate ones, already run a
+        # few lines above, and deferring them would carry every one of
+        # them out twice.  So nothing is deferred.  Nothing is lost
+        # either: a deferred action is one whose loss is recoverable,
+        # and the only rule shipped at this moment, the schema
+        # migration, is applied by the next privileged command.
+        logger.warning(
+            "the running code knows no deferred rules; none deferred for "
+            "transaction %s", transaction_id)
         return []
     if not triggered:
         logger.debug("no deferred rule fired for transaction %s",
@@ -120,6 +177,40 @@ def defer_post_exit_actions(ops, transaction_id: int,
         "{n} actions will run once this command has finished:",
         len(waiting)).format(n=len(waiting)))]
     lines += [f"      {verb}" for _id, verb, _subject in waiting]
+    return lines
+
+
+def render_unknown_operation(triggered: Sequence[TriggeredHook],
+                             narrowed: Sequence[TriggeredHook]) -> List[str]:
+    """Account for the rules demoted for want of knowing the command.
+
+    Silent when the demotion changed nothing, which is the case for
+    every rule that never restricted itself: an operator reading the
+    tail of an upgrade does not need a paragraph about a mechanism that
+    cost them nothing.
+
+    Loud, by rule and by verb, when something was not carried out.  An
+    action taken as root that declines to act owes an explanation, and
+    the rule's own name is what the operator needs to decide whether to
+    do it by hand.
+    """
+    demoted = [(before.hook.identifier, before.hook.action)
+               for before, after in zip(triggered, narrowed)
+               if before.hook.action != after.hook.action]
+    if not demoted:
+        return []
+
+    lines = ["  " + colors.warning(ngettext(
+        "urpm-ng was replaced while this operation ran, so this rule "
+        "could not be told which command it was:",
+        "urpm-ng was replaced while this operation ran, so these rules "
+        "could not be told which command it was:",
+        len(demoted)))]
+    lines += ["      " + _("{rule}: reported, {action} not carried out"
+                           ).format(rule=identifier, action=action)
+              for identifier, action in demoted]
+    lines.append("    " + colors.dim(_(
+        "Run the command again to have them evaluated in full.")))
     return lines
 
 
@@ -189,7 +280,13 @@ def _render_urpmi_sync(entry: TriggeredHook,
     the installed release is not news, and this runs at the end of a
     report the operator is already reading for defects.
     """
-    if entry.hook.action != Action.SYNC_URPMI_CONFIG:
+    # ``value_of`` and not ``Action.SYNC_URPMI_CONFIG``: in a process
+    # that has replaced its own code, ``Action`` is the class the
+    # *rules* came from, and this verb was added after the mechanism
+    # shipped.  A generation that does not know it cannot have selected
+    # a rule carrying it, so matching nothing is the right answer and
+    # an :class:`AttributeError` here is not.
+    if entry.hook.action != value_of(Action, "SYNC_URPMI_CONFIG"):
         return []
 
     lines: List[str] = []
@@ -254,7 +351,10 @@ def _render_urpmi_sync(entry: TriggeredHook,
 
 def _restart_line(outcome) -> str:
     """One line per service, phrasing a :class:`Result` for a human."""
-    if outcome.result == Result.DECLINED:
+    # Same reason as in :func:`_render_urpmi_sync`: ``DECLINED`` joined
+    # the vocabulary after the mechanism shipped, and the outcome was
+    # produced by whichever generation acted.
+    if outcome.result == value_of(Result, "DECLINED"):
         # The rule is not at fault, it is out of context: the running
         # session is still on the previous release.  Naming the context
         # matters more than the refusal, so the operator knows this is

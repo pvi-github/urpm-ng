@@ -47,6 +47,7 @@ result on a happy path.
 
 from __future__ import annotations
 
+import logging
 import signal
 from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
 
@@ -65,6 +66,8 @@ if TYPE_CHECKING:
     from ...core.install import InstallResult
     from ...core.operations import PackageOperations, InstallOptions
     from ...core.resolver import Resolution, Resolver
+
+logger = logging.getLogger(__name__)
 
 
 def run_install_transaction(
@@ -141,6 +144,15 @@ def run_install_transaction(
     from ...core.background_install import InstallLock
     from .install import _apply_config_policy
 
+    # Everything after ``complete_transaction`` is the tail: reporting
+    # what happened, and the rules that act on it.  It used to sit
+    # inside the handler below, which aborts the transaction and
+    # re-raises, so an exception there re-recorded a transaction that
+    # had just been recorded as complete, and the command returned a
+    # failure for packages that are on the disk.  The flag is what
+    # tells the two halves apart.
+    committed = [False]
+
     # ── SIGINT handler: first Ctrl+C asks for graceful stop,
     # second one force-aborts.
     interrupted = [False]
@@ -149,7 +161,11 @@ def run_install_transaction(
     def sigint_handler(_signum, _frame):
         if interrupted[0]:
             print(_("\n\nForce abort!"))
-            ops.abort_transaction(transaction_id)
+            # Not once the transaction is recorded: a second Ctrl+C
+            # while the report is being printed must not unmake what
+            # rpm has already done.
+            if not committed[0]:
+                ops.abort_transaction(transaction_id)
             signal.signal(signal.SIGINT, original_handler)
             raise KeyboardInterrupt
         interrupted[0] = True
@@ -277,6 +293,7 @@ def run_install_transaction(
 
         # ── Commit the transaction ──
         ops.complete_transaction(transaction_id)
+        committed[0] = True
 
         # ── Caller hook (README display for install; orphan/remove
         # unmark for upgrade) ──
@@ -340,8 +357,21 @@ def run_install_transaction(
 
         return 0
 
-    except Exception:
-        ops.abort_transaction(transaction_id)
-        raise
+    except Exception as exc:
+        if not committed[0]:
+            ops.abort_transaction(transaction_id)
+            raise
+        # The packages are installed and the transaction is recorded.
+        # Nothing in its tail may unmake either, so the failure is
+        # reported and the operation stands.  The same rule the D-Bus
+        # path states in its own words, applied one level up: it used
+        # to cover the rules only, and a report that went wrong still
+        # turned a success into a failure.
+        logger.exception("the tail of transaction %s went wrong",
+                         transaction_id)
+        print(colors.warning(_(
+            "The operation went through; reporting it did not: {error}"
+        ).format(error=exc)))
+        return 0
     finally:
         signal.signal(signal.SIGINT, original_handler)
