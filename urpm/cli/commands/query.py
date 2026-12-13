@@ -88,6 +88,48 @@ def _cmd_search_unavailable(args, db: 'PackageDatabase') -> int:
     return 0
 
 
+#: What ``--json`` publishes about a package, and all it publishes.
+#:
+#: A deliberate list rather than the row as the database holds it: that
+#: row carries a primary key, a hash and timestamps, which are ours and
+#: would become a contract the day a script read them.  The keys are
+#: the names a reader expects, so ``group_name`` and ``media_name``
+#: come out as ``group`` and ``media``.
+JSON_PACKAGE_FIELDS = (
+    "name", "epoch", "version", "release", "arch", "nevra",
+    "summary", "description", "license", "url", "size", "installed",
+    ("group", "group_name"),
+    ("media", "media_name"),
+)
+
+#: The dependency arrays, published as they are stored: one string per
+#: capability, constraint included, which is the form every other
+#: urpm-ng interface uses.
+JSON_PACKAGE_DEPS = (
+    "requires", "recommends", "suggests", "provides", "conflicts",
+    "obsoletes",
+)
+
+
+def _json_package(pkg: dict, with_deps: bool = False) -> dict:
+    """One package as ``--json`` publishes it.
+
+    Absent fields are omitted rather than nulled: a search row does not
+    carry a description, and inventing an empty one would say the
+    package has none.
+    """
+    out = {}
+    for field in JSON_PACKAGE_FIELDS:
+        key, source = field if isinstance(field, tuple) else (field, field)
+        if pkg.get(source) is not None:
+            out[key] = pkg[source]
+    if with_deps:
+        for key in JSON_PACKAGE_DEPS:
+            if pkg.get(key):
+                out[key] = list(pkg[key])
+    return out
+
+
 def cmd_search(args, db: 'PackageDatabase') -> int:
     """Handle search command."""
     import re
@@ -113,6 +155,16 @@ def cmd_search(args, db: 'PackageDatabase') -> int:
     # typed.
     pattern = db.resolve_spelling(args.pattern) or args.pattern
     results = ops.search_packages(pattern, search_provides=True)
+
+    # ``--json`` answers before anything is phrased for a human: one
+    # document on standard output and nothing else, so a caller can
+    # read it without filtering.  An empty search is an empty list and
+    # the same exit code as before, which is how a script tells « none »
+    # from « it went wrong ».
+    from .. import display
+    if display.get_mode() is display.DisplayMode.JSON:
+        display.print_json([_json_package(p) for p in results])
+        return 0 if results else 1
 
     if not results:
         print(colors.warning(_("No packages found for '{pattern}'").format(pattern=pattern)))
@@ -230,8 +282,18 @@ def cmd_show(args, db: 'PackageDatabase') -> int:
     from .. import colors
     from ...core.operations import PackageOperations
 
+    from .. import display
+
     ops = PackageOperations(db)
     pkg = ops.get_package_info(args.package)
+
+    # See :func:`cmd_search` for why this answers first.  A package
+    # that is not there comes out as ``null``, which is valid JSON and
+    # says exactly that, where printing nothing would make the reader
+    # fail on an empty document.
+    if display.get_mode() is display.DisplayMode.JSON:
+        display.print_json(_json_package(pkg, with_deps=True) if pkg else None)
+        return 0 if pkg else 1
 
     if not pkg:
         print(colors.error(_("Package '{package}' not found").format(package=args.package)))
