@@ -315,3 +315,147 @@ class TestAnArchivedReleaseNeedsNoUrlFromTheOperator:
 
         assert autoconfig_servers(db, "12", "x86_64", count=3) == []
         assert db.list_servers() == []
+
+
+class TestTheCachedImageSaysWhatItCameFrom:
+    """A tag says the release and the architecture, and nothing else.
+
+    ``urpm image make -r 9 --distrib <archive>`` came back out of the
+    cache exactly as it was, media and mirrors frozen two months
+    earlier, because the cache is keyed on ``9-x86_64-minimal`` and the
+    tree the operator named leaves no mark there.  They read « Reusing
+    cached » and got a run that could not work: the mirrors of a
+    release since archived answer 404 on everything.
+    """
+
+    @pytest.mark.parametrize("namespace,expected", [
+        ({"distrib": ARCHIVE, "mirrorlist": None}, f"distrib={ARCHIVE}"),
+        ({"distrib": None, "mirrorlist": "https://m.example/list"},
+         "mirrorlist=https://m.example/list"),
+        ({"distrib": None, "mirrorlist": None}, "api"),
+        # Both cannot be given at once; if they ever are, the tree is
+        # the more explicit of the two and wins, as in discovery.
+        ({"distrib": ARCHIVE, "mirrorlist": "https://m.example/list"},
+         f"distrib={ARCHIVE}"),
+    ])
+    def test_what_is_recorded(self, namespace, expected):
+        import argparse
+
+        from urpm.cli.commands.build import phase1_sources
+
+        assert phase1_sources(argparse.Namespace(**namespace)) == expected
+
+    @pytest.fixture
+    def image(self):
+        """An image answering whatever the test puts in ``labels``."""
+        class _Container:
+            cmd = "podman"
+
+            def __init__(self):
+                self.labels = {}
+                self.asked = []
+
+            def image_field(self, tag, field):
+                self.asked.append(field)
+                if field == '.Created':
+                    return "2026-10-19 17:55:05.319 +0000 UTC"
+                return self.labels.get(tag)
+
+        return _Container()
+
+    def _args(self, distrib=None):
+        import argparse
+
+        return argparse.Namespace(distrib=distrib, mirrorlist=None)
+
+    def test_the_same_tree_is_reused(self, image, capsys):
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+
+        image.labels["9-x86_64-minimal"] = f"distrib={ARCHIVE}"
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal", self._args(ARCHIVE)) is False
+        assert capsys.readouterr().out == ""
+
+    def test_another_tree_rebuilds_it(self, image, capsys):
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+
+        image.labels["9-x86_64-minimal"] = "api"
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal", self._args(ARCHIVE)) is True
+        out = capsys.readouterr().out
+        assert "api" in out and ARCHIVE in out
+
+    def test_an_image_from_before_the_label_is_named_not_rebuilt(
+            self, image, capsys):
+        """Hours of bootstrap are not thrown away on a doubt.
+
+        An image built by an older urpm-ng carries no label, and that
+        is not a difference: it is an absence.  The operator is told,
+        with the command that forces the rebuild, and decides.
+        """
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal", self._args(ARCHIVE)) is False
+        out = capsys.readouterr().out
+        assert "podman rmi 9-x86_64-minimal" in out
+
+    def test_nothing_is_said_when_nothing_was_asked(self, image, capsys):
+        """No ``--distrib``, no label, nothing to warn about."""
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal", self._args()) is False
+        assert capsys.readouterr().out == ""
+
+    def test_a_reused_image_is_dated(self, image, capsys):
+        """Its media age with it, and the date is what makes that legible."""
+        from urpm.cli.commands.build import _say_how_old
+
+        _say_how_old(image, "9-x86_64-minimal")
+
+        assert "2026-10-19" in capsys.readouterr().out
+
+
+class TestTheLabelIsReallyWritten:
+    """``podman import`` is where the record is made."""
+
+    def test_the_import_carries_the_label(self, monkeypatch, tmp_path):
+        import io
+        import subprocess
+
+        from urpm.core.container import Container, ContainerRuntime
+
+        commands: list = []
+
+        class _Proc:
+            returncode = 0
+            stdout = None
+
+            def __init__(self, argv, **kwargs):
+                commands.append(argv)
+                self.stdout = io.BytesIO()
+                self.stderr = io.BytesIO()
+
+            def communicate(self):
+                return b"", b""
+
+            def wait(self):
+                return 0
+
+        monkeypatch.setattr(subprocess, "Popen", _Proc)
+        runtime = ContainerRuntime(name="podman", path="/usr/bin/podman",
+                                   version="5.0.0")
+        container = Container(runtime)
+
+        container.import_from_dir(str(tmp_path), "9-x86_64-minimal",
+                                  labels={"org.mageia.urpm.sources":
+                                          f"distrib={ARCHIVE}"})
+
+        imports = [c for c in commands if "import" in c]
+        assert imports, commands
+        assert "--change" in imports[0]
+        assert f"LABEL org.mageia.urpm.sources=distrib={ARCHIVE}" \
+            in imports[0]

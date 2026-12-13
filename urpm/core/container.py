@@ -543,6 +543,35 @@ class Container:
         )
         return result.returncode == 0
 
+    def image_field(self, tag: str, field: str) -> Optional[str]:
+        """One field of an image's metadata, or ``None``.
+
+        Goes through ``image inspect --format``, which answers without
+        starting anything: asking an image about itself costs a process
+        and no container.  ``None`` covers both « no such image » and
+        « no such field », the two being the same answer to a caller
+        deciding whether it can trust what it reads.
+
+        Args:
+            tag: Image tag.
+            field: A Go template body, without the braces, as
+                ``image inspect`` takes it: ``.Created``, or
+                ``index .Labels "org.mageia.urpm.sources"``.
+        """
+        result = subprocess.run(
+            [self.cmd, 'image', 'inspect', '--format', '{{' + field + '}}',
+             tag],
+            capture_output=True, text=True,
+        )
+        if result.returncode != 0:
+            return None
+        value = (result.stdout or "").strip()
+        # podman prints ``<no value>`` for a label an image does not
+        # carry, which is a sentence and not a value.
+        if not value or value == "<no value>":
+            return None
+        return value
+
     def import_tar(self, tar_path: str, tag: str) -> bool:
         """Import tarball as image.
 
@@ -565,7 +594,9 @@ class Container:
             logger.error(f"Import failed: {result.stderr}")
         return result.returncode == 0
 
-    def import_from_dir(self, directory: str, tag: str, tmpdir: str = None, use_userns: bool = False) -> bool:
+    def import_from_dir(self, directory: str, tag: str, tmpdir: str = None,
+                        use_userns: bool = False,
+                        labels: Optional[dict] = None) -> bool:
         """Create image from directory (tar + import).
 
         Args:
@@ -575,11 +606,19 @@ class Container:
             use_userns: Run under 'podman unshare' (user namespace) for
                 proper UID/GID mapping.  Required when the chroot was
                 built under a user namespace so file ownership matches.
+            labels: Metadata to attach to the image, read back with
+                :meth:`image_field`.  This is how an image can say what
+                it was built from, which a tag cannot: a cache keyed on
+                the tag alone silently reused an image built against
+                one tree for a run that asked for another.
 
         Returns:
             True if successful
         """
         logger.info(f"Creating image {tag} from {directory}")
+        changes = []
+        for key, value in (labels or {}).items():
+            changes += ['--change', f'LABEL {key}={value}']
 
         if use_userns and self.runtime.name == 'podman':
             # Two processes bridged by a plain OS pipe, only ONE of
@@ -609,7 +648,7 @@ class Container:
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env_tar,
             )
             imp_proc = subprocess.Popen(
-                [self.cmd, 'import', '-', tag],
+                [self.cmd, 'import', *changes, '-', tag],
                 stdin=tar_proc.stdout, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, env=env_import,
             )
@@ -647,7 +686,7 @@ class Container:
             stdout=subprocess.PIPE
         )
         import_proc = subprocess.Popen(
-            [self.cmd, 'import', '-', tag],
+            [self.cmd, 'import', *changes, '-', tag],
             stdin=tar_proc.stdout,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
