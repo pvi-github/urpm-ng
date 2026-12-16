@@ -127,7 +127,7 @@ class InstalledRpm(NamedTuple):
 
 
 # Schema version - increment when schema changes
-SCHEMA_VERSION = 40
+SCHEMA_VERSION = 41
 
 # Extended schema with media, config, history tables
 SCHEMA = """
@@ -363,6 +363,34 @@ CREATE TABLE IF NOT EXISTS server_media (
     PRIMARY KEY (server_id, media_id),
     FOREIGN KEY (server_id) REFERENCES server(id) ON DELETE CASCADE,
     FOREIGN KEY (media_id) REFERENCES media(id) ON DELETE CASCADE
+);
+
+-- A release a server is known *not* to serve any more (v41+).
+--
+-- The mesh above rests on Mageia's convention that any official mirror
+-- carries the whole tree, and that convention stops being true the day
+-- a release is archived: mirrors purge it one by one, each on its own
+-- schedule, and some purge one architecture and keep the other.  With
+-- only `enabled` and the link table to work with, such a server was
+-- indistinguishable from a working one until a download failed on it,
+-- and `link_official_mesh` re-linked it at the next `media update`
+-- anyway.  So the absence is recorded as a fact, with the refusal that
+-- established it and the date, rather than being inferred from a
+-- missing link.
+--
+-- Written by urpm.core.archive.survey_release only, which probes the
+-- release's own media.cfg: one HTTP code per server, never a package's.
+-- Reversible by construction, a server listed here is re-probed by the
+-- next survey and the row dropped when it answers again, so a mirror
+-- caught mid-rsync is set aside and not lost.
+CREATE TABLE IF NOT EXISTS server_release_absent (
+    server_id INTEGER NOT NULL,
+    release TEXT NOT NULL,       -- as served in the URL: '9', 'cauldron'
+    arch TEXT NOT NULL,          -- 'x86_64', 'i586'
+    http_code INTEGER,           -- the refusal: 403, 404 or 410
+    checked_at INTEGER NOT NULL,
+    PRIMARY KEY (server_id, release, arch),
+    FOREIGN KEY (server_id) REFERENCES server(id) ON DELETE CASCADE
 );
 
 -- Transaction history
@@ -1106,6 +1134,22 @@ MIGRATIONS = {
         CREATE INDEX IF NOT EXISTS idx_ha_history
             ON history_actions(history_id);
         CREATE INDEX IF NOT EXISTS idx_ha_status ON history_actions(status);
+    """),
+    40: (41, """
+        -- Migration v40 -> v41: a release a server no longer serves.
+        -- Pure CREATE, and empty on arrival: every existing server is
+        -- presumed to carry what it is linked to, which is what the
+        -- code assumed before this table existed.  The first survey
+        -- fills it.
+        CREATE TABLE IF NOT EXISTS server_release_absent (
+            server_id INTEGER NOT NULL,
+            release TEXT NOT NULL,
+            arch TEXT NOT NULL,
+            http_code INTEGER,
+            checked_at INTEGER NOT NULL,
+            PRIMARY KEY (server_id, release, arch),
+            FOREIGN KEY (server_id) REFERENCES server(id) ON DELETE CASCADE
+        );
     """),
 }
 

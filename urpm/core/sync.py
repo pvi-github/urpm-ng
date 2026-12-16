@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Iterable, Optional, Callable, Tuple, List, Dict
 from dataclasses import dataclass
 
-from .archive import Relocation, relocate_media
+from .archive import MOVED_AWAY, Relocation, relocate_media
 from .compression import decompress, decompress_stream
 from .synthesis import parse_synthesis
 from .hdlist import parse_hdlist
@@ -60,14 +60,13 @@ MEDIA_INFO_MODES = {
     APPSTREAM_PATH.rsplit('/', 1)[-1]: MEDIA_FILE_MODE,
 }
 
-#: Statuses that say « this file is not here and asking again will not
-#: change that ».  All of a medium's servers answering one of these is
-#: the shape of a release whose tree has moved, and the only case where
-#: :mod:`urpm.core.archive` is asked where it went.  410 is the exact
-#: statement of it; 404 is what a mirror that purged a tree actually
-#: serves; 403 is what some mirrors answer for a directory they no
-#: longer index.
-MOVED_AWAY = frozenset({403, 404, 410})
+# ``MOVED_AWAY`` : the statuses that say « this file is not here and
+# asking again will not change that ».  All of a medium's servers
+# answering one of these is the shape of a release whose tree has moved,
+# and the only case where :mod:`urpm.core.archive` is asked about it.
+# Defined there, since the survey reads the same codes off the release
+# marker, and imported above so that this module's long-standing name
+# keeps working.
 
 
 # Import from config
@@ -948,6 +947,22 @@ def sync_media(db: PackageDatabase, media_name: str,
     elif media.get('url'):
         server_candidates = [(None, media['url'])]
     else:
+        # No server left at all, which is also what a medium looks like
+        # once a survey has set aside every mirror that purged its
+        # release.  Asking again is what makes that state recoverable:
+        # the survey re-probes the servers it set aside, takes back any
+        # that answers, and the archive is reached from here too.
+        # Without this the first survey would be final, and a mirror
+        # caught mid-rsync would cost a medium for good.
+        regained = (relocate_media(db, media) if relocation is None
+                    else None)
+        if regained is not None and regained.servers:
+            return sync_media(
+                db, media_name, progress_callback=progress_callback,
+                force=force, download_hdlist=download_hdlist,
+                urpm_root=urpm_root, skip_appstream=skip_appstream,
+                defer_tail=defer_tail, relocation=regained,
+            )
         return SyncResult(success=False, error=f"No server available for '{media_name}'")
 
     # Check if update needed using the best available server.

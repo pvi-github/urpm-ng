@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import gzip
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
@@ -59,6 +60,7 @@ class _FakeDB:
     def __init__(self, servers=()):
         self.servers = [dict(s) for s in servers]
         self.links = []
+        self.absences = {}
         self.priorities = {}
         self.imported = []
         self.sync_info = []
@@ -91,7 +93,38 @@ class _FakeDB:
                 s['priority'] = priority
 
     def link_server_media(self, server_id, media_id, relative_path=None):
-        self.links.append((server_id, media_id))
+        if (server_id, media_id) not in self.links:
+            self.links.append((server_id, media_id))
+
+    def unlink_server_media(self, server_id, media_id):
+        self.links = [l for l in self.links if l != (server_id, media_id)]
+
+    # -- le verdict d'un sondage ------------------------------------
+    def record_release_absent(self, server_id, release, arch,
+                              http_code=None):
+        self.absences[(server_id, release, arch)] = http_code
+
+    def clear_release_absent(self, server_id, release, arch):
+        self.absences.pop((server_id, release, arch), None)
+
+    def list_release_absences(self, release=None, arch=None):
+        by_id = {s['id']: s for s in self.servers}
+        rows = []
+        for (server_id, rel, arch_), code in self.absences.items():
+            if release is not None and rel != release:
+                continue
+            if arch is not None and arch_ != arch:
+                continue
+            server = by_id.get(server_id, {})
+            rows.append({
+                'server_id': server_id, 'release': rel, 'arch': arch_,
+                'http_code': code, 'checked_at': 0,
+                'name': server.get('name'), 'host': server.get('host'),
+                'protocol': server.get('protocol'),
+                'base_path': server.get('base_path', ''),
+                'enabled': server.get('enabled', 1),
+            })
+        return rows
 
     # -- média ------------------------------------------------------
     def get_media(self, name):
@@ -117,6 +150,9 @@ class _FakeDB:
         pass
 
     # -- ce que le média voit, après relocalisation ------------------
+    def get_servers_for_media(self, media_id, enabled_only=True):
+        return self.servers_of(media_id)
+
     def servers_of(self, media_id):
         ids = [sid for sid, mid in self.links if mid == media_id]
         by_id = {s['id']: s for s in self.servers}
@@ -278,7 +314,7 @@ def staged(monkeypatch, tmp_path):
     hôte absent de la table répond comme la table ``codes`` le dit.
     """
     state = {'bodies': {}, 'codes': {}, 'tried': [], 'asked': [],
-             'root': str(tmp_path), 'listed': []}
+             'probed': [], 'root': str(tmp_path), 'listed': []}
 
     dead = [{'id': 1, 'name': 'muni', 'host': 'ftp.fi.muni.cz',
              'protocol': 'https', 'base_path': '/pub/linux/mageia/distrib',
@@ -322,6 +358,20 @@ def staged(monkeypatch, tmp_path):
         return list(state['listed'])
 
     monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors", fetch)
+
+    def status_of(url, timeout=10):
+        """Le sondage lit le même parc que le téléchargement.
+
+        Un hôte qui sert la synthesis sert la release ; les autres
+        répondent ce que ``codes`` dit, 404 par défaut.
+        """
+        host = urlparse(url).hostname
+        state['probed'].append(host)
+        if host in state['bodies']:
+            return 200
+        return state['codes'].get(host, 404)
+
+    monkeypatch.setattr(archive_mod, '_status_of', status_of)
     state['db'] = db
     return state
 
@@ -375,6 +425,27 @@ class TestTheSyncRepairsItself:
         assert staged['asked'] == []
         assert result.relocation is None
 
+    def test_a_medium_whose_servers_were_all_set_aside_is_not_lost(self,
+                                                                   staged):
+        """Le sondage ne doit pas être sans appel.
+
+        Un miroir pris en plein rsync répond 404 une seconde ; s'il est
+        le dernier du média, celui-ci se retrouve sans serveur et le
+        sync s'arrêtait là, définitivement.  Il redemande, et le miroir
+        qui répond à nouveau est repris.
+        """
+        db = staged['db']
+        db.links.clear()
+        db.absences[(1, '9', 'x86_64')] = 404
+        staged['bodies'] = {'ftp.fi.muni.cz': SYNTHESIS}
+
+        result = _sync(staged)
+
+        assert result.success is True
+        assert db.links == [(1, 7)]
+        assert db.absences == {}
+        assert staged['asked'] == [], "rien n'avait bougé, l'API n'a rien à dire"
+
     def test_an_ordinary_sync_asks_nobody(self, staged):
         staged['bodies'] = {'ftp.fi.muni.cz': SYNTHESIS}
 
@@ -383,3 +454,196 @@ class TestTheSyncRepairsItself:
         assert result.success is True
         assert result.relocation is None
         assert staged['asked'] == []
+
+
+# ──────────────────────────────────────────────────────────────────────
+#  Les paquets, une couche sous la synthesis
+# ──────────────────────────────────────────────────────────────────────
+
+class TestThePackagesFollowToo:
+    """Les deux couches ne tombent pas ensemble.
+
+    La synthesis est cherchée sur *un* serveur et s'arrête au premier
+    qui répond ; les paquets sont étalés sur tout le parc pour la bande
+    passante.  Un build Mageia 9 a donc trouvé ses métadonnées sur le
+    seul miroir qui porte encore la release, puis perdu deux paquets
+    sur trente et un sur des miroirs qui l'ont purgée, sans que rien
+    entre les deux ne remarque que la majorité du parc ne peut pas
+    servir cette release.
+    """
+
+    @pytest.fixture
+    def downloader(self, monkeypatch):
+        """Le parc d'avant : un miroir qui a purgé, et rien d'autre.
+
+        Le sondage le constate, le délie, et c'est la relocalisation
+        qui amène l'archive.  Mettre l'archive en place d'emblée
+        testerait l'état d'après, où il n'y a plus rien à réparer.
+        """
+        from urpm.core.download import Downloader
+
+        instance = Downloader.__new__(Downloader)
+        instance.db = _FakeDB([
+            {'id': 1, 'name': 'muni', 'host': 'ftp.fi.muni.cz',
+             'protocol': 'https', 'base_path': '/pub/linux/mageia/distrib',
+             'priority': 50, 'enabled': 1},
+        ])
+        instance.db.links.append((1, 7))
+
+        def status_of(url, timeout=10):
+            return 200 if urlparse(url).hostname == ARCHIVE_HOST else 404
+
+        monkeypatch.setattr(archive_mod, '_status_of', status_of)
+        return instance
+
+    def _result(self, *, success=False, all_refused=False, media_id=7,
+                filename="foo-1.0-1.mga9.noarch.rpm"):
+        from urpm.core.download import DownloadItem, DownloadResult
+
+        item = DownloadItem(name="foo", version="1.0", release="1.mga9",
+                            arch="noarch", media_id=media_id,
+                            relative_path="9/x86_64/media/core/release")
+        object.__setattr__(item, 'servers', [{'id': 1, 'name': 'muni'}])
+        return DownloadResult(item=item, success=success,
+                              all_refused=all_refused,
+                              error="All servers failed: HTTP 404")
+
+    class _Coordinator:
+        def __init__(self, answer):
+            self.answer = answer
+            self.asked = []
+
+        def download_all(self, items, peer_availability,
+                         progress_callback=None):
+            self.asked.append([i.name for i in items])
+            return self.answer, {}
+
+    def test_a_package_nobody_could_serve_moves_its_media(self, downloader,
+                                                          monkeypatch):
+        monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors",
+                            lambda *a, **kw: [])
+        lost = self._result(all_refused=True)
+        second = self._result(success=True)
+        coordinator = self._Coordinator([second])
+
+        out = downloader._retry_what_moved_away(
+            [lost], coordinator, {}, None)
+
+        assert [r.success for r in out] == [True]
+        assert coordinator.asked == [["foo"]]
+        # And the retried item was handed the servers the media now has.
+        assert lost.item.servers[0]['host'] == ARCHIVE_HOST
+
+    def test_anything_but_a_refusal_is_left_alone(self, downloader,
+                                                 monkeypatch):
+        """Un délai, un certificat ou un corps qui n'est pas un RPM ne
+        disent rien sur l'endroit où est l'arbre."""
+        asked = []
+        monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors",
+                            lambda *a, **kw: asked.append(1) or [])
+        lost = self._result(all_refused=False)
+        coordinator = self._Coordinator([])
+
+        out = downloader._retry_what_moved_away([lost], coordinator, {}, None)
+
+        assert out == [lost]
+        assert asked == []
+        assert coordinator.asked == []
+
+    def test_a_successful_run_asks_nothing(self, downloader, monkeypatch):
+        asked = []
+        monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors",
+                            lambda *a, **kw: asked.append(1) or [])
+        coordinator = self._Coordinator([])
+
+        results = [self._result(success=True)]
+        assert downloader._retry_what_moved_away(
+            results, coordinator, {}, None) == results
+        assert asked == []
+
+    def test_nothing_is_retried_when_the_media_could_not_move(
+            self, downloader, monkeypatch):
+        """L'API ne répond pas : ne pas savoir n'est pas savoir que non."""
+        def refuse(*_a, **_kw):
+            raise OSError("network is down")
+
+        monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors", refuse)
+        lost = self._result(all_refused=True)
+        coordinator = self._Coordinator([])
+
+        out = downloader._retry_what_moved_away([lost], coordinator, {}, None)
+
+        assert out == [lost]
+        assert coordinator.asked == []
+
+
+# ──────────────────────────────────────────────────────────────────────
+#  L'autorité unique
+# ──────────────────────────────────────────────────────────────────────
+
+class TestWhereTheTreeIs:
+    """« Où est servi l'arbre de cette release », une seule réponse.
+
+    Deux lecteurs du même fait qui le dérivent chacun de son côté, c'est
+    ainsi qu'une image fabriquée en octobre depuis des miroirs vivants
+    et une exécution de décembre qui résout vers l'archive ont pu toutes
+    deux s'appeler « api » et se croire identiques.
+    """
+
+    def _where(self, **over):
+        from urpm.core.archive import where_the_tree_is
+
+        arguments = dict(fetch=lambda *_a: [_Mirror("https://m/distrib/9/x")],
+                         probe=lambda _url: False)
+        arguments.update(over)
+        return where_the_tree_is('9', 'x86_64', **arguments)
+
+    def test_a_release_the_api_lists_is_served_by_the_api(self):
+        from urpm.core.archive import TREE_API
+
+        assert self._where().kind == TREE_API
+
+    def test_a_release_the_api_dropped_is_looked_for_in_the_archive(self):
+        from urpm.core.archive import TREE_ARCHIVE
+
+        tree = self._where(fetch=lambda *_a: [], probe=lambda _url: True)
+
+        assert tree.kind == TREE_ARCHIVE
+        assert tree.root.endswith('/9/x86_64')
+
+    def test_a_release_nobody_serves_is_one_not_published_yet(self):
+        from urpm.core.archive import TREE_NOWHERE
+
+        assert self._where(fetch=lambda *_a: []).kind == TREE_NOWHERE
+
+    def test_an_operator_who_names_a_tree_answers_the_question(self):
+        """Et alors rien n'est demandé à personne."""
+        from urpm.core.archive import TREE_NAMED
+
+        asked = []
+        tree = self._where(distrib_url="https://mine.example/t",
+                           fetch=lambda *_a: asked.append(1) or [])
+
+        assert tree.kind == TREE_NAMED
+        assert tree.root == "https://mine.example/t"
+        assert asked == []
+
+    def test_an_unreachable_api_is_not_an_answer(self):
+        def refuse(*_a):
+            raise OSError("network is down")
+
+        assert self._where(fetch=refuse) is None
+
+    def test_the_label_keeps_the_url_only_where_it_means_something(self):
+        from urpm.core.archive import (
+            TREE_API, TREE_ARCHIVE, TREE_NAMED, Tree,
+        )
+
+        assert Tree(TREE_API).label == "api"
+        # Which archive mirror answered is not a property of the
+        # release: recording it would rebuild every image the day the
+        # first root is down.
+        assert Tree(TREE_ARCHIVE, "https://a.example/x").label == "archive"
+        # Where a named tree *is* the answer.
+        assert Tree(TREE_NAMED, "https://mine.example/t").label == \
+            "named=https://mine.example/t"

@@ -726,6 +726,13 @@ Lijst geconfigureerde servers.
 .sp
 .BR \-\-all
 Lijst alle servers, inclusief uitgeschakelde.
+.sp
+Een server waarvan de laatste peiling vaststelde dat hij een
+uitgave niet meer levert, verschijnt als
+.B geen Mageia \fIN\fR
+in plaats van \fBingeschakeld\fR: hij is niet uitgezet, de uitgave
+heeft hem verlaten. Alle andere uitgaven waaraan hij gekoppeld is,
+blijft hij leveren.
 .RE
 .TP
 .B add \fInaam\fR \fIurl\fR
@@ -746,6 +753,12 @@ Stel serverprioriteit in (hoger getal = voorkeur, standaard 50).
 .B test \fR[\fInaam\fR]
 Test de connectiviteit naar een server (of alle ingeschakelde servers) en
 detecteer automatisch de beste IP-modus (auto/ipv4/ipv6/dual).
+Vraagt daarna aan elke server van elke geconfigureerde uitgave of
+hij die nog levert, en legt het antwoord vast: wie de
+\fBmedia.cfg\fR van de uitgave weigert, wordt opzijgezet, en wie
+weer antwoordt, wordt teruggenomen. Dat is ook de weg terug voor
+een spiegel die halverwege een rsync opzij is gezet, want anders
+wordt de vraag pas gesteld zodra er al iets is mislukt.
 .TP
 .B ip-mode \fInaam\fR \fImodus\fR
 Forceer de IP-versie die wordt gebruikt voor verbinding met een server.

@@ -20,6 +20,16 @@ def cmd_server_list(args, db: 'PackageDatabase') -> int:
         print(colors.info(_("No servers configured")))
         return 0
 
+    # A server can be enabled, reachable, fast, and still serve nothing
+    # we need : that is what a mirror that purged an archived release
+    # looks like, and it used to be indistinguishable from a working one
+    # in this table.  A survey writes that verdict down
+    # (urpm.core.archive.survey_release) and here is where it is read.
+    lister = getattr(db, 'list_release_absences', None)
+    absent_releases = {}
+    for row in (lister() if lister else []):
+        absent_releases.setdefault(row['server_id'], []).append(row['release'])
+
     # Calculate column widths dynamically (no truncation)
     name_width = max(4, max(len(srv['name']) for srv in servers))
     host_width = max(4, max(len(srv['host']) for srv in servers))
@@ -36,6 +46,12 @@ def cmd_server_list(args, db: 'PackageDatabase') -> int:
         # column — a user MUST see this without scrolling.
         if srv.get('blacklisted_at'):
             status = colors.error(_("BLACKLIST"))
+        elif srv['enabled'] and srv['id'] in absent_releases:
+            # Measured, not chosen : the operator never switched this
+            # one off, the release left it.  It keeps serving every
+            # other release it is linked to.
+            status = colors.warning(_("no Mageia {releases}").format(
+                releases="/".join(sorted(set(absent_releases[srv['id']])))))
         elif srv['enabled']:
             status = colors.success(_("enabled"))
         else:
@@ -366,7 +382,46 @@ def cmd_server_test(args, db: 'PackageDatabase') -> int:
         else:
             print(f"{new_mode}")
 
+    _check_the_releases_are_there(db)
     return 1 if errors else 0
+
+
+def _check_the_releases_are_there(db: 'PackageDatabase') -> None:
+    """Ask every server whether it still serves the configured releases.
+
+    Answering a connection is not the same as carrying what we need : a
+    mirror that purged an archived release answers every connection and
+    serves none of its media.  A survey settles that, and it otherwise
+    only runs by itself once something has already failed, so this is
+    the operator's way to ask for it, and their way back for a mirror
+    set aside while it was halfway through an rsync.
+
+    Reported, never counted as an error: a handful of mirrors having
+    purged an archived release is the steady state of such a release,
+    not a fault for this command to fail on.
+    """
+    from .. import colors
+    from ...core.archive import release_and_arch, survey_release
+
+    releases = []
+    for medium in db.list_media():
+        if not medium.get('enabled') or not medium.get('is_official'):
+            continue
+        identity, arch = release_and_arch(medium)
+        if identity and (identity, arch) not in releases:
+            releases.append((identity, arch))
+
+    for identity, arch in releases:
+        survey = survey_release(db, identity, arch, force=True)
+        if not (survey.serves or survey.absent or survey.undecided):
+            continue
+        print(_("Mageia {release} {arch}: served by {serving}, "
+                "gone from {gone}, no answer from {silent}").format(
+                    release=identity, arch=arch, serving=len(survey.serves),
+                    gone=len(survey.absent), silent=len(survey.undecided)))
+        for host in survey.restored:
+            print("  " + colors.success(_(
+                "{host} carries it again").format(host=host)))
 
 
 def cmd_server_ipmode(args, db: 'PackageDatabase') -> int:
@@ -640,6 +695,15 @@ def autoconfig_servers(
             # rather than the operator being sent to find a URL that
             # this knows.  One or two HEAD requests, on a path that has
             # already failed.
+            #
+            # Through :func:`~urpm.core.archive.archive_tree_for` and
+            # not by reading the roots here, because
+            # :func:`~urpm.core.archive.where_the_tree_is` answers the
+            # same question for the image cache and the two must not be
+            # able to disagree.  The list that was just fetched is the
+            # reason this calls the lower half rather than the whole:
+            # the kind of tree is already established here, only its
+            # root is missing.
             from ...core.archive import archive_tree_for
 
             archived = archive_tree_for(version, arch)

@@ -809,6 +809,13 @@ Liste les serveurs configurés.
 .sp
 .BR \-\-all
 Liste tous les serveurs y compris ceux désactivés.
+.sp
+Un serveur dont le dernier sondage a établi qu'il ne sert plus une
+release affiche
+.B sans Mageia \fIN\fR
+au lieu de \fBactivé\fR : il n'a pas été désactivé, c'est la
+release qui l'a quitté. Il continue de servir toutes les autres
+releases auxquelles il est relié.
 .RE
 .TP
 .B add \fInom\fR \fIurl\fR
@@ -829,6 +836,12 @@ Définit la priorite du serveur (nombre plus élevé = préféré, défaut 50).
 .B test \fR[\fInom\fR]
 Teste la connectivite d'un serveur (ou de tous les serveurs actifs) et
 détecte automatiquement le meilleur mode IP (auto/ipv4/ipv6/dual).
+Demande ensuite à chaque serveur de chaque release configurée s'il
+la sert encore, et écrit la réponse : celui qui refuse le
+\fBmedia.cfg\fR de la release est mis de côté, celui qui répond à
+nouveau est repris. C'est aussi le chemin de retour d'un miroir mis
+de côté alors qu'il était en plein rsync, la question n'étant sinon
+posée qu'une fois que quelque chose a déjà échoué.
 .TP
 .B ip-mode \fInom\fR \fImode\fR
 Force la version IP utilisee pour ce serveur.

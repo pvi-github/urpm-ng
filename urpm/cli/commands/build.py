@@ -282,15 +282,35 @@ def cmd_mkimage(args, db: 'PackageDatabase') -> int:
     # all the rpmdb knew about.
     minimal_tag = f"{release}-{arch}-minimal"
 
-    # Phase 1: bootstrap chroot -> minimal image (cached across runs)
-    if not container.image_exists(minimal_tag) \
-            or _phase1_cache_is_stale(container, minimal_tag, args):
+    # Where this run would get the media from, asked once and used
+    # twice: to tell whether a cached image came from the same place,
+    # and to write that place on the image phase 1 builds.  Asking it
+    # apart in those two spots is what let an image built from live
+    # mirrors and a run resolving to the archive both call themselves
+    # \u00ab api \u00bb and compare equal.
+    from ...core.archive import where_the_tree_is
+
+    tree = where_the_tree_is(
+        release, arch,
+        distrib_url=getattr(args, 'distrib', None),
+        mirrorlist_url=getattr(args, 'mirrorlist', None),
+    )
+
+    # Phase 1: bootstrap chroot -> minimal image (cached across runs).
+    # The verdict is taken before the phase announces itself, and said
+    # after: \u00ab reusing \u00bb then why it may not be what was asked reads in
+    # the order things happen, where the reverse reads backwards.
+    reuse = (container.image_exists(minimal_tag)
+             and not _phase1_cache_is_stale(container, minimal_tag, tree,
+                                            say=False))
+    if not reuse:
         print(colors.bold(_(
             "[Phase 1/2] Building bootstrap chroot \u2192 {tag}").format(tag=minimal_tag)))
         rc = _phase1_bootstrap_chroot(
             args, release, arch, minimal_tag, container, db,
             bootstrap_packages=bootstrap_packages,
             forward_proxy=forward_proxy,
+            tree=tree,
         )
         if rc != 0:
             return rc
@@ -298,6 +318,7 @@ def cmd_mkimage(args, db: 'PackageDatabase') -> int:
         print(colors.dim(_(
             "[Phase 1/2] Reusing cached {tag} (remove with: podman rmi {tag})").format(tag=minimal_tag)))
         _say_how_old(container, minimal_tag)
+        _phase1_cache_is_stale(container, minimal_tag, tree)
 
     # Phase 2: promote minimal image to the final build image
     print(colors.bold(_(
@@ -312,65 +333,67 @@ def cmd_mkimage(args, db: 'PackageDatabase') -> int:
 
 #: Where a minimal image came from, written on it at import time and
 #: read back before it is reused.  A tag says the release and the
-#: architecture; it cannot say which tree the media were declared
-#: from, and that is exactly what phase 1 does with its ``--distrib``
-#: or ``--mirrorlist``.
+#: architecture; it cannot say which tree the media were declared from,
+#: and for a release that gets archived between two runs that is the
+#: whole difference.
 SOURCES_LABEL = "org.mageia.urpm.sources"
 
 
-def phase1_sources(args) -> str:
-    """What phase 1 will declare the chroot's media from, as one word.
+def _phase1_cache_is_stale(container: "Container", tag: str,
+                           tree, say: bool = True) -> bool:
+    """Was the cached image built from somewhere else than this run resolves?
 
-    Phase 1 is the only phase that declares media, so these are the
-    only inputs a cached image cannot be asked to forget.  Compared as
-    a string rather than field by field: the question is « the same, or
-    not », never « how different ».
-    """
-    distrib = getattr(args, 'distrib', None)
-    if distrib:
-        return f"distrib={distrib}"
-    mirrorlist = getattr(args, 'mirrorlist', None)
-    if mirrorlist:
-        return f"mirrorlist={mirrorlist}"
-    return "api"
+    *tree* is what :func:`urpm.core.archive.where_the_tree_is` answered
+    for this run, or ``None`` when it could not be asked.  Compared
+    against the label the image carries, which is the same answer,
+    recorded when it was built.
 
+    Recording the *answer* and not the *request* is the point.  A
+    Mageia 9 image built in October from live mirrors and a run in
+    December resolving to the archive both come from « no flag given »,
+    so a key built on the request called them equal and reused an image
+    whose every mirror had purged the release.  The answer tells them
+    apart without the operator having to name anything.
 
-def _phase1_cache_is_stale(container: "Container", tag: str, args) -> bool:
-    """Was the cached image built from something else than we ask now?
+    An image from before the label answers ``None``, and that is read
+    on evidence rather than on odds.  The label and archive support
+    were written in the same week, so an unlabelled image cannot have
+    been built from an archive: a run that resolves there is looking at
+    an image that cannot match, and rebuilds.  A run that resolves to
+    the API, where almost every image comes from, is looking at one
+    that probably matches, and reuses.
 
-    A Mageia 9 image rebuilt with ``--distrib`` pointing at the archive
-    came back out of the cache exactly as it was, media and mirrors
-    frozen two months earlier, because the tag it is keyed on says
-    nothing about any of that.  The operator read « Reusing cached »
-    and a run that could not work.
-
-    An image built before this label existed answers ``None``, and
-    ``None`` is not a difference: rebuilding every such image on the
-    first run of a new urpm-ng would throw away hours of bootstrap for
-    something we cannot actually tell.  It is named instead, with the
-    way to force the rebuild.
+    ``say`` is False when the caller only wants the verdict, so the
+    reason can be printed after the phase has announced itself rather
+    than before it.
     """
     from .. import colors
+    from ...core.archive import TREE_ARCHIVE
+
+    if tree is None:
+        # The API could not be reached.  Not knowing is not a
+        # difference, and a machine that is offline still deserves its
+        # cached image.
+        return False
 
     recorded = container.image_field(tag, f'index .Labels "{SOURCES_LABEL}"')
-    wanted = phase1_sources(args)
-    if recorded is None:
-        if wanted != "api":
-            print(colors.warning(_(
-                "  {tag} does not say what it was built from, and this run "
-                "asks for {wanted}").format(tag=tag, wanted=wanted)))
-            # The runtime as detected, not a guess: this same file
-            # drives docker too, and naming the wrong command is how an
-            # operator concludes the advice is not for them.
-            print(colors.dim(_(
-                "  Rebuild it with: {command} rmi {tag}").format(
-                    command=container.cmd, tag=tag)))
-        return False
+    wanted = tree.label
     if recorded == wanted:
         return False
-    print(colors.warning(_(
-        "  {tag} was built from {recorded}, this run asks for {wanted}: "
-        "rebuilding it").format(tag=tag, recorded=recorded, wanted=wanted)))
+    if recorded is None:
+        if tree.kind != TREE_ARCHIVE:
+            return False
+        if say:
+            print(colors.warning(_(
+                "  {tag} predates the archive, and this release is served "
+                "from {root} now: rebuilding it").format(
+                    tag=tag, root=tree.root)))
+        return True
+    if say:
+        print(colors.warning(_(
+            "  {tag} was built from {recorded}, this run resolves to "
+            "{wanted}: rebuilding it").format(tag=tag, recorded=recorded,
+                                              wanted=wanted)))
     return True
 
 
@@ -649,6 +672,7 @@ def _phase1_bootstrap_chroot(
     db: 'PackageDatabase',
     bootstrap_packages: list | None = None,
     forward_proxy: bool = False,
+    tree=None,
 ) -> int:
     """Build a minimal bootstrap chroot and import it as ``minimal_tag``.
 
@@ -970,10 +994,15 @@ def _phase1_bootstrap_chroot(
         cmd_cleanup_chroot(argparse.Namespace(urpm_root=tmpdir), None)
 
         print(_("  Importing as {tag}...").format(tag=minimal_tag), end='', flush=True)
+        # The image says where it came from, in the words of the one
+        # authority on that question, so the next run can compare
+        # without deriving the answer a second time.  Nothing is
+        # written when that question could not be answered: a wrong
+        # label would be worse than none.
+        labels = ({SOURCES_LABEL: tree.label} if tree is not None else None)
         if not container.import_from_dir(tmpdir, minimal_tag,
                                           use_userns=(os.geteuid() != 0),
-                                          labels={SOURCES_LABEL:
-                                                  phase1_sources(args)}):
+                                          labels=labels):
             print()
             print(colors.error(_("Failed to import minimal image")))
             return 1

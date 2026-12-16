@@ -265,6 +265,14 @@ class ServerMixin:
         does not contain and for media it never heard of, and each of
         those would then cost a disc request to discover.
 
+        One kind of hole is left alone : a server a survey found not to
+        serve a release any more (``server_release_absent``, v41+).
+        That is the one case where the convention this mesh rests on is
+        known to be false rather than merely unverified, so re-linking
+        would overwrite a measurement with an assumption and put a dead
+        mirror back in front of every download.  See
+        :func:`urpm.core.archive.survey_release`.
+
         Returns:
             Number of link rows newly inserted.  ``0`` when the mesh
             was already complete.
@@ -285,6 +293,12 @@ class ServerMixin:
                       SELECT 1 FROM server_media sm
                       WHERE sm.server_id = s.id AND sm.media_id = m.id
                   )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM server_release_absent a
+                      WHERE a.server_id = s.id
+                        AND a.release = m.mageia_version
+                        AND a.arch = m.architecture
+                  )
             """, (added_at, REMOVABLE_PROTOCOL))
             added = cursor.rowcount or 0
             conn.commit()
@@ -298,6 +312,71 @@ class ServerMixin:
                 (server_id, media_id)
             )
             conn.commit()
+
+    def record_release_absent(self, server_id: int, release: str, arch: str,
+                              http_code: Optional[int] = None):
+        """Write down that *server_id* no longer serves this release.
+
+        A measurement, not a penalty: the server keeps its ``enabled``
+        bit, its stats and its links to every other release, because
+        all of those are still true.  Re-recording refreshes the date,
+        which is what tells a later reader how old the verdict is.
+
+        Args:
+            server_id: Server concerned.
+            release: Release as served in the URL, ``'9'``.
+            arch: Architecture, ``'x86_64'``.
+            http_code: The refusal that established it, for the reader.
+        """
+        with self._conn_write() as conn:
+            conn.execute("""
+                INSERT INTO server_release_absent
+                    (server_id, release, arch, http_code, checked_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(server_id, release, arch) DO UPDATE SET
+                    http_code = excluded.http_code,
+                    checked_at = excluded.checked_at
+            """, (server_id, release, arch, http_code, int(time.time())))
+            conn.commit()
+
+    def clear_release_absent(self, server_id: int, release: str, arch: str):
+        """Forget that verdict: this server serves the release again."""
+        with self._conn_write() as conn:
+            conn.execute("""
+                DELETE FROM server_release_absent
+                 WHERE server_id = ? AND release = ? AND arch = ?
+            """, (server_id, release, arch))
+            conn.commit()
+
+    def list_release_absences(self, release: Optional[str] = None,
+                              arch: Optional[str] = None) -> List[Dict]:
+        """Every recorded absence, newest first, optionally one release.
+
+        Returns:
+            Rows carrying the absence (``server_id``, ``release``,
+            ``arch``, ``http_code``, ``checked_at``) joined with the
+            server's ``name``, ``host`` and ``enabled`` bit, so a
+            caller can show the verdict without a second query.
+        """
+        sql = """
+            SELECT a.server_id, a.release, a.arch, a.http_code, a.checked_at,
+                   s.name, s.host, s.protocol, s.base_path, s.enabled
+              FROM server_release_absent a
+              JOIN server s ON s.id = a.server_id
+        """
+        params: List = []
+        where = []
+        if release is not None:
+            where.append("a.release = ?")
+            params.append(release)
+        if arch is not None:
+            where.append("a.arch = ?")
+            params.append(arch)
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        sql += " ORDER BY a.checked_at DESC, s.name"
+        with self._conn_read() as conn:
+            return [dict(row) for row in conn.execute(sql, params)]
 
     def update_server_stats(self, server_id: int, *,
                              bandwidth_kbps: int = None,

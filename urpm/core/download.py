@@ -412,6 +412,12 @@ class DownloadResult:
     # derivable afterwards from ``source_server_id`` alone without a
     # second DB read, and the worker threads must not touch SQLite.
     from_disc: bool = False
+    #: True when every server refused the file outright, which is what
+    #: a tree that has moved looks like from here.  Carried as a fact
+    #: rather than read back out of ``error``: that string is a
+    #: sentence written for a human, and deciding on it would mean
+    #: parsing our own prose.
+    all_refused: bool = False
 
 
 @dataclass
@@ -1824,6 +1830,11 @@ class Downloader:
                     )
 
             all_errors = []
+            # One ``True`` per server that refused the file outright,
+            # one ``False`` for every other way of failing.  Read when
+            # the loop gives up, to say whether the file is simply not
+            # where the servers say it is.
+            refusals = []
             for server in servers:
                 url = self._build_package_url(server, item.relative_path, item.filename)
                 ip_mode = server.get('ip_mode', 'auto')
@@ -1861,6 +1872,10 @@ class Downloader:
                                     pass
                                 all_errors.append(
                                     f"{server['name']}: {rpm_error}")
+                                # A body that arrived and is not an RPM
+                                # is not a refusal: this server has the
+                                # file, it served something wrong.
+                                refusals.append(False)
                                 if server_id and self.db:
                                     self.db.update_server_stats(
                                         server_id, success=False)
@@ -1913,6 +1928,9 @@ class Downloader:
 
                         # Download failed on this attempt
                         all_errors.append(f"{server['name']}: {error}")
+                        refusals.append(
+                            error is not None
+                            and error.kind is DownloadErrorKind.HARD_HTTP)
                         self._set_aside(server, error)
                         if error is not None and error.is_hard:
                             # Hard failure (4xx/5xx or local I/O) — no
@@ -1951,7 +1969,8 @@ class Downloader:
             return DownloadResult(
                 item=item,
                 success=False,
-                error=f"All servers failed: {'; '.join(all_errors[-3:])}"
+                error=f"All servers failed: {'; '.join(all_errors[-3:])}",
+                all_refused=bool(refusals) and all(refusals),
             )
 
         # Legacy schema: single URL with retries
@@ -2191,6 +2210,60 @@ class Downloader:
                 available=available,
             )
 
+    def _retry_what_moved_away(self, results: List[DownloadResult],
+                               coordinator, peer_availability,
+                               coord_callback) -> List[DownloadResult]:
+        """Repoint the media nobody could serve, and ask once more.
+
+        A package every server refused is the same symptom the
+        synthesis path answers, one layer down, and the layers do not
+        fail together: the synthesis is fetched from *one* server and
+        stops at the first that answers, where packages are spread over
+        the whole pool for the bandwidth.  So a Mageia 9 build found
+        its metadata on the one mirror that still carries the release
+        and then lost two packages out of thirty-one on mirrors that
+        have purged it, with nothing in between to notice that most of
+        the pool cannot serve this release at all.
+
+        Asked once per medium and only for a file every server refused:
+        a timeout, a certificate or a body that arrived and was not an
+        RPM say nothing about where the tree is.  See
+        :func:`urpm.core.archive.relocate_media` for the question
+        itself and for its two answers.
+        """
+        if not self.db:
+            return results
+        lost = [r for r in results if not r.success and r.all_refused
+                and r.item.media_id]
+        if not lost:
+            return results
+
+        from .archive import relocate_media
+
+        repointed = set()
+        for media_id in sorted({r.item.media_id for r in lost}):
+            media = self.db.get_media_by_id(media_id)
+            if media and relocate_media(self.db, media) is not None:
+                repointed.add(media_id)
+        if not repointed:
+            return results
+
+        retry = [r.item for r in lost if r.item.media_id in repointed]
+        for item in retry:
+            # The items carry their servers pre-loaded, the worker
+            # threads having no business reading SQLite: a medium that
+            # just moved has to be handed its new list by hand.
+            item.servers = self.db.get_servers_for_media(
+                item.media_id, enabled_only=True)
+            item.exclude_server_ids = []
+        logger.info("retrying %d package(s) from %d repointed media",
+                    len(retry), len(repointed))
+
+        second, _stats = coordinator.download_all(
+            retry, peer_availability, progress_callback=coord_callback)
+        recovered = {r.item.filename: r for r in second}
+        return [recovered.get(r.item.filename, r) for r in results]
+
     def download_all(self, items: List[DownloadItem],
                      progress_callback: Callable[[str, int, int, int, int], None] = None
                      ) -> Tuple[List[DownloadResult], int, int, dict]:
@@ -2326,6 +2399,8 @@ class Downloader:
                 peer_availability,
                 progress_callback=coord_callback
             )
+            dl_results = self._retry_what_moved_away(
+                dl_results, coordinator, peer_availability, coord_callback)
 
         t_dl_end = _time.time()
         logger.debug(f"Downloads completed in {t_dl_end - t_dl_start:.2f}s")

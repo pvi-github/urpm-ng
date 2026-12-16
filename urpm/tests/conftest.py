@@ -45,6 +45,25 @@ def _no_medium_probing(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_release_survey(monkeypatch):
+    """Keep the release survey off the network, and out of the next test.
+
+    ``urpm.core.archive.survey_release`` asks every server of a release
+    whether it still serves it, once per process, and remembers the
+    answer.  Both halves need neutralising here: the ``HEAD`` would be
+    real, and the memory would leak one test's verdict into the next,
+    since the key is only ``(release, arch)``.  ``None`` is the value
+    the code already reads as *no answer*, which changes nothing and
+    leaves the servers exactly as they were.  Tests about the survey
+    pass their own ``status``, which wins because it is an argument
+    rather than a default.
+    """
+    from urpm.core import archive
+    archive.forget_surveys()
+    monkeypatch.setattr(archive, "_status_of", lambda url, **kw: None)
+
+
+@pytest.fixture(autouse=True)
 def _force_null_translations(monkeypatch):
     """Force ``_()`` to return the untranslated msgid in tests.
 

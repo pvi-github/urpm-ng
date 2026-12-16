@@ -806,6 +806,11 @@ List configured servers.
 .sp
 .BR \-\-all
 Lists all servers showing also those disabled
+.sp
+A server the last survey found no longer serving a release shows
+.B no Mageia \fIN\fR
+in place of \fBenabled\fR: it was not switched off, the release
+left it. It keeps serving every other release it is linked to.
 .RE
 .TP
 .B add \fIname\fR \fIurl\fR
@@ -826,6 +831,12 @@ Set server priority (higher number = preferred, default 50).
 .B test \fR[\fIname\fR]
 Test connectivity to a server (or all enabled servers) and auto-detect the best
 IP mode (auto/ipv4/ipv6/dual).
+Then ask every server of every configured release whether it still
+serves it, and record the answer: one that refuses the release's
+\fBmedia.cfg\fR is set aside, one that answers again is taken back.
+That is also the way back for a mirror set aside while it was
+halfway through an rsync, since the question is otherwise only
+asked once something has already failed.
 .TP
 .B ip-mode \fIname\fR \fImode\fR
 Force the IP version used when connecting to a server.

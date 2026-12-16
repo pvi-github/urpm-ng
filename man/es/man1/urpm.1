@@ -725,6 +725,13 @@ Lista los servidores configurados.
 .sp
 .BR \-\-all
 Lista todos los servidores incluyendo los desactivados.
+.sp
+Un servidor que el último sondeo encontró que ya no sirve una
+versión aparece como
+.B sin Mageia \fIN\fR
+en lugar de \fBactivado\fR: no fue desactivado, es la versión la
+que lo dejó. Sigue sirviendo todas las demás versiones a las que
+está enlazado.
 .RE
 .TP
 .B add \fInombre\fR \fIurl\fR
@@ -745,6 +752,12 @@ Establece la prioridad del servidor (número mayor = preferido, por defecto 50).
 .B test \fR[\fInombre\fR]
 Prueba la conectividad de un servidor (o de todos los servidores activos) y
 detecta automáticamente el mejor modo IP (auto/ipv4/ipv6/dual).
+Después pregunta a cada servidor de cada versión configurada si
+todavía la sirve, y anota la respuesta: el que rechaza el
+\fBmedia.cfg\fR de la versión queda apartado, y el que vuelve a
+responder se recupera. Es también el camino de vuelta para una
+réplica apartada mientras estaba a medio rsync, ya que de lo
+contrario la pregunta solo se hace cuando algo ya ha fallado.
 .TP
 .B ip-mode \fInombre\fR \fImode\fR
 Fuerza la versión IP utilizada para conectarse a un servidor.

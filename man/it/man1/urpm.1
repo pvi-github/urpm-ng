@@ -815,6 +815,13 @@ Elenca i server configurati.
 .sp
 .BR \-\-all
 Elenca tutti i server, mostrando anche quelli disabilitati.
+.sp
+Un server che l'ultima rilevazione ha trovato non servire più una
+release appare come
+.B senza Mageia \fIN\fR
+invece di \fBabilitato\fR: non è stato disattivato, è la release
+ad averlo lasciato. Continua a servire tutte le altre release a cui
+è collegato.
 .RE
 .TP
 .B add \fInome\fR \fIurl\fR
@@ -835,6 +842,12 @@ Imposta la priorità del server (numero più alto = preferito, predefinito 50).
 .B test \fR[\fInome\fR]
 Verifica la connettività verso un server (o tutti i server abilitati) e
 rileva automaticamente la modalità IP migliore (auto/ipv4/ipv6/dual).
+Chiede poi a ogni server di ogni release configurata se la serve
+ancora, e ne annota la risposta: chi rifiuta il \fBmedia.cfg\fR
+della release viene messo da parte, chi risponde di nuovo viene
+ripreso. È anche la via di ritorno per un mirror messo da parte
+mentre era a metà di un rsync, dato che altrimenti la domanda viene
+posta solo quando qualcosa è già fallito.
 .TP
 .B ip-mode \fInome\fR \fImodalità\fR
 Forza la versione IP utilizzata per la connessione a un server.

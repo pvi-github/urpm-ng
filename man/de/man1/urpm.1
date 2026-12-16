@@ -721,6 +721,13 @@ Listet konfigurierte Server auf.
 .sp
 .BR \-\-all
 Listet alle Server auf, auch deaktivierte.
+.sp
+Ein Server, der laut der letzten Erhebung eine Veröffentlichung
+nicht mehr bereitstellt, erscheint als
+.B kein Mageia \fIN\fR
+statt \fBaktiviert\fR: er wurde nicht abgeschaltet, die
+Veröffentlichung hat ihn verlassen. Alle anderen
+Veröffentlichungen stellt er weiterhin bereit.
 .RE
 .TP
 .B add \fIName\fR \fIURL\fR
@@ -741,6 +748,13 @@ Setzt die Serverpriorität (höhere Zahl = bevorzugt, Standard 50).
 .B test \fR[\fIName\fR]
 Testet die Verbindung zu einem Server (oder allen aktiven Servern) und erkennt
 automatisch den besten IP-Modus (auto/ipv4/ipv6/dual).
+Fragt anschließend jeden Server jeder eingerichteten
+Veröffentlichung, ob er sie noch bereitstellt, und schreibt die
+Antwort fest: wer die \fBmedia.cfg\fR der Veröffentlichung
+verweigert, wird beiseitegelegt, wer wieder antwortet, wird
+zurückgenommen. Das ist auch der Weg zurück für einen Spiegel, der
+mitten im rsync beiseitegelegt wurde, denn sonst wird die Frage
+erst gestellt, wenn bereits etwas fehlgeschlagen ist.
 .TP
 .B ip-mode \fIName\fR \fIModus\fR
 Erzwingt die IP-Version für die Verbindung zu einem Server.

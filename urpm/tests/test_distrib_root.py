@@ -317,33 +317,19 @@ class TestAnArchivedReleaseNeedsNoUrlFromTheOperator:
         assert db.list_servers() == []
 
 
-class TestTheCachedImageSaysWhatItCameFrom:
+class TestTheCachedImageSaysWhereItCameFrom:
     """A tag says the release and the architecture, and nothing else.
 
     ``urpm image make -r 9 --distrib <archive>`` came back out of the
     cache exactly as it was, media and mirrors frozen two months
-    earlier, because the cache is keyed on ``9-x86_64-minimal`` and the
-    tree the operator named leaves no mark there.  They read « Reusing
-    cached » and got a run that could not work: the mirrors of a
-    release since archived answer 404 on everything.
+    earlier, because the cache is keyed on ``9-x86_64-minimal``.  The
+    first fix recorded what the *operator asked for*, which was not
+    enough: an image built in October from live mirrors and a run in
+    December resolving to the archive both come from « no flag given »
+    and compared equal.  What is recorded is the answer to « where is
+    this release's tree », so the two tell themselves apart with
+    nothing asked of the operator.
     """
-
-    @pytest.mark.parametrize("namespace,expected", [
-        ({"distrib": ARCHIVE, "mirrorlist": None}, f"distrib={ARCHIVE}"),
-        ({"distrib": None, "mirrorlist": "https://m.example/list"},
-         "mirrorlist=https://m.example/list"),
-        ({"distrib": None, "mirrorlist": None}, "api"),
-        # Both cannot be given at once; if they ever are, the tree is
-        # the more explicit of the two and wins, as in discovery.
-        ({"distrib": ARCHIVE, "mirrorlist": "https://m.example/list"},
-         f"distrib={ARCHIVE}"),
-    ])
-    def test_what_is_recorded(self, namespace, expected):
-        import argparse
-
-        from urpm.cli.commands.build import phase1_sources
-
-        assert phase1_sources(argparse.Namespace(**namespace)) == expected
 
     @pytest.fixture
     def image(self):
@@ -353,61 +339,121 @@ class TestTheCachedImageSaysWhatItCameFrom:
 
             def __init__(self):
                 self.labels = {}
-                self.asked = []
 
             def image_field(self, tag, field):
-                self.asked.append(field)
                 if field == '.Created':
                     return "2026-10-19 17:55:05.319 +0000 UTC"
                 return self.labels.get(tag)
 
         return _Container()
 
-    def _args(self, distrib=None):
-        import argparse
+    def _tree(self, kind, root=""):
+        from urpm.core.archive import Tree
 
-        return argparse.Namespace(distrib=distrib, mirrorlist=None)
+        return Tree(kind, root)
 
-    def test_the_same_tree_is_reused(self, image, capsys):
+    def test_the_same_answer_is_reused(self, image, capsys):
         from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_ARCHIVE
 
-        image.labels["9-x86_64-minimal"] = f"distrib={ARCHIVE}"
+        image.labels["9-x86_64-minimal"] = "archive"
 
         assert _phase1_cache_is_stale(
-            image, "9-x86_64-minimal", self._args(ARCHIVE)) is False
+            image, "9-x86_64-minimal",
+            self._tree(TREE_ARCHIVE, ARCHIVE)) is False
         assert capsys.readouterr().out == ""
 
-    def test_another_tree_rebuilds_it(self, image, capsys):
+    def test_an_archive_mirror_changing_is_not_a_difference(self, image):
+        """Which of the two roots answered is not a property of the release.
+
+        Recording it would have every image rebuilt the day the first
+        root is down.
+        """
         from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_ARCHIVE
+
+        image.labels["9-x86_64-minimal"] = "archive"
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal",
+            self._tree(TREE_ARCHIVE, "https://elsewhere.example/a")) is False
+
+    def test_a_release_that_has_been_archived_since_rebuilds(self, image,
+                                                             capsys):
+        """The case that started all this, with no flag from the operator.
+
+        The image says ``api`` because that is what it was built from
+        in October; the release is served from an archive now, and the
+        two are not the same tree.
+        """
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_ARCHIVE
 
         image.labels["9-x86_64-minimal"] = "api"
 
         assert _phase1_cache_is_stale(
-            image, "9-x86_64-minimal", self._args(ARCHIVE)) is True
+            image, "9-x86_64-minimal",
+            self._tree(TREE_ARCHIVE, ARCHIVE)) is True
         out = capsys.readouterr().out
-        assert "api" in out and ARCHIVE in out
+        assert "api" in out and "archive" in out
 
-    def test_an_image_from_before_the_label_is_named_not_rebuilt(
-            self, image, capsys):
-        """Hours of bootstrap are not thrown away on a doubt.
+    def test_another_named_tree_rebuilds_it(self, image, capsys):
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_NAMED
 
-        An image built by an older urpm-ng carries no label, and that
-        is not a difference: it is an absence.  The operator is told,
-        with the command that forces the rebuild, and decides.
+        image.labels["9-x86_64-minimal"] = "named=https://elsewhere.example/t"
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal",
+            self._tree(TREE_NAMED, ARCHIVE)) is True
+        assert ARCHIVE in capsys.readouterr().out
+
+    def test_an_unlabelled_image_cannot_come_from_an_archive(self, image,
+                                                             capsys):
+        """Evidence, not odds.
+
+        The label and archive support were written in the same week, so
+        an image carrying no label predates both: a run that resolves
+        to an archive is looking at an image that cannot match.
         """
         from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_ARCHIVE
 
         assert _phase1_cache_is_stale(
-            image, "9-x86_64-minimal", self._args(ARCHIVE)) is False
-        out = capsys.readouterr().out
-        assert "podman rmi 9-x86_64-minimal" in out
+            image, "9-x86_64-minimal",
+            self._tree(TREE_ARCHIVE, ARCHIVE)) is True
+        assert ARCHIVE in capsys.readouterr().out
 
-    def test_nothing_is_said_when_nothing_was_asked(self, image, capsys):
-        """No ``--distrib``, no label, nothing to warn about."""
+    def test_an_unlabelled_image_is_kept_for_anything_else(self, image,
+                                                           capsys):
+        """Almost every image comes from the API, which is what is asked.
+
+        Rebuilding the lot on the first run of a new urpm-ng would be
+        brutal for nothing.
+        """
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_API
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal", self._tree(TREE_API)) is False
+        assert capsys.readouterr().out == ""
+
+    def test_an_unanswerable_question_keeps_the_image(self, image, capsys):
+        """A machine that is offline still deserves its cached image."""
         from urpm.cli.commands.build import _phase1_cache_is_stale
 
         assert _phase1_cache_is_stale(
-            image, "9-x86_64-minimal", self._args()) is False
+            image, "9-x86_64-minimal", None) is False
+        assert capsys.readouterr().out == ""
+
+    def test_the_verdict_can_be_taken_without_a_word(self, image, capsys):
+        """So the reason prints after the phase announces itself."""
+        from urpm.cli.commands.build import _phase1_cache_is_stale
+        from urpm.core.archive import TREE_ARCHIVE
+
+        assert _phase1_cache_is_stale(
+            image, "9-x86_64-minimal", self._tree(TREE_ARCHIVE, ARCHIVE),
+            say=False) is True
         assert capsys.readouterr().out == ""
 
     def test_a_reused_image_is_dated(self, image, capsys):

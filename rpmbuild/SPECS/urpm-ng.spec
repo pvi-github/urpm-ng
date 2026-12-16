@@ -82,7 +82,7 @@ Provides:       %{name}-core = %{?epoch:%{epoch}:}%{version}-%{pkgrelfull}
 # the old modules and the database itself.
 # Kept equal to urpm.core.database.SCHEMA_VERSION by
 # urpm/tests/test_db_schema_capability.py.
-Provides:       urpm-db-schema = 40
+Provides:       urpm-db-schema = 41
 
 Requires:       python3-solv
 Requires:       python3-rpm
