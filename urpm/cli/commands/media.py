@@ -92,6 +92,42 @@ def _probe_cauldron_numeric(base_url: str, timeout: int = 5) -> str:
     return ""
 
 
+def _release_of_this_database(db) -> str:
+    """Which release the media of this database belong to.
+
+    Asked when a custom media's URL carries no release of its own, so
+    the row has to be tagged with something.  It used to be tagged with
+    this machine's release *number*, and that is wrong twice over.
+
+    Wrong on a cauldron, where the release is called ``cauldron`` and
+    the number is what it will be called later: a local media tagged
+    ``11`` among ``cauldron`` media made
+    :func:`~urpm.core.config.get_accepted_versions` refuse to resolve
+    anything, « both 11 and cauldron media are enabled ».  A chain
+    build inside a cauldron image hit exactly that, on the media it
+    creates for its own output.
+
+    Wrong on a foreign root, where this machine's release says nothing
+    about the tree being configured.
+
+    So the media already configured answer first: they are what the
+    resolution will compare this row against, and a release they agree
+    on is the bucket this one belongs in.  They are also the only
+    answer available in a chroot that has no release file yet, which is
+    every chroot until ``mageia-release-common`` lands in it.  Falling
+    back to the identity of the root, then of this machine, for a
+    database that has no media at all.
+    """
+    from ...core.config import get_system_identity
+
+    versions = {m.get('mageia_version') for m in db.list_media()
+                if m.get('enabled') and m.get('mageia_version')
+                and m.get('mageia_version') != 'unknown'}
+    if len(versions) == 1:
+        return versions.pop()
+    return get_system_identity(root=db.urpm_root) or get_system_identity() or ''
+
+
 def _relocation_lines(relocation) -> list:
     """Say that a medium had to be pointed somewhere else to work.
 
@@ -927,7 +963,7 @@ def cmd_media_add(args, db: 'PackageDatabase') -> int:
         # URL (see urpm.cli.helpers.short_names for the ruleset), with
         # optional --name / --shortname overrides.
         import platform
-        from ...core.config import get_system_version
+        from ...core.config import get_system_identity
         from ..helpers.short_names import generate_media_names
 
         parsed = parse_custom_media_url(url)
@@ -937,7 +973,7 @@ def cmd_media_add(args, db: 'PackageDatabase') -> int:
 
         machine = platform.machine()
         primary_arch = machine if machine in KNOWN_ARCHES else 'x86_64'
-        current_release = get_system_version()
+        current_release = _release_of_this_database(db)
 
         generated = generate_media_names(
             url,
