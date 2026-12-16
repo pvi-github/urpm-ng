@@ -21,18 +21,18 @@ bypassed via ``--urpm-ng-core=<path>``):
    + local newer.**  Prompt the user: use the local build, or stick
    with the media?  Default in ``-y`` / non-interactive mode: stick
    with the media, ``urpm u`` will handle it.
-3. **No local match, and the target's own media provide it.**
-   Nothing urpm-ng-specific to do: the upgrade that follows installs
-   it from there, which is what this whole mechanism exists to cover
-   for the images that have no such media.  This rule was missing,
-   and the symptom was a Mageia 9 image refusing to update with « no
-   urpm-ng to install » while its own medium, synced three lines
-   earlier, carried exactly the right package.
-4. **No local match, host has a media providing urpm-ng-core, and
+3. **No local match, host has a media providing urpm-ng-core, and
    that media covers target arch + Mageia release.**  Add the media
    to the target (with pubkey), install urpm-ng-core from it.  The
    target now has this media configured for future updates.
-5. **No local match, no reachable host media for the target.**
+4. **No local match, and the target's own media provide it.**
+   Nothing urpm-ng-specific left to do: the upgrade that follows
+   installs from there.  It is the answer when no repository of the
+   host covers this release, and it comes *after* rule 3 rather than
+   before for the reason spelled out in
+   :func:`_why_the_host_repository_comes_first`, which cost two rounds
+   to get right.
+5. **No local match, nothing anywhere.**
    Nothing can be installed, and that is said plainly.  This used to
    download the latest release from the project's GitHub page; the
    project lives on Mageia's forge now, so that arm could only 404,
@@ -40,10 +40,10 @@ bypassed via ``--urpm-ng-core=<path>``):
    was a fragility of its own.  The message names the two ways out,
    building locally or configuring a media that covers the target.
 
-The code is deliberately agnostic to ``mgabiz`` -- rule 4 only sees
+The code is deliberately agnostic to ``mgabiz`` -- rule 3 only sees
 "a host media that provides urpm-ng-core and can be transposed to
 the target arch + release".  The day urpm-ng ships in core/updates,
-rule 4 keeps matching against that media instead, without a single
+rule 3 keeps matching against that media instead, without a single
 line of code change.
 
 The ``--urpm-ng-core=<path>`` flag overrides every rule and installs
@@ -245,7 +245,12 @@ def ensure_urpm_ng_in_container(
         arch, identity, target_numeric, allow_disttag_mismatch)
     image_has_media = _container_media_provides_urpm_ng(container, cid)
     installed_version = _container_installed_version(container, cid)
-    host_media = _detect_host_source(host_db, release, arch)
+    # The identity and not the number: a repository serves a cauldron
+    # under ``cauldron/``, and asked for ``11/`` it answers 404 whether
+    # or not it publishes the release.  Looked up with the number, the
+    # operator's own repository was declared unable to serve a Mageia 11
+    # image that it had `urpm-ng-core-0.9.14-40.mga11` waiting in.
+    host_media = _detect_host_source(host_db, identity, arch)
     non_interactive = not sys.stdin.isatty()
 
     choice = _decide_source(
@@ -361,22 +366,21 @@ def _decide_source(
                 return SOURCE_LOCAL
         return "keep_media"
 
-    # No local match.
+    # No local match.  The host's repository first, the target's own
+    # media after: see where the order is argued, below.
 
-    # Rule 3: the target's own media provide it, so there is nothing
-    # urpm-ng-specific left to do -- the upgrade that follows installs
-    # it from there.  This whole mechanism exists for the targets that
-    # have no such media, and conflating the two is how an image whose
-    # medium carried the right package was told there was nothing to
-    # install.
-    if target_has_media:
-        return "keep_media"
-
-    # Rule 4: host has a source that actually covers target arch+release.
+    # Rule 3: host has a source that actually covers target arch+release.
     if host_media is not None and _target_media_reachable(host_media, log):
         return SOURCE_MEDIA
 
-    # Nothing left to install from.  Also lands here when rule 4's
+    # Rule 4: the target's own media, when the host had nothing to
+    # offer for this release.  Whatever they carry is older than what
+    # the operator publishes, by definition of the order, and still
+    # better than refusing to touch the image at all.
+    if target_has_media:
+        return "keep_media"
+
+    # Nothing left to install from.  Also lands here when rule 3's
     # media.cfg is not reachable for this target -- a repository that
     # publishes 10/x86_64 and nothing for 9/aarch64, say.
     raise _NoLocalMatchError(
@@ -384,6 +388,33 @@ def _decide_source(
         "no configured media covers it; build it locally, or add a media "
         "that serves this release and architecture"
     )
+
+
+def _why_the_host_repository_comes_first() -> None:
+    """Documentation, not code: why rule 3 precedes rule 4.
+
+    Both the target's own media and the host's repository can carry
+    urpm-ng-core, and the order between them was wrong twice before
+    settling here.
+
+    Putting the target's media first looked right for an image being
+    updated: they were chosen for it and one of them was synced a few
+    lines earlier.  It is wrong, and quietly.  Mageia's own media carry
+    urpm-ng too, an older build of it, so « a medium provides it » is
+    true for nearly every image: the answer became « keep the media »,
+    the upgrade that followed found nothing newer, and ``urpm image
+    update`` reported a refreshed image that had not moved.  Measured
+    on a Mageia 9 image, the official media offer ``0.9.14-1`` where
+    the operator's repository publishes ``0.9.14-35``.
+
+    So the repository the operator publishes comes first, which is also
+    what the mechanism is for: an image is refreshed from what its owner
+    builds.  Their media stay as the answer when no repository covers
+    this release, where they are all there is.
+
+    Rule 1 and rule 2 are untouched by this: a local build still wins
+    on a target that has nothing, and still prompts on one that has.
+    """
 
 
 class _NoLocalMatchError(RuntimeError):
@@ -658,25 +689,40 @@ def _container_mageia_release(container: "Container", cid: str) -> Optional[str]
     return None
 
 
-def _container_identity(container: "Container", cid: str) -> Optional[str]:
-    """Read the release identity from a container's ``/etc/os-release``.
+#: The files :func:`~urpm.core.config.get_system_identity` reads, in no
+#: particular order: the order is its own business, and the point of
+#: handing it all three is that it keeps deciding.
+_IDENTITY_FILES = ("version", "os-release", "mageia-release")
 
-    Returns the symbolic release identity (``'cauldron'``) when the
-    image was built from a cauldron chroot, ``'10'`` / ``'11'`` when
-    it was built from a numeric release, ``None`` when the file is
-    unreadable.  ``cmd_init`` seeds a stub ``os-release`` in every
-    fresh chroot so this call works from the very first bootstrap,
-    before ``mageia-release-common`` lands.
+
+def _container_identity(container: "Container", cid: str) -> Optional[str]:
+    """What release a container's own files say it is.
+
+    Copies the three files out and hands them to
+    :func:`~urpm.core.config.get_system_identity` as a root, rather
+    than reading one of them here.  That function calls itself the
+    single authority on this question and says why: five sites used to
+    answer it apart, three of them wrong on a cauldron.
+
+    This was the sixth, and it was wrong the same way.  It read
+    ``VERSION_ID`` from ``/etc/os-release``, which on a cauldron
+    announces the version it is *becoming*: a Mageia 11 build image
+    answered ``11`` where ``/etc/version`` says ``11 0.0.5 cauldron``
+    and where every mirror serves the tree under ``cauldron/``.  The
+    host repository was then looked for under ``/11/x86_64/``, a 404,
+    so urpm-ng was never refreshed in that image and the command said
+    it had updated it.
     """
-    result = container.exec(
-        cid, ["sh", "-c", "grep '^VERSION_ID=' /etc/os-release || true"],
-    )
-    if result.returncode != 0:
-        return None
-    line = (result.stdout or "").strip()
-    if not line.startswith("VERSION_ID="):
-        return None
-    return line.split("=", 1)[1].strip().strip('"') or None
+    from ..core.config import get_system_identity
+
+    with tempfile.TemporaryDirectory(prefix='urpm-identity-') as tmp:
+        etc = Path(tmp) / 'etc'
+        etc.mkdir()
+        for name in _IDENTITY_FILES:
+            got = container.exec(cid, ["cat", f"/etc/{name}"])
+            if got.returncode == 0 and (got.stdout or "").strip():
+                (etc / name).write_text(got.stdout, encoding='utf-8')
+        return get_system_identity(root=tmp)
 
 
 def _container_arch(container: "Container", cid: str) -> Optional[str]:

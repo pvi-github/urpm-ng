@@ -272,3 +272,127 @@ class TestDetectHostSource:
 
     def test_no_media_carries_it_at_all(self):
         assert _detect_host_source(_FakeDB([], {}), '9', 'x86_64') is None
+
+
+class TestTheHostRepositoryComesFirst:
+    """Et pas les médias de la cible, ce qui a coûté deux tours.
+
+    Mettre les médias de la cible devant paraissait juste pour une
+    image qu'on met à jour : ils ont été choisis pour elle, et l'un
+    d'eux vient d'être synchronisé.  C'est faux, et silencieusement.
+    Les médias officiels de Mageia portent urpm-ng aussi, dans une
+    version plus ancienne, donc « un média le fournit » est vrai pour
+    presque toutes les images : la réponse devenait « garder les
+    médias », la mise à jour qui suit ne trouvait rien de plus récent,
+    et ``urpm image update`` annonçait une image rafraîchie qui n'avait
+    pas bougé.  Mesuré sur la mga9 : les médias officiels offrent la
+    ``0.9.14-1`` quand le dépôt de l'opérateur publie la ``0.9.14-35``.
+    """
+
+    def test_the_repository_wins_over_the_media_of_the_target(self,
+                                                              monkeypatch):
+        """Le cas qui annonçait une mise à jour sans en faire une."""
+        monkeypatch.setattr(mod, "_target_media_reachable", lambda *_a: True)
+
+        assert _decide(target_has_media=True,
+                       host_media={"name": "MageiaBiz Urpm-NG"}) \
+            == SOURCE_MEDIA
+
+    def test_the_media_of_the_target_answer_when_no_repository_covers_it(
+            self, monkeypatch):
+        """Un dépôt peut publier 10/x86_64 et rien pour cette release.
+
+        Alors les médias de la cible sont tout ce qu'il y a, et c'est
+        mieux que de ne pas toucher l'image.
+        """
+        monkeypatch.setattr(mod, "_target_media_reachable", lambda *_a: False)
+
+        assert _decide(target_has_media=True,
+                       host_media={"name": "unreachable"}) == "keep_media"
+
+    def test_the_media_of_the_target_answer_when_there_is_no_repository(self):
+        assert _decide(target_has_media=True) == "keep_media"
+
+    def test_nothing_anywhere_is_still_said_plainly(self):
+        with pytest.raises(mod._NoLocalMatchError):
+            _decide(target_has_media=False)
+
+    def test_the_two_entry_points_walk_the_same_order(self):
+        """Épinglé sur le code : plus de paramètre d'ordre à passer.
+
+        Deux ordres, c'étaient deux comportements qu'aucune sortie
+        visible ne distinguait, seulement la version de urpm-ng qui
+        finissait dans l'image.
+        """
+        import inspect as _inspect
+
+        parameters = _inspect.signature(mod._decide_source).parameters
+
+        assert "fresh_target" not in parameters
+
+
+class TestWhatTheContainerSaysItIs:
+    """Un conteneur nomme sa release, et c'est l'identité qui compte.
+
+    ``/etc/os-release`` d'une cauldron annonce la version qu'elle est en
+    train de *devenir*, ``VERSION_ID=11``, pendant que ``/etc/version``
+    dit ``11 0.0.5 cauldron`` et que tous les miroirs servent l'arbre
+    sous ``cauldron/``.  La sonde lisait le premier fichier : le dépôt
+    de l'opérateur était donc cherché sous ``/11/x86_64/``, un 404,
+    alors qu'il avait `urpm-ng-core-0.9.14-40.mga11` sous
+    ``/cauldron/x86_64/``.  L'image n'était jamais rafraîchie et la
+    commande disait l'avoir fait.
+    """
+
+    class _Container:
+        def __init__(self, files):
+            self.files = files
+            self.asked = []
+
+        def exec(self, cid, argv):
+            self.asked.append(argv)
+            name = argv[-1].rsplit('/', 1)[-1]
+            text = self.files.get(name)
+            if text is None:
+                return _Exec(returncode=1, stdout="")
+            return _Exec(returncode=0, stdout=text)
+
+    def test_a_cauldron_is_named_cauldron(self):
+        """Le cas du rapport : les deux fichiers se contredisent."""
+        container = self._Container({
+            "version": "11 0.0.5 cauldron\n",
+            "os-release": 'ID=mageia\nVERSION_ID=11\n',
+        })
+
+        assert mod._container_identity(container, "cid") == "cauldron"
+
+    def test_a_release_is_named_by_its_number(self):
+        container = self._Container({
+            "version": "10 4 official\n",
+            "os-release": 'ID=mageia\nVERSION_ID=10\n',
+        })
+
+        assert mod._container_identity(container, "cid") == "10"
+
+    def test_a_half_bootstrapped_chroot_still_answers(self):
+        """``cmd_init`` seeds os-release before mageia-release-common lands."""
+        container = self._Container({'os-release': 'VERSION_ID=9\n'})
+
+        assert mod._container_identity(container, "cid") == "9"
+
+    def test_an_image_that_says_nothing_answers_nothing(self):
+        assert mod._container_identity(self._Container({}), "cid") is None
+
+    def test_the_authority_is_the_one_that_decides(self):
+        """Les trois fichiers lui sont remis, l'ordre est le sien.
+
+        Cette sonde était le sixième site à répondre seul à cette
+        question, et le troisième à se tromper sur une cauldron.
+        """
+        container = self._Container({"version": "11 0.0.5 cauldron\n"})
+
+        mod._container_identity(container, "cid")
+
+        read = [argv[-1] for argv in container.asked]
+        assert read == ["/etc/version", "/etc/os-release",
+                        "/etc/mageia-release"]
