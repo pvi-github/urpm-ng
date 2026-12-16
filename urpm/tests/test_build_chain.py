@@ -80,11 +80,45 @@ class TestAddProducedMediaIfMissing:
         c.exec.return_value = _proc(0, "")
         build_chain._add_produced_media_if_missing(c, "cid")
         called_cmds = [call.args[1] for call in c.exec.call_args_list]
-        # First: mkdir; second: urpm media add.
         assert called_cmds[0][:3] == ['mkdir', '-p',
                                      build_chain.PRODUCED_MEDIA_DIR]
-        assert called_cmds[1][:3] == ['urpm', 'media', 'add']
-        assert '--allow-unsigned' in called_cmds[1]
+        add = next(cmd for cmd in called_cmds if cmd[:3] == ['urpm', 'media',
+                                                            'add'])
+        assert '--allow-unsigned' in add
+
+    def test_the_release_is_decided_here_and_not_in_the_container(self):
+        """Le seau du média local se décide sur l'hôte.
+
+        Son URL ne porte pas de release, donc l'urpm de l'image nomme
+        la sienne, et sur une cauldron il nomme le *numéro* : un média
+        tagué ``11`` parmi des médias ``cauldron`` rend la
+        configuration ambiguë et plus rien ne se résout.  Décider ici
+        marche aussi avec l'urpm déjà présent dans l'image, quel que
+        soit son âge, là où une correction dans l'image devrait
+        d'abord être publiée.
+        """
+        c = MagicMock()
+        c.exec.return_value = _proc(0, "11 0.0.5 cauldron\n")
+
+        build_chain._add_produced_media_if_missing(c, "cid")
+
+        add = next(cmd for cmd in (call.args[1]
+                                   for call in c.exec.call_args_list)
+                   if cmd[:3] == ['urpm', 'media', 'add'])
+        assert '--version' in add
+        assert add[add.index('--version') + 1] == 'cauldron'
+
+    def test_an_image_that_names_nothing_leaves_the_flag_out(self):
+        """Et le conteneur reprend la main, faute de mieux."""
+        c = MagicMock()
+        c.exec.return_value = _proc(1, "")
+
+        build_chain._add_produced_media_if_missing(c, "cid")
+
+        add = next(cmd for cmd in (call.args[1]
+                                   for call in c.exec.call_args_list)
+                   if cmd[:3] == ['urpm', 'media', 'add'])
+        assert '--version' not in add
 
 
 class TestPublishProducedRpms:

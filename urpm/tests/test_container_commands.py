@@ -75,8 +75,14 @@ def _container_argvs() -> List[Tuple[str, List[Optional[str]]]]:
                 if not (isinstance(first, ast.Constant)
                         and first.value == "urpm"):
                     continue
+                # A ``*expansion`` stands for zero or more arguments
+                # the source computes, so it is left out rather than
+                # stood in for: what matters is that everything spelled
+                # out around it still parses.  ``media add`` with its
+                # ``--version`` expanded away is exactly that case.
                 items = [e.value if isinstance(e, ast.Constant) else None
-                         for e in arg.elts]
+                         for e in arg.elts
+                         if not isinstance(e, ast.Starred)]
                 where = f"{path.relative_to(REPO)}:{node.lineno}"
                 found.append((where, items))
     return found

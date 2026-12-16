@@ -391,8 +391,24 @@ def _add_produced_media_if_missing(container: "Container", cid: str) -> None:
     follows failed on a media that did not exist, which is how a chain
     build could not see the package the step before it had just
     produced.
+
+    The release this media belongs to is decided **here** and passed
+    with ``--version``, rather than left to the container to work out.
+    Its URL carries no release, so the urpm inside the image falls back
+    to naming its own, and on a cauldron it names the *number*: a media
+    tagged ``11`` among ``cauldron`` media makes the whole
+    configuration ambiguous and nothing resolves at all, « both 11 and
+    cauldron media are enabled ».  That is what a chain build in a
+    Mageia 11 image answered, on both its specs, before any package was
+    built.  Deciding from here also means it works with the urpm
+    already in the image, whatever its age, where a fix inside it would
+    have to be published first.
     """
+    from ...core.image_urpm_ng import _container_identity
+
     container.exec(cid, ['mkdir', '-p', PRODUCED_MEDIA_DIR])
+    identity = _container_identity(container, cid)
+    release = ['--version', identity] if identity else []
     # ``--custom`` because ``file:///…`` is not an official Mageia
     # URL; ``--allow-unsigned`` because the RPMs we just built are
     # not signed (this is a local scratchpad, not a distribution
@@ -401,6 +417,7 @@ def _add_produced_media_if_missing(container: "Container", cid: str) -> None:
         'urpm', 'media', 'add', '--custom', '--auto',
         '--name', PRODUCED_MEDIA_NAME,
         '--shortname', PRODUCED_MEDIA_NAME,
+        *release,
         '--allow-unsigned',
         f'file://{PRODUCED_MEDIA_DIR}',
     ])
