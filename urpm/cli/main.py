@@ -3199,6 +3199,22 @@ def main(argv=None) -> int:
         # Fallback: let the root parser report
         parser.parse_args(argv)
 
+    # Keep our own lines in order with our children's when the output
+    # is a pipe.  Python buffers a redirected stdout in blocks, where a
+    # container or an rpm scriptlet writes to the same descriptor
+    # directly: everything urpm said then landed at the end of the file
+    # in one lump, after output that happened long afterwards.  A log
+    # read with ``| tee`` is how an operator reports a build, and it
+    # told the story in the wrong order.  A terminal is already
+    # line-buffered, so this changes nothing there.
+    try:
+        if not sys.stdout.isatty():
+            sys.stdout.reconfigure(line_buffering=True)
+    except (AttributeError, ValueError, OSError):
+        # A replaced stdout that does not take reconfigure, which the
+        # test suite does: nothing here is worth failing a command for.
+        pass
+
     # Configure logging based on verbose flag
     if getattr(args, 'verbose', False):
         import logging

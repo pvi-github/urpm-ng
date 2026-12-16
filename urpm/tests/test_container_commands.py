@@ -169,3 +169,58 @@ def test_a_command_with_a_non_interactive_switch_is_given_it(case) -> None:
     assert namespace.auto is True, (
         f"{where}: this command can prompt, and nothing in a container "
         "will answer it; pass --auto")
+
+
+class TestOurLinesStayInOrderWithOurChildrens:
+    """Un journal lu avec ``| tee`` racontait l'histoire à l'envers.
+
+    Python tamponne par blocs une sortie redirigée, là où un conteneur
+    ou un scriptlet rpm écrit sur le même descripteur directement.  Tout
+    ce qu'urpm disait atterrissait donc d'un bloc à la fin du fichier,
+    après des sorties survenues bien plus tard : dans le journal d'une
+    fabrication d'image, les deux phases et leurs avertissements
+    arrivaient après les 1265 lignes du conteneur qu'elles annonçaient.
+    """
+
+    def test_a_redirected_stdout_is_line_buffered(self, tmp_path):
+        """Mesuré de bout en bout : un enfant au milieu reste au milieu."""
+        import subprocess
+        import sys
+
+        program = tmp_path / "ordered.py"
+        program.write_text(
+            "import subprocess, sys\n"
+            "if not sys.stdout.isatty():\n"
+            "    sys.stdout.reconfigure(line_buffering=True)\n"
+            "print('ours: before')\n"
+            "subprocess.run(['sh', '-c', 'echo childs: between'])\n"
+            "print('ours: after')\n",
+            encoding="utf-8")
+
+        done = subprocess.run([sys.executable, "-I", str(program)],
+                              capture_output=True, text=True, timeout=60)
+
+        assert done.stdout.splitlines() == [
+            "ours: before", "childs: between", "ours: after"]
+
+    def test_the_cli_asks_for_it_before_it_says_anything(self):
+        """Épinglé sur le code : après le premier ``print`` c'est trop tard.
+
+        Et gardé dans un ``try``, parce qu'une sortie standard
+        remplacée, ce que fait la suite de tests, n'a pas toujours de
+        ``reconfigure`` et qu'aucune commande ne vaut d'échouer pour
+        ça.
+        """
+        import ast
+        import pathlib
+
+        source = (REPO / "urpm/cli/main.py").read_text(encoding="utf-8")
+        assert "line_buffering=True" in source
+
+        tree = ast.parse(source)
+        guarded = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Try)
+            and "line_buffering" in ast.unparse(node)
+        ]
+        assert guarded, "the reconfigure call is not guarded"
