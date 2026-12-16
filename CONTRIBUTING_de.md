@@ -55,7 +55,9 @@ Zwei Build-Wege. Der **einfache** benutzt ``bm`` (den ``build-mageia``-Wrapper) 
 Auf einer frischen Mageia-Box ist ``urpmi`` verfügbar, aber ``sudo`` ist womöglich nicht konfiguriert — die klassische ``su -c``-Form funktioniert überall:
 
 ```sh
-git clone ssh://git@git.mageia.org/software/rpm/urpm-ng
+# Anonym und nur lesend.  Mit einem Konto auf Mageias Git lautet
+# die Push-Adresse ssh://git@git.mageia.org/software/rpm/urpm-ng
+git clone git://git.mageia.org/software/rpm/urpm-ng
 cd urpm-ng
 
 # Das Build-Tool (bm) und jede vom Spec deklarierte BuildRequires.
@@ -123,7 +125,7 @@ Für schnelle Dev-Iteration ohne bei jedem Mal ein RPM zu bauen, laufen die Quel
 
 ## Dein erster Beitrag — der ganze Rundlauf
 
-1. **Branch.** Von der aktiven Versions-Branch (aktuell ``0.8.x`` — wirf im Zweifel einen Blick in die ``VERSION``-Datei im Repo-Root). ``main`` trägt nur die veröffentlichte Historie; neue Arbeit landet dort nie direkt, sondern per Fast-Forward-Merge von der Versions-Branch zum Release-Zeitpunkt.
+1. **Branch.** Von der aktiven Versions-Branch (sie heißt ``release/`` gefolgt von der Serie aus der ``VERSION``-Datei im Repo-Root: steht dort 0.9.14, ist es ``release/0.9.x``). ``main`` trägt nur die veröffentlichte Historie; neue Arbeit landet dort nie direkt, sondern per Fast-Forward-Merge von der Versions-Branch zum Release-Zeitpunkt.
 2. **Ändere.** Schreib den Fix oder das Feature. Wenn du den Resolver, die Transaktionsqueue oder ``urpmd`` anfasst, ist ein Test in ``urpm/tests/`` fast Pflicht. Für CLI- oder Doku-Arbeit reicht manuelles Testen auf deiner Kiste.
 3. **Lokal testen.** ``pytest urpm/tests/`` (die volle Suite für alles User-Sichtbare, ansonsten die gezielte Datei). Behebe jede Regression, bevor du weitermachst.
 4. **Sichtbare Oberfläche aktualisieren**, wenn deine Änderung user-facing ist (ein Fix an einem internen Codepfad braucht das selten):
@@ -131,11 +133,11 @@ Für schnelle Dev-Iteration ohne bei jedem Mal ein RPM zu bauen, laufen die Quel
    - aktualisiere ``man/<lang>/man1/urpm.1``, wenn ein Flag hinzugefügt, umbenannt oder entfernt wurde;
    - aktualisiere README / MIGRATION-Merkblatt, wenn die Änderung tägliche Befehle betrifft.
 
-   Der Eintrag in ``CHANGELOG.md`` selbst ist Sache des Maintainers zum Release, kein Teil einer PR.
+   Der Eintrag in ``CHANGELOG.md`` selbst ist Sache des Maintainers zum Release, kein Teil eines Beitrags.
 
 5. **Commit.** Kurze Betreffzeile (~50 Zeichen), Conventional-Prefix (``fix(bereich):``, ``feat(bereich):``, ``docs:``, ``chore:``, ``test:``, ``refactor:``). Der Body erklärt das *Warum* — das *Was* zeigt schon der Diff.
 
-Bevor du einen Pull Request öffnest, geh diese Checkliste durch:
+Bevor du deine Arbeit vorschlägst, geh diese Checkliste durch:
 
 - [ ] ``make rpm-all`` (oder der Container-Build) läuft durch.
 - [ ] ``pytest urpm/tests/`` läuft ohne Regression durch.
@@ -150,9 +152,8 @@ Bevor du einen Pull Request öffnest, geh diese Checkliste durch:
 - [ ] Deine Branch ist **rebased** auf die Zielbranch (keine Merge-Commits zwischen deiner Arbeit und der Spitze).
 - [ ] Doku / Man-Pages / Übersetzungen aktualisiert wie in Schritt 4.
 
-6. **Push** in dein Fork oder deine Branch.
-7. **Öffne einen Pull Request** auf GitHub. Beschreibe die Absicht, die Testabdeckung und jede bekannte Einschränkung. Nenn die Release-Linie, die du anvisierst, und bestätige die obige Checkliste.
-8. **Auf Review iterieren.** Ein Reviewer schaut deinen Diff durch und stellt Fragen oder schlägt Anpassungen vor. Wir streben einen kollegialen Austausch an — nichts Persönliches, alles am Code. Wir bemühen uns um freundliche Formulierungen; sollte ein Kommentar mal danebenliegen, ist die Absicht nie feindselig — Kompass sind das Projekt und Mageia.
+6. **Schlag deine Arbeit vor.** Mit einem Konto auf Mageias Git schiebst du einen persönlichen Branch auf `git.mageia.org`, das ein Gitolite ist und daher keine Pull Requests kennt, und meldest ihn auf `#mageia-dev` (Libera) oder auf `dev@ml.mageia.org`. Ohne Konto öffnest du einen Pull Request auf [lab.mageia.biz](https://lab.mageia.biz/maat/urpm-ng). In beiden Fällen: beschreibe die Absicht, die Testabdeckung und jede bekannte Einschränkung. Nenn die Release-Linie, die du anvisierst, und bestätige die obige Checkliste.
+7. **Auf Review iterieren.** Ein Reviewer schaut deinen Diff durch und stellt Fragen oder schlägt Anpassungen vor. Wir streben einen kollegialen Austausch an — nichts Persönliches, alles am Code. Wir bemühen uns um freundliche Formulierungen; sollte ein Kommentar mal danebenliegen, ist die Absicht nie feindselig — Kompass sind das Projekt und Mageia.
 
 ## Wo du uns erreichst
 
@@ -188,6 +189,6 @@ Für eine tiefere Karte siehe [`doc/ARCHITECTURE.md`](doc/ARCHITECTURE.md). Für
 
 ## Release-Zyklus
 
-Die Arbeit passiert auf einer Versions-Branch (``0.8.x``, ``0.9.x``, …). Wenn eine Version bereit ist, wird die Branch per Fast-Forward-Merge in ``main`` übernommen; ``main`` trägt daher die veröffentlichte Historie. Tags werden zu diesem Zeitpunkt aus ``main`` geschnitten und die RPMs auf dem Binärkanal des Projekts veröffentlicht.
+Die Arbeit passiert auf einer Versions-Branch (``release/0.9.x``, ``release/0.10.x``, …). Wenn eine Version bereit ist, wird die Branch per Fast-Forward-Merge in ``main`` übernommen; ``main`` trägt daher die veröffentlichte Historie. Tags werden zu diesem Zeitpunkt aus ``main`` geschnitten und die RPMs auf dem Binärkanal des Projekts veröffentlicht.
 
 Versions-Bumps in ``VERSION`` / ``pyproject.toml`` / ``rpmbuild/SPECS/urpm-ng.spec`` sind Sache des Maintainers — committe in deinem Beitrag keinen Bump. Fühl dich aber frei, die ``release``-Zeile im Spec **lokal** hochzusetzen, damit dein gebautes RPM sauber über das des Systems installiert wird; staging dieser Zeile aber nicht.

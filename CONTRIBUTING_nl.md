@@ -55,7 +55,9 @@ Twee build-paden. Het **eenvoudige** gebruikt ``bm`` (de ``build-mageia``-wrappe
 Op een verse Mageia-machine is ``urpmi`` aanwezig maar ``sudo`` misschien niet geconfigureerd — de klassieke ``su -c``-vorm werkt overal:
 
 ```sh
-git clone ssh://git@git.mageia.org/software/rpm/urpm-ng
+# Anoniem en alleen-lezen.  Met een account op de git van Mageia
+# is het push-adres ssh://git@git.mageia.org/software/rpm/urpm-ng
+git clone git://git.mageia.org/software/rpm/urpm-ng
 cd urpm-ng
 
 # De buildtool (bm) plus elke BuildRequires die de spec declareert.
@@ -120,7 +122,7 @@ Om in dev-modus te itereren zonder telkens een RPM te herbouwen, draaien de bron
 
 ## Je eerste bijdrage — de volledige rondgang
 
-1. **Branch.** Vanaf de actieve versie-branch (momenteel ``0.8.x`` — kijk bij twijfel in het ``VERSION``-bestand aan de repo-root). ``main`` draagt alleen de uitgebrachte historie; nieuw werk landt daar nooit direct, het komt er via fast-forward-merge vanuit de versie-branch op het moment van release.
+1. **Branch.** Vanaf de actieve versie-branch (ze heet ``release/`` gevolgd door de reeks uit het ``VERSION``-bestand aan de repo-root: staat daar 0.9.14, dan is het ``release/0.9.x``). ``main`` draagt alleen de uitgebrachte historie; nieuw werk landt daar nooit direct, het komt er via fast-forward-merge vanuit de versie-branch op het moment van release.
 2. **Wijzig.** Schrijf de fix of het feature. Als je aan de resolver, de transactie-queue of ``urpmd`` komt, is een test in ``urpm/tests/`` toevoegen bijna verplicht. Voor CLI- of doc-werk is handmatig testen op je eigen machine genoeg.
 3. **Test lokaal.** Draai ``pytest urpm/tests/`` (volledige suite voor alles user-visible, gerichte file anders). Repareer elke regressie voor je doorgaat.
 4. **Werk het zichtbare oppervlak bij** als je wijziging user-facing is (een fix op een interne codepad heeft dit zelden nodig):
@@ -128,10 +130,10 @@ Om in dev-modus te itereren zonder telkens een RPM te herbouwen, draaien de bron
    - werk ``man/<lang>/man1/urpm.1`` bij als een flag is toegevoegd, hernoemd of verwijderd;
    - werk README / MIGRATION-spiekbrief bij als de wijziging alledaagse commando's raakt.
 
-   De regel in ``CHANGELOG.md`` zelf is werk voor de onderhouder bij de release, geen onderdeel van een PR.
+   De regel in ``CHANGELOG.md`` zelf is werk voor de onderhouder bij de release, geen onderdeel van een bijdrage.
 5. **Commit.** Kort onderwerp (~50 tekens), conventional-prefix (``fix(gebied):``, ``feat(gebied):``, ``docs:``, ``chore:``, ``test:``, ``refactor:``). Het body legt het *waarom* uit — het *wat* toont de diff al.
 
-Loop deze checklist door voor je een pull request opent:
+Loop deze checklist door voor je je werk voorstelt:
 
 - [ ] ``make rpm-all`` (of de container-build) slaagt.
 - [ ] ``pytest urpm/tests/`` slaagt zonder regressies.
@@ -146,9 +148,8 @@ Loop deze checklist door voor je een pull request opent:
 - [ ] Je branch is **rebased** op de doel-branch (geen merge commits tussen je werk en de tip).
 - [ ] Docs / man-pagina's / vertalingen bijgewerkt zoals in stap 4.
 
-6. **Push** naar je fork of je branch.
-7. **Open een pull request** op GitHub. Beschrijf de bedoeling, de testdekking en elke bekende beperking. Vermeld de release-lijn die je richt en bevestig de checklist hierboven.
-8. **Itereer op review.** Een reviewer bekijkt je diff en stelt vragen of doet suggesties. We mikken op peer-uitwisseling — niets persoonlijks, alles op de code. We proberen reviews vriendelijk te formuleren; mocht een opmerking het doel missen, dan is de intentie nooit vijandig — het project en Mageia zijn het kompas.
+6. **Stel je werk voor.** Met een account op de git van Mageia duw je een persoonlijke branch naar `git.mageia.org`, dat een gitolite is en dus geen pull requests kent, en meld je die op `#mageia-dev` (Libera) of op `dev@ml.mageia.org`. Zonder account open je een pull request op [lab.mageia.biz](https://lab.mageia.biz/maat/urpm-ng). In beide gevallen: beschrijf de bedoeling, de testdekking en elke bekende beperking. Vermeld de release-lijn die je richt en bevestig de checklist hierboven.
+7. **Itereer op review.** Een reviewer bekijkt je diff en stelt vragen of doet suggesties. We mikken op peer-uitwisseling — niets persoonlijks, alles op de code. We proberen reviews vriendelijk te formuleren; mocht een opmerking het doel missen, dan is de intentie nooit vijandig — het project en Mageia zijn het kompas.
 
 ## Waar ons te bereiken
 
@@ -184,6 +185,6 @@ Voor een diepere kaart, zie [`doc/ARCHITECTURE.md`](doc/ARCHITECTURE.md). Voor d
 
 ## Release-cyclus
 
-Werk vindt plaats op een versie-branch (``0.8.x``, ``0.9.x``, …). Zodra een versie klaar is, wordt de branch fast-forward-gemerged in ``main``; ``main`` draagt daarmee de uitgebrachte historie. Tags worden op dat moment vanuit ``main`` geknipt en de RPMs worden op het binaire kanaal van het project gepubliceerd.
+Werk vindt plaats op een versie-branch (``release/0.9.x``, ``release/0.10.x``, …). Zodra een versie klaar is, wordt de branch fast-forward-gemerged in ``main``; ``main`` draagt daarmee de uitgebrachte historie. Tags worden op dat moment vanuit ``main`` geknipt en de RPMs worden op het binaire kanaal van het project gepubliceerd.
 
 Versie-bumps in ``VERSION`` / ``pyproject.toml`` / ``rpmbuild/SPECS/urpm-ng.spec`` zijn een taak van de maintainer — commit geen bump in je bijdrage. Dat gezegd hebbende, voel je vrij om **lokaal** de ``release``-regel in de spec te verhogen zodat je gebouwde RPM netjes over die van het systeem installeert; alleen niet die regel stagen.

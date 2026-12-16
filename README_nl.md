@@ -4,6 +4,14 @@ Een moderne pakketbeheerder voor Mageia Linux, geschreven in Python.
 
 urpm-ng is een volledige herschrijving van de klassieke urpmi-gereedschappen, met snellere prestaties, betere afhankelijkheidsresolutie en moderne features zoals P2P-pakketdeling.
 
+> **Waar dit project leeft.** De ontwikkeling gebeurt op
+> [lab.mageia.biz](https://lab.mageia.biz/maat/urpm-ng) en op Mageia's eigen
+> forge, `git.mageia.org`, te raadplegen op
+> [gitweb.mageia.org](https://gitweb.mageia.org/software/rpm/urpm-ng). De
+> repository's op GitHub en GitLab zijn spiegels die als reservekopie
+> bewaard blijven: ze zijn niet langer de referentie, en een patch of melding
+> die daar wordt geopend, kan onopgemerkt blijven.
+
 ## Vereisten
 
 ### Distributie
@@ -53,50 +61,48 @@ urpm-ng is voor de flexibiliteit opgesplitst in meerdere pakketten:
 ### Snelle installatie / upgrade (`geturpm.sh`)
 
 `geturpm.sh` is de aanbevolen manier om urpm-ng op een verse Mageia te
-installeren, en kan een bestaande installatie ook opwaarderen. Het
-detecteert de Mageia-release en -architectuur automatisch, haalt het
-nieuwste urpm-ng uit het gekozen kanaal en doet het juiste ongeacht of
-urpm-ng al geïnstalleerd is of niet (verse machines bootstrappen met
-`urpmi`, latere upgrades lopen via urpm-ng zelf).
+installeren, en het werkt een bestaande installatie even goed bij. Het
+herkent de uitgave en de architectuur, meldt het mgabiz-medium aan en
+installeert de gekozen set. Een verse machine start op via `urpmi`, want
+urpm-ng is er nog niet; daarna doet `urpm` het werk zelf.
 
-**Snel — via pipe, geen lokale inspectie**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/pvi-github/urpm-ng/main/geturpm.sh | bash
-```
-
-Prompts (kanaalkeuze, "Proceed?", root-wachtwoord voor `su`) worden
-uit `/dev/tty` gelezen, dus de pipe-vorm is volledig interactief —
-zelfde ervaring als het script uit een bestand uitvoeren.
-
-**Geverifieerd — downloaden, lezen, dan uitvoeren** (aanbevolen als je
-de bron nog niet vertrouwt):
+**Snel, via een pipe, niets lokaal nagelezen**
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/pvi-github/urpm-ng/main/geturpm.sh
-less geturpm.sh                  # inspecteer voor je uitvoert
-bash geturpm.sh                  # interactief: kanaal + bevestiging
+curl -fsSL https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh | bash
 ```
 
-**Kanaalkeuze** (`--channel=CHAN`):
+De vragen (welke set, "Proceed?", het root-wachtwoord) worden van `/dev/tty`
+gelezen, dus de pipe-vorm blijft volledig interactief, net als het script
+vanuit een bestand starten.
 
-- `mgabiz` — haalt uit de Mageia.biz-projectrepo (standaard als er
-  geen terminal beschikbaar is). Gebruikt `urpm media discover` op
-  de mgabiz-mirror, latere updates lopen dus via de standaardflow
-  van `urpm media update`.
-- `github` — haalt release-RPMs rechtstreeks van de
-  GitHub-releasepagina. Handig om een specifieke tag te testen, of
-  wanneer de mgabiz-publicatie achterloopt op een release.
-
-**Onbewaakte runs** — voeg `-y` toe (slaat "Proceed?" over) en
-`--channel=CHAN` (slaat de kanaalprompt over) via `bash -s --`:
+**Nagekeken: downloaden, lezen, dan uitvoeren** (aanbevolen zolang u de bron
+niet vertrouwt):
 
 ```bash
-curl -fsSL <url>/geturpm.sh | bash -s -- -y --channel=mgabiz
+curl -fsSLO https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh
+less geturpm.sh                  # lees het voordat u het start
+bash geturpm.sh                  # vraagt de set, dan bevestigen
 ```
 
-Noot: bij de eerste installatie importeert urpm-ng zijn configuratie
-automatisch uit bestaande `urpmi.cfg`- en `urpmi/skip.list`-bestanden.
+**Welke set** (`--set=SET`):
+
+- `desktop`, de standaard: `urpm-ng-desktop` en `rpmdrake-ng`, dus de
+  opdrachtregel, de achtergronddienst en de koppeling met de
+  softwarecentra.
+- `all`: `urpm-ng-all` en `rpmdrake-ng`, alles, inclusief de bouw- en
+  mediageneratiegereedschappen.
+- `base`: `urpm-ng` alleen, opdrachtregel en achtergronddienst.
+
+**Voor een onbewaakte uitvoering** slaat `-y` de bevestiging over en neemt de
+standaardset, via `bash -s --`:
+
+```bash
+curl -fsSL https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh | bash -s -- -y --set=all
+```
+
+Let op: bij een eerste installatie haalt urpm-ng zijn configuratie zelf uit
+de bestaande `urpmi.cfg` en `urpmi/skip.list`.
 
 ## Eerste opstart
 

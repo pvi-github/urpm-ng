@@ -4,6 +4,14 @@ A modern package manager for Mageia Linux, written in Python.
 
 urpm-ng is a complete rewrite of the classic urpmi toolset, providing faster performance, better dependency resolution, and modern features like P2P package sharing.
 
+> **Where this project lives.** Development happens on
+> [lab.mageia.biz](https://lab.mageia.biz/maat/urpm-ng) and on Mageia's own
+> forge, `git.mageia.org`, browsable at
+> [gitweb.mageia.org](https://gitweb.mageia.org/software/rpm/urpm-ng). The
+> GitHub and GitLab repositories are mirrors kept as a backup: they are no
+> longer the reference, and a patch or a report opened there may go
+> unnoticed.
+
 ## Prerequisites
 
 ### Distribution
@@ -53,49 +61,47 @@ urpm-ng is split into several packages for flexibility:
 ### Quick install / upgrade (`geturpm.sh`)
 
 `geturpm.sh` is the recommended way to install urpm-ng on a fresh Mageia
-system, and it can also upgrade an existing install. It auto-detects the
-Mageia release and architecture, pulls the latest urpm-ng from the channel
-you pick, and does the right thing whether urpm-ng is already installed or
-not (fresh boxes bootstrap with `urpmi`; further upgrades use urpm-ng itself).
+system, and it upgrades an existing one just as well. It detects the Mageia
+release and the architecture, declares the mgabiz media, and installs the set
+you pick. A fresh box bootstraps through `urpmi`, since urpm-ng is not there
+yet; from then on `urpm` does the work itself.
 
-**Quick — piped, no local inspection**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/pvi-github/urpm-ng/main/geturpm.sh | bash
-```
-
-Prompts (channel choice, "Proceed?", the root password for `su`) are
-read from `/dev/tty`, so the piped form is fully interactive — same
-experience as running the script from a file.
-
-**Verified — download, read, then run** (recommended if you don't
-already trust the source):
+**Quick, piped, nothing inspected locally**
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/pvi-github/urpm-ng/main/geturpm.sh
-less geturpm.sh                  # inspect before running
-bash geturpm.sh                  # interactive: asks channel + confirmation
+curl -fsSL https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh | bash
 ```
 
-**Channel selection** (`--channel=CHAN`):
+The prompts (which set, "Proceed?", the root password) are read from
+`/dev/tty`, so the piped form stays fully interactive, exactly like running
+the script from a file.
 
-- `mgabiz` — fetches from the Mageia.biz project repo (default when
-  no terminal is available). Uses `urpm media discover` on the mgabiz
-  mirror, so future updates go through the standard `urpm media
-  update` flow.
-- `github` — fetches release RPMs straight from the GitHub releases
-  page. Useful for testing a specific tag, or when the mgabiz
-  publication lags a release.
-
-**Unattended runs** — add `-y` (skip the "Proceed?" confirmation) and
-`--channel=CHAN` (skip the channel prompt) via `bash -s --`:
+**Checked: download, read, then run** (recommended unless you already trust
+the source):
 
 ```bash
-curl -fsSL <url>/geturpm.sh | bash -s -- -y --channel=mgabiz
+curl -fsSLO https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh
+less geturpm.sh                  # read it before running it
+bash geturpm.sh                  # asks which set, then confirms
 ```
 
-Note: on the first install, urpm-ng imports its configuration from
-existing `urpmi.cfg` and `urpmi/skip.list` files automatically.
+**Which set** (`--set=SET`):
+
+- `desktop`, the default: `urpm-ng-desktop` and `rpmdrake-ng`, that is the
+  CLI, the daemon, and integration with the software centres.
+- `all`: `urpm-ng-all` and `rpmdrake-ng`, everything, build and media
+  generation tools included.
+- `base`: `urpm-ng` alone, CLI and daemon.
+
+**Unattended runs** use `-y`, which skips the confirmation and takes the
+default set, through `bash -s --`:
+
+```bash
+curl -fsSL https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh | bash -s -- -y --set=all
+```
+
+Note: on a first install, urpm-ng imports its configuration from the existing
+`urpmi.cfg` and `urpmi/skip.list` on its own.
 
 ## First-run setup
 

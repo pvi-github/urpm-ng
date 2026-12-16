@@ -4,8 +4,17 @@ Modern graphical package manager for Mageia Linux.
 
 rpmdrake-ng is a Qt6-based graphical interface for managing packages on Mageia Linux. It is built on top of the urpm-ng core library, providing a modern and responsive user experience.
 
-<img width="1930" height="1155" alt="image" src="https://github.com/user-attachments/assets/4e498637-6530-404b-8759-616ecd52c5f6" />
-<img width="1804" height="953" alt="image" src="https://github.com/user-attachments/assets/dd70b678-ace4-40eb-8fdb-4c6bc4cf2116" />
+> **Where this project lives.** Development happens on
+> [lab.mageia.biz](https://lab.mageia.biz/maat/urpm-ng) and on Mageia's own
+> forge, `git.mageia.org`, browsable at
+> [gitweb.mageia.org](https://gitweb.mageia.org/software/rpm/urpm-ng). The
+> GitHub and GitLab repositories are mirrors kept as a backup: they are no
+> longer the reference, and a patch or a report opened there may go
+> unnoticed.
+
+![The package list, filtered by category and state](screenshots/package-list.png)
+
+![Four packages downloading at once, each from its own mirror](screenshots/parallel-downloads.png)
 
 ## Features
 
@@ -29,23 +38,26 @@ rpmdrake-ng requires urpm-ng-core. See the [main README](../README.md) for urpm-
 
 ## Installation
 
-### RPM Install (one-liner)
+rpmdrake-ng is not in the official Mageia repositories yet. It is published
+in the mgabiz media next to urpm-ng, which means there is nothing to
+download by hand.
 
-rpmdrake-ng is not yet in official Mageia repositories. Install from GitHub releases:
+### With urpm-ng
+
+`geturpm.sh` installs rpmdrake-ng along with the `desktop` and `all` sets,
+so a machine set up that way already has it. See
+[urpm-ng installation](../README.md#installation).
+
+### On a machine that already reaches the media
+
+As root:
 
 ```bash
-mkdir -p $HOME/tmp/rpmdrake && cd $HOME/tmp/rpmdrake && \
-MGAVER=$(rpm -q --qf '%{version}' mageia-release-Default 2>/dev/null | cut -d. -f1) && \
-ARCH=$(uname -m) && \
-VER=$(curl -s https://api.github.com/repos/pvi-github/urpm-ng/releases | grep -m1 '"tag_name"' | cut -d'"' -f4) && \
-echo "Downloading rpmdrake-ng for Mageia $MGAVER..." && \
-curl -s "https://api.github.com/repos/pvi-github/urpm-ng/releases/tags/$VER" | \
-  grep browser_download_url | grep 'rpmdrake-ng.*\.rpm"' | cut -d'"' -f4 | \
-  grep -v '\.src\.rpm' | grep "mga${MGAVER}" | head -1 | xargs curl -sLO && \
-su -c "urpm i $HOME/tmp/rpmdrake/rpmdrake-ng-*.rpm"
+urpm install rpmdrake-ng
 ```
 
-Note: urpm-ng must be installed first. See [urpm-ng installation](../README.md#installation).
+urpm-ng has to be installed first either way: rpmdrake-ng is built on its
+core library and is useless without it.
 
 ## Usage
 

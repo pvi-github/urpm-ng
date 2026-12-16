@@ -4,6 +4,14 @@ Un gestor de paquetes moderno para Mageia Linux, escrito en Python.
 
 urpm-ng es una reescritura completa del conjunto clásico urpmi, que ofrece mejor rendimiento, una resolución de dependencias más fina y funcionalidades modernas como el uso compartido P2P de paquetes.
 
+> **Dónde vive este proyecto.** El desarrollo se hace en
+> [lab.mageia.biz](https://lab.mageia.biz/maat/urpm-ng) y en la forja propia
+> de Mageia, `git.mageia.org`, consultable en
+> [gitweb.mageia.org](https://gitweb.mageia.org/software/rpm/urpm-ng). Los
+> repositorios de GitHub y GitLab son réplicas conservadas como copia de
+> seguridad: ya no son la referencia, y un parche o un informe abierto allí
+> puede pasar desapercibido.
+
 ## Requisitos previos
 
 ### Distribución
@@ -52,56 +60,49 @@ urpm-ng está dividido en varios paquetes para más flexibilidad:
 
 ### Instalación / actualización rápida (`geturpm.sh`)
 
-`geturpm.sh` es la vía recomendada para instalar urpm-ng en una Mageia
-recién instalada, y también puede actualizar una instalación
-existente. Detecta automáticamente la release Mageia y la
-arquitectura, descarga la última urpm-ng desde el canal que elijas y
-hace lo correcto tanto si urpm-ng ya está instalado como si no (las
-máquinas nuevas arrancan con `urpmi`; las actualizaciones posteriores
-pasan por urpm-ng mismo).
+`geturpm.sh` es la forma recomendada de instalar urpm-ng en un Mageia recién
+instalado, y actualiza igual de bien una instalación existente. Detecta la
+versión y la arquitectura, declara el medio mgabiz e instala el conjunto
+elegido. Una máquina nueva arranca mediante `urpmi`, ya que urpm-ng aún no
+está; a partir de ahí trabaja `urpm`.
 
-**Rápido — por pipe, sin inspección local**
+**Rápido, por tubería, sin revisar nada en local**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pvi-github/urpm-ng/main/geturpm.sh | bash
+curl -fsSL https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh | bash
 ```
 
-Los prompts (elección del canal, «Proceed?», contraseña root para
-`su`) se leen desde `/dev/tty`, así que la versión por pipe es
-totalmente interactiva — misma experiencia que ejecutar el script
-desde un fichero.
+Las preguntas (qué conjunto, «Proceed?», la contraseña de root) se leen de
+`/dev/tty`, así que la forma con tubería sigue siendo plenamente interactiva,
+igual que lanzar el script desde un fichero.
 
-**Verificado — descargar, leer, después ejecutar** (recomendado si
-todavía no confías en la fuente):
+**Comprobado: descargar, leer y luego ejecutar** (recomendado mientras no
+confíe en la fuente):
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/pvi-github/urpm-ng/main/geturpm.sh
-less geturpm.sh                  # inspeccionar antes de ejecutar
-bash geturpm.sh                  # interactivo: pide canal y confirmación
+curl -fsSLO https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh
+less geturpm.sh                  # léalo antes de lanzarlo
+bash geturpm.sh                  # pregunta el conjunto y luego confirma
 ```
 
-**Selección de canal** (`--channel=CHAN`):
+**Qué conjunto** (`--set=CONJUNTO`):
 
-- `mgabiz` — descarga desde el repo del proyecto Mageia.biz (por
-  defecto cuando no hay terminal disponible). Usa `urpm media
-  discover` sobre el mirror mgabiz, por lo que las actualizaciones
-  futuras pasan por el flujo estándar `urpm media update`.
-- `github` — descarga los RPM directamente desde la página de
-  releases de GitHub. Útil para probar una etiqueta concreta, o
-  cuando la publicación en mgabiz va con retraso respecto a una
-  release.
+- `desktop`, el predeterminado: `urpm-ng-desktop` y `rpmdrake-ng`, es decir
+  la línea de órdenes, el demonio y la integración con los centros de
+  software.
+- `all`: `urpm-ng-all` y `rpmdrake-ng`, todo, incluidas las herramientas de
+  construcción y de generación de medios.
+- `base`: `urpm-ng` solo, línea de órdenes y demonio.
 
-**Ejecuciones desatendidas** — añadir `-y` (saltar la confirmación
-«Proceed?») y `--channel=CHAN` (saltar el prompt del canal) mediante
-`bash -s --`:
+**Para una ejecución desatendida**, `-y` salta la confirmación y toma el
+conjunto predeterminado, mediante `bash -s --`:
 
 ```bash
-curl -fsSL <url>/geturpm.sh | bash -s -- -y --channel=mgabiz
+curl -fsSL https://lab.mageia.biz/maat/urpm-ng/raw/branch/main/geturpm.sh | bash -s -- -y --set=all
 ```
 
-Nota: en la primera instalación, urpm-ng importa automáticamente su
-configuración desde los ficheros `urpmi.cfg` y `urpmi/skip.list`
-existentes.
+Nota: en la primera instalación, urpm-ng importa por sí mismo su
+configuración de los `urpmi.cfg` y `urpmi/skip.list` existentes.
 
 ## Primer arranque
 

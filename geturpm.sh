@@ -2,12 +2,25 @@
 # geturpm.sh — install or upgrade urpm-ng on Mageia.
 #
 # Options:
-#   -y, --yes                 skip confirmation prompts
-#   --channel=mgabiz|github   where to fetch urpm-ng from (default: mgabiz)
-#   -h, --help                show this header and exit
+#   -y, --yes                skip confirmation prompts, take the default set
+#   --set=desktop|all|base   what to install (default: desktop)
+#   -h, --help               show this header and exit
 #
-# Non-privileged work (fetch, download) stays user-side. One su -c
-# per code path so the root password is asked at most once.
+# Declares the mgabiz media, then installs the chosen set from it.
+# Through urpmi and not urpm: on a machine that has no urpm-ng there is
+# no urpm either, and urpmi reads the very same media.  Nothing is
+# downloaded by hand here, the resolver picks the current version from
+# the media's synthesis.
+#
+# The medium is declared *before* the install on purpose: urpm-ng-core's
+# %post imports what it finds in urpmi.cfg on a first install, so
+# urpm-ng ends up configured without this script saying anything (see
+# rpmbuild/SPECS/urpm-ng.spec, %post core).  An upgrade runs no such
+# scriptlet, hence the discover below in that case.
+#
+# Non-privileged work (probing, fetching the key) stays user-side.
+# One privileged call, so the root password is asked at most once, and
+# not at all when the script is already running as root.
 
 set -euo pipefail
 
@@ -29,11 +42,11 @@ die()  { printf '%sxx%s %s\n'  "$_red"    "$_reset" "$*" >&2; exit 1; }
 
 # ── Args ──────────────────────────────────────────────────────────────
 YES=0
-CHANNEL=""
+SET=""
 for arg; do
   case "$arg" in
     -y|--yes)       YES=1 ;;
-    --channel=*)    CHANNEL="${arg#*=}" ;;
+    --set=*)        SET="${arg#*=}" ;;
     -h|--help)      sed -n '2,/^set -eu/p' "$0" | sed 's/^# \{0,1\}//;/^set -eu/d'; exit 0 ;;
     *)              die "unknown option: $arg" ;;
   esac
@@ -45,54 +58,74 @@ done
 # every prompt from /dev/tty explicitly, and by redirecting su's
 # stdin to /dev/tty at the call site.  Fd 0 is left untouched so
 # ``bash -s'' can keep streaming the script from the curl pipe.
-if [[ -r /dev/tty && -w /dev/tty ]]; then
+#
+# Tested by opening it rather than with ``-r'': the test alone is true
+# in a session that has no controlling terminal (a CI runner, a
+# detached shell), where the open then fails with ENXIO and bash
+# reports it in its own words instead of ours.
+if { exec 3</dev/tty; } 2>/dev/null; then
   TTY_OK=1
+  exec 3<&-
 else
   TTY_OK=0
 fi
 
-# Prompt for the channel whenever ``--channel'' was not given AND a
-# terminal is available.  ``-y'' skips the "Proceed?" confirmation
-# later, not this choice -- the user still gets to decide which
-# repository they trust.  Without a terminal (headless pipe, cron)
-# fall back to mgabiz (signed builds).
-if [[ -z "$CHANNEL" ]]; then
-  if [[ $TTY_OK -eq 1 ]]; then
-    cat >&2 <<'EOF'
-Where do you want to fetch urpm-ng from?
-  1) mgabiz  — signed builds hosted on www.mageia.biz (recommended)
-  2) github  — release RPMs from github.com/pvi-github/urpm-ng
+# ── Which set ─────────────────────────────────────────────────────────
+# Asked only when ``--set'' was not given, a terminal is there, and
+# ``-y'' was not passed: unattended means the default, not a question
+# nobody can answer.
+if [[ -z "$SET" && $TTY_OK -eq 1 && $YES -eq 0 ]]; then
+  cat >&2 <<'EOF'
+What do you want to install?
+  1) urpm-ng-desktop  CLI, daemon, and integration with the software
+                      centres (recommended)
+  2) urpm-ng-all      everything, build and media generation tools
+                      included
+  3) urpm-ng          CLI and daemon only
 EOF
-    read -r -p "Choice [1]: " reply </dev/tty
-    case "${reply:-1}" in
-      1|mgabiz) CHANNEL=mgabiz ;;
-      2|github) CHANNEL=github ;;
-      *) die "unknown choice: $reply" ;;
-    esac
-  else
-    CHANNEL=mgabiz
-  fi
+  read -r -p "Choice [1]: " reply </dev/tty
+  case "${reply:-1}" in
+    1|desktop) SET=desktop ;;
+    2|all)     SET=all ;;
+    3|base)    SET=base ;;
+    *) die "unknown choice: $reply" ;;
+  esac
 fi
 
-case "$CHANNEL" in
-  mgabiz|github) ;;
-  *) die "--channel must be mgabiz or github (got: $CHANNEL)" ;;
+# rpmdrake-ng rides with the two sets that mean "a desktop user", and
+# not with the bare one: it is the graphical front end, so it belongs
+# exactly where the software centre integration belongs.  It is not a
+# dependency of any of the three meta-packages, so naming it here is
+# the only way it gets installed.
+case "${SET:-desktop}" in
+  desktop) PACKAGES="urpm-ng-desktop rpmdrake-ng" ;;
+  all)     PACKAGES="urpm-ng-all rpmdrake-ng" ;;
+  base)    PACKAGES="urpm-ng" ;;
+  *)       die "--set must be desktop, all or base (got: $SET)" ;;
 esac
 
 # ── Detection ─────────────────────────────────────────────────────────
 MGAVER=$(sed -n 's/^Mageia release \([0-9]*\).*/\1/p' /etc/mageia-release 2>/dev/null)
 [[ -n "$MGAVER" ]] || die "not on Mageia (no /etc/mageia-release)"
 ARCH=$(uname -m)
-# ``rpm -q`` returns non-zero if the package is absent — locale-safe,
+# ``rpm -q'' returns non-zero if the package is absent — locale-safe,
 # unlike parsing the "not installed" message which is translated.
 INSTALLED=""
 if rpm -q urpm-ng-core >/dev/null 2>&1; then
   INSTALLED=$(rpm -q --qf '%{version}-%{release}' urpm-ng-core)
 fi
 
-log "Mageia $MGAVER, $ARCH, channel=$CHANNEL"
+MEDIA="https://www.mageia.biz/repo/Mageia/mgabiz/$MGAVER/$ARCH/media"
+
+log "Mageia $MGAVER, $ARCH, installing: $PACKAGES"
 [[ -n "$INSTALLED" ]] && log "urpm-ng-core installed: $INSTALLED" \
                       || log "urpm-ng not installed"
+
+# Checked before anything else, and by name: not every release has a
+# tree for every architecture, and a missing one has to read as a
+# missing tree rather than as an obscure urpmi.addmedia failure.
+curl -fsS -o /dev/null "$MEDIA/media_info/media.cfg" 2>/dev/null \
+  || die "no mgabiz media for Mageia $MGAVER $ARCH ($MEDIA)"
 
 # ── Confirmation helper ───────────────────────────────────────────────
 confirm() {
@@ -102,132 +135,82 @@ confirm() {
   case "$r" in ''|y|Y|yes|Yes|o|O|oui|Oui) return 0 ;; *) exit 1 ;; esac
 }
 
-WORKDIR=$(mktemp -d -t urpm-ng-get.XXXX)
-trap 'rm -rf "$WORKDIR"' EXIT
+# Root has no password to give, and a session without a controlling
+# terminal has no /dev/tty to read one from.  Both are the same case in
+# practice, a provisioning run such as ``curl ... | bash -s -- -y''
+# from a root shell, and su would fail there for no reason.
+as_root() {
+  if [[ $EUID -eq 0 ]]; then
+    bash -c "$1"
+  else
+    [[ $TTY_OK -eq 1 ]] || die "not root, and no TTY to ask the password on"
+    su -c "$1" </dev/tty
+  fi
+}
 
-# ── mgabiz channel ────────────────────────────────────────────────────
-if [[ "$CHANNEL" == "mgabiz" ]]; then
-  MEDIA="https://www.mageia.biz/repo/Mageia/mgabiz/$MGAVER/$ARCH/media"
-
-  # Fast path: urpm-ng-core installed and a media offering urpm-ng-all
-  # is already configured -- just upgrade, then remind the user they
-  # don't need this script next time.
-  if [[ -n "$INSTALLED" ]] && urpm q urpm-ng-all >/dev/null 2>&1; then
-    log "mgabiz media already configured -- just upgrading."
-    confirm
-    su -c "urpm u --auto urpm-ng-all rpmdrake-ng" </dev/tty
-    cat <<'HINT'
+hint() {
+  cat <<HINT
 
 ==================================================
   Next time, this is all you need:
 
-      urpm u -y urpm-ng-all rpmdrake-ng
+      urpm u -y $PACKAGES
 
 ==================================================
 HINT
-    exit 0
-  fi
+}
 
-  log "Fetching pubkey..."
-  curl -fsSL -o "$WORKDIR/pubkey" "$MEDIA/media_info/pubkey"
-
-  if [[ -z "$INSTALLED" ]]; then
-    CORE=$(curl -fsSL "$MEDIA/urpm/release/" \
-           | grep -oE 'href="urpm-ng-core-[0-9][^"]*\.rpm"' \
-           | sed -E 's/^href="([^"]+)"$/\1/' \
-           | sort -V -u | tail -1)
-    [[ -n "$CORE" ]] || die "no urpm-ng-core RPM at $MEDIA/urpm/release/"
-    log "Downloading $CORE..."
-    (cd "$WORKDIR" && curl -fsSL -O "$MEDIA/urpm/release/$CORE")
-    log "About to run as root (single su prompt):"
-    cat <<EOF
-    rpm --import $WORKDIR/pubkey
-    urpmi --auto $WORKDIR/$CORE
-    urpm media discover $MEDIA/
-    urpm m u
-    urpm i --auto urpm-ng-all rpmdrake-ng
-EOF
-    confirm
-    # ``|| true'' on ``urpm m u'' tolerates partial refresh failures
-    # (a broken sibling media inherited from an old urpmi.cfg would
-    # otherwise abort the install via ``set -e'').
-    su -c "set -e
-rpm --import '$WORKDIR/pubkey'
-urpmi --auto '$WORKDIR/$CORE'
-urpm media discover '$MEDIA/'
-urpm m u || true
-urpm i --auto urpm-ng-all rpmdrake-ng
-" </dev/tty
-  else
-    log "urpm-ng-core present but no capable media -- adding mgabiz."
-    log "About to run as root (single su prompt):"
-    cat <<EOF
-    rpm --import $WORKDIR/pubkey
-    urpm media discover $MEDIA/
-    urpm m u
-    urpm i --auto urpm-ng-all rpmdrake-ng
-EOF
-    confirm
-    # ``|| true'' on ``urpm m u'' tolerates partial refresh failures.
-    su -c "set -e
-rpm --import '$WORKDIR/pubkey'
-urpm media discover '$MEDIA/'
-urpm m u || true
-urpm i --auto urpm-ng-all rpmdrake-ng
-" </dev/tty
-  fi
-
-# ── github channel ────────────────────────────────────────────────────
-else
-  API="https://api.github.com/repos/pvi-github/urpm-ng"
-  # /releases/latest 404s when every release is marked as prerelease.
-  # Drop -f (fail on 4xx): a 404 body then feeds sed harmlessly and
-  # TAG stays empty, so the /releases fallback picks it up.
-  TAG=$(curl -sSL "$API/releases/latest" 2>/dev/null \
-        | sed -n 's/^  "tag_name": *"\([^"]*\)".*/\1/p')
-  if [[ -z "$TAG" ]]; then
-    TAG=$(curl -fsSL "$API/releases" \
-          | sed -n 's/^    "tag_name": *"\([^"]*\)".*/\1/p' \
-          | head -1)
-  fi
-  [[ -n "$TAG" ]] || die "could not resolve latest tag on GitHub"
-  log "Latest github release: $TAG"
-
-  URLS=$(curl -fsSL "$API/releases/tags/$TAG" \
-         | sed -n 's/^ *"browser_download_url": *"\([^"]*\)".*/\1/p' \
-         | grep '\.rpm$' \
-         | grep -v '\.src\.rpm$' \
-         | grep -v -e '-debuginfo-' -e '-debugsource-' \
-         | grep "\.mga${MGAVER}\." \
-         | grep -E "\.(${ARCH}|noarch)\.rpm$")
-  N=$(printf '%s\n' "$URLS" | grep -c .)
-  [[ $N -gt 0 ]] || die "no matching RPMs at $TAG for mga${MGAVER}/${ARCH}"
-  log "$N RPM(s) will be downloaded:"
-  printf '%s\n' "$URLS" | sed 's|^.*/|    |'
+# ── Already equipped: nothing to declare, just upgrade ────────────────
+# ``urpm q'' answers from the configured media, so a yes here means
+# urpm-ng can already reach what it is being asked to install.
+if [[ -n "$INSTALLED" ]] && urpm q "${PACKAGES%% *}" >/dev/null 2>&1; then
+  log "A media already offers ${PACKAGES%% *} -- just upgrading."
   confirm
-
-  (cd "$WORKDIR" && printf '%s\n' "$URLS" | while read -r u; do
-     [[ -n "$u" ]] && curl -fsSL -O "$u"
-   done)
-
-  if [[ -z "$INSTALLED" ]]; then
-    log "Bootstrapping via urpmi (single su prompt)..."
-    # ``|| true'' on ``urpm m u'' tolerates partial refresh failures.
-    su -c "set -e
-urpmi --auto $WORKDIR/*.rpm
-urpm m u || true
-" </dev/tty
-  else
-    METAS=$(find "$WORKDIR" -maxdepth 1 -type f \
-              \( -name 'urpm-ng-all-*.rpm' -o -name 'rpmdrake-ng-*.rpm' \))
-    [[ -n "$METAS" ]] || die "no meta RPMs in $WORKDIR"
-    log "Reinstalling meta packages (single su prompt)..."
-    # ``|| true'' on ``urpm m u'' tolerates partial refresh failures.
-    su -c "set -e
-urpm i --auto --reinstall $METAS
-urpm m u || true
-" </dev/tty
-  fi
+  as_root "urpm u --auto $PACKAGES"
+  hint
+  exit 0
 fi
 
+# ── Declare the media, then install from it ───────────────────────────
+PUBKEY=$(mktemp -t urpm-ng-pubkey.XXXX)
+trap 'rm -f "$PUBKEY"' EXIT
+log "Fetching the media's public key..."
+curl -fsSL -o "$PUBKEY" "$MEDIA/media_info/pubkey"
+
+# The tree also holds a ``noauto'' cluster medium and two source media,
+# which nobody needs to install urpm-ng, so one medium is added rather
+# than the whole distribution.
+#
+# Added only when urpmi does not have it already: a second
+# urpmi.addmedia on the same URL fails, and under ``set -e'' that
+# failure would take the install down with it.
+ADD=""
+if ! grep -q "mgabiz/$MGAVER/$ARCH" /etc/urpmi/urpmi.cfg 2>/dev/null; then
+  ADD="urpmi.addmedia mgabiz-urpm-ng '$MEDIA/urpm/release'"
+fi
+
+# Only on an upgrade: see the header.  ``|| true'' on the refresh
+# tolerates a partial failure, such as a broken sibling medium
+# inherited from an old urpmi.cfg.
+TAIL=""
+if [[ -n "$INSTALLED" ]]; then
+  TAIL="urpm media discover '$MEDIA/'
+urpm m u || true"
+fi
+
+ROOT_SCRIPT="set -e
+rpm --import '$PUBKEY'
+${ADD:+$ADD
+}urpmi --auto $PACKAGES
+$TAIL"
+
+log "About to run as root (single password prompt):"
+# Printed from the very string that runs, so what is shown cannot
+# drift from what is done.  The ``set -e'' line and the blank one a
+# missing section leaves behind are dropped.
+printf '%s\n' "$ROOT_SCRIPT" | sed '1d;/^[[:space:]]*$/d;s/^/    /' >&2
+confirm
+as_root "$ROOT_SCRIPT"
+
 ok "urpm-ng $(rpm -q --qf '%{version}-%{release}' urpm-ng-core) is installed."
+hint
