@@ -652,34 +652,42 @@ urpm progress                 # Show current transaction progress and exit
 urpm progress --watch         # Continuously watch until completion
 ```
 
-## Distribution identity (`distro-switch`)
+## Distribution identity (`urpm config version-mode`)
 
-A machine has one release identity at a time — either a numeric stable
+A machine has one release identity at a time, either a numeric stable
 (`10`, `11`, …) or `cauldron`.  That identity anchors which media the
 resolver considers when it composes an install or upgrade transaction;
 media whose `mageia_version` doesn't match are left out of the pool even
 if they're still enabled in the DB.
 
-Switching identity is a deliberate act (a dist-upgrade in filigree), so
-it lives in its own verb rather than in `urpm config`.
+The identity is a preference held in urpm-ng's own database and read
+back at every resolution.  It used to have a verb of its own,
+`distro-switch`, which has been retired; the preflight it carried now
+lives on `urpm config`.
 
 ```bash
-urpm distro-switch cauldron     # move this machine onto cauldron
-urpm distro-switch 11           # move it to the numeric mga11 tree
-urpm distro-switch cauldron:12  # cauldron with an explicit numeric target
+urpm config version-mode            # what this machine answers today
+urpm config version-mode cauldron   # follow the cauldron media
+urpm config version-mode system     # follow the release the machine declares
+urpm config version-mode auto       # no preference, the media decide
 ```
 
-Before applying the switch, the command:
+Called without a mode, it prints the system version, the preference in
+force, the media carrying each identity, and names the conflict when a
+numeric release and cauldron are enabled at the same time.
+
+Before applying a mode, the command:
 
 - Verifies at least one enabled media already carries the target identity
-  (otherwise you'd end up with an empty candidate pool).  Diagnostic hints
-  at `urpm media autoconfig -r <target>` when the check fails.
-- Warns about media of the old identity that stay enabled — they will drop
+  (otherwise you'd end up with an empty candidate pool).  It stops with
+  exit code 2 and points at `urpm media autoconfig -r <target>`.
+- Warns about media of the old identity that stay enabled: they will drop
   out of the resolver's view until re-aligned or disabled.
-- Best-effort refresh of `system-numeric` (the effective numeric used to
-  render `.mgaN` release tags and seed `/etc/mageia-release` inside build
-  containers): explicit override wins first, identity itself if numeric,
-  else a probe of an enabled server's `media.cfg`.
+- Brings the branch field of `/etc/version` in line with the choice.  That
+  file is what tells a development branch from a released one, and
+  everything downstream reads it to know whether a mirror serves
+  `cauldron/` or `<n>/`; leaving it alone would make the switch
+  half-applied.
 
 After the switch, run `urpm media update` to fetch the new identity's
 metadata.

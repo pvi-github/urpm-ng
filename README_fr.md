@@ -643,38 +643,46 @@ urpm progress                 # Afficher la progression courante et sortir
 urpm progress --watch         # Surveiller en continu jusqu'à la fin
 ```
 
-## Identité de distribution (`distro-switch`)
+## Identité de distribution (`urpm config version-mode`)
 
-Une machine porte une identité de release à la fois — soit une stable
+Une machine porte une identité de release à la fois, soit une stable
 numérique (`10`, `11`, …), soit `cauldron`. Cette identité pilote quels
 médias le résolveur considère quand il compose une transaction d'install
-ou d'upgrade ; les médias dont le `mageia_version` ne match pas sont
-laissés hors du pool, même s'ils sont encore activés en DB.
+ou d'upgrade ; les médias dont le `mageia_version` ne correspond pas
+sont laissés hors du pool, même s'ils sont encore activés en base.
 
-Basculer d'identité est un acte délibéré (une dist-upgrade en filigrane),
-il vit donc dans son propre verbe plutôt que dans `urpm config`.
+L'identité est une préférence conservée dans la base de urpm-ng et
+relue à chaque résolution. Elle a eu son propre verbe, `distro-switch`,
+qui a été retiré ; le preflight qu'il portait vit désormais dans
+`urpm config`.
 
 ```bash
-urpm distro-switch cauldron     # bascule la machine sur cauldron
-urpm distro-switch 11           # bascule sur l'arbre mga11 numérique
-urpm distro-switch cauldron:12  # cauldron avec un numérique cible explicite
+urpm config version-mode            # ce que la machine répond aujourd'hui
+urpm config version-mode cauldron   # suivre les médias cauldron
+urpm config version-mode system     # suivre la release déclarée par la machine
+urpm config version-mode auto       # aucune préférence, les médias décident
 ```
 
-Avant d'appliquer la bascule, la commande :
+Appelée sans mode, la commande affiche la version système, la
+préférence en vigueur, les médias qui portent chaque identité, et nomme
+le conflit quand une release numérique et cauldron sont activées en même
+temps.
+
+Avant d'appliquer un mode, la commande :
 
 - Vérifie qu'au moins un média activé porte déjà l'identité cible (sinon
-  vous vous retrouveriez avec un pool de candidats vide). Le diagnostic
-  pointe vers `urpm media autoconfig -r <cible>` en cas d'échec.
-- Alerte sur les médias de l'ancienne identité qui restent activés — ils
-  vont disparaître du champ de vision du résolveur jusqu'à ré-alignement
-  ou désactivation.
-- Rafraîchit best-effort le `system-numeric` (le numérique effectif utilisé
-  pour rendre les tags de release `.mgaN` et pour seeder
-  `/etc/mageia-release` dans les conteneurs de build) : le paramètre
-  explicite gagne en premier, puis l'identité elle-même si numérique,
-  sinon un sondage du `media.cfg` d'un serveur activé.
+  le pool de candidats serait vide). Elle s'arrête alors avec le code de
+  sortie 2 et pointe vers `urpm media autoconfig -r <cible>`.
+- Alerte sur les médias de l'ancienne identité qui restent activés : ils
+  vont disparaître du champ de vision du résolveur jusqu'à
+  ré-alignement ou désactivation.
+- Aligne le champ de branche de `/etc/version` sur le choix. Ce fichier
+  est ce qui distingue une branche de développement d'une version
+  publiée, et tout ce qui est en aval le lit pour savoir si un miroir
+  sert `cauldron/` ou `<n>/` ; le laisser en l'état rendrait la bascule
+  à moitié appliquée.
 
-Après la bascule, lance `urpm media update` pour récupérer les
+Après la bascule, lancer `urpm media update` pour récupérer les
 méta-données de la nouvelle identité.
 
 ## Gestion des médias

@@ -657,41 +657,45 @@ urpm progress                 # Huidige voortgang tonen en stoppen
 urpm progress --watch         # Doorlopend volgen tot afronding
 ```
 
-## Distributie-identiteit (`distro-switch`)
+## Distributie-identiteit (`urpm config version-mode`)
 
-Een machine draagt op elk moment één release-identiteit — hetzij een
-numerieke stable (`10`, `11`, …), hetzij `cauldron`. Die identiteit
-bepaalt welke media de resolver in beschouwing neemt bij het opstellen
-van een installatie- of upgradetransactie; media waarvan
-`mageia_version` niet overeenkomt blijven buiten de kandidatenpool,
-ook als ze in de DB nog geactiveerd zijn.
+Een machine draagt één release-identiteit tegelijk, ofwel een
+numerieke stable (`10`, `11`, …) ofwel `cauldron`. Die identiteit bepaalt
+welke media de resolver meeneemt wanneer hij een installatie- of
+upgradetransactie samenstelt; media waarvan `mageia_version` niet
+overeenkomt blijven buiten de pool, ook als ze in de DB nog aanstaan.
 
-Van identiteit wisselen is een bewuste handeling (een dist-upgrade
-onderhuids), daarom leeft dit in een eigen werkwoord en niet in
-`urpm config`.
+De identiteit is een voorkeur in de eigen database van urpm-ng, die bij
+elke resolutie opnieuw wordt gelezen. Ze had ooit een eigen werkwoord,
+`distro-switch`, dat is ingetrokken; de voorcontrole die het droeg leeft
+nu in `urpm config`.
 
 ```bash
-urpm distro-switch cauldron     # verplaatst de machine naar cauldron
-urpm distro-switch 11           # verplaatst hem naar de numerieke mga11-boom
-urpm distro-switch cauldron:12  # cauldron met een expliciet numeriek doel
+urpm config version-mode            # wat deze machine vandaag antwoordt
+urpm config version-mode cauldron   # de cauldron-media volgen
+urpm config version-mode system     # de release volgen die de machine opgeeft
+urpm config version-mode auto       # geen voorkeur, de media beslissen
 ```
 
-Voor het toepassen van de wissel controleert het commando:
+Zonder modus aangeroepen toont het commando de systeemversie, de
+geldende voorkeur, de media per identiteit, en benoemt het conflict
+wanneer een numerieke release en cauldron tegelijk aanstaan.
 
-- Ten minste één geactiveerd medium draagt reeds de doelidentiteit
-  (anders bleef je met een lege kandidatenpool). De diagnose wijst bij
-  mislukking naar `urpm media autoconfig -r <doel>`.
-- Waarschuwt voor media van de oude identiteit die geactiveerd blijven
-  — ze verdwijnen uit het gezichtsveld van de resolver totdat ze
-  uitgelijnd of uitgeschakeld worden.
-- Ververst best-effort `system-numeric` (het effectieve numeriek dat
-  gebruikt wordt voor `.mgaN`-releasetags en voor het seeden van
-  `/etc/mageia-release` binnen build-containers): de expliciete override
-  wint eerst, dan de identiteit zelf als deze numeriek is, anders een
-  peiling van de `media.cfg` van een geactiveerde server.
+Voor het toepassen van een modus doet het commando dit:
 
-Voer na de wissel `urpm media update` uit om de metadata van de
-nieuwe identiteit op te halen.
+- Nagaan of minstens één ingeschakeld medium de doelidentiteit al draagt
+  (anders zou de kandidatenpool leeg blijven). Zo niet, dan stopt het met
+  exitcode 2 en wijst het naar `urpm media autoconfig -r <doel>`.
+- Waarschuwen voor media van de oude identiteit die aan blijven staan:
+  ze verdwijnen uit het blikveld van de resolver tot ze opnieuw worden
+  uitgelijnd of uitgeschakeld.
+- Het branch-veld van `/etc/version` op de keuze afstemmen. Dat bestand
+  onderscheidt een ontwikkeltak van een uitgebrachte, en alles verderop
+  leest het om te weten of een mirror `cauldron/` of `<n>/` serveert; het
+  ongemoeid laten zou de overstap half toegepast laten.
+
+Na de overstap `urpm media update` draaien om de metadata van de nieuwe
+identiteit op te halen.
 
 ## Mediabeheer
 

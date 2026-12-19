@@ -641,42 +641,46 @@ urpm progress                 # Mostrar o progresso corrente e sair
 urpm progress --watch         # Observar continuamente até à conclusão
 ```
 
-## Identidade da distribuição (`distro-switch`)
+## Identidade de distribuição (`urpm config version-mode`)
 
-Uma máquina carrega uma única identidade de release de cada vez — ou uma
-stable numérica (`10`, `11`, …), ou `cauldron`. Essa identidade decide
-que média o resolvedor considera ao compor uma transacção de instalação
-ou actualização; as média cuja `mageia_version` não coincide ficam
-fora do pool de candidatos, mesmo que continuem activadas na BD.
+Uma máquina tem uma só identidade de release de cada vez, ou uma estável
+numérica (`10`, `11`, …) ou `cauldron`. Essa identidade determina que
+media o resolvedor considera quando compõe uma transacção de instalação
+ou de actualização; os media cujo `mageia_version` não corresponde ficam
+fora do pool, mesmo que continuem activos na base.
 
-Mudar de identidade é um acto deliberado (uma dist-upgrade em
-filigrana), pelo que vive no seu próprio verbo em vez de em
+A identidade é uma preferência guardada na própria base do urpm-ng e
+relida em cada resolução. Teve um verbo próprio, `distro-switch`, que foi
+retirado; a verificação prévia que ele trazia vive agora em
 `urpm config`.
 
 ```bash
-urpm distro-switch cauldron     # move a máquina para cauldron
-urpm distro-switch 11           # move-a para a árvore numérica mga11
-urpm distro-switch cauldron:12  # cauldron com um numérico alvo explícito
+urpm config version-mode            # o que esta máquina responde hoje
+urpm config version-mode cauldron   # seguir os media cauldron
+urpm config version-mode system     # seguir a release que a máquina declara
+urpm config version-mode auto       # sem preferência, decidem os media
 ```
 
-Antes de aplicar a mudança, o comando:
+Chamado sem modo, o comando mostra a versão do sistema, a preferência em
+vigor, os media que trazem cada identidade, e nomeia o conflito quando
+uma release numérica e cauldron estão activas ao mesmo tempo.
 
-- Verifica que pelo menos uma média activada já carrega a identidade
-  alvo (caso contrário ficaria com um pool de candidatos vazio). O
-  diagnóstico aponta para `urpm media autoconfig -r <alvo>` em caso de
-  falha.
-- Avisa sobre média da identidade antiga que continuam activadas —
-  saem do campo de visão do resolvedor até serem realinhadas ou
-  desactivadas.
-- Actualiza best-effort o `system-numeric` (o numérico efectivo usado
-  para renderizar as tags de release `.mgaN` e para semear
-  `/etc/mageia-release` dentro dos contentores de compilação): a
-  substituição explícita ganha primeiro, depois a própria identidade se
-  for numérica, senão uma sondagem do `media.cfg` de um servidor
-  activado.
+Antes de aplicar um modo, o comando:
 
-Após a mudança, executar `urpm media update` para sincronizar as
-metadata da nova identidade.
+- Verifica que pelo menos um medium activo já traz a identidade de
+  destino (caso contrário o pool de candidatos ficaria vazio). Se não,
+  pára com código de saída 2 e aponta para
+  `urpm media autoconfig -r <destino>`.
+- Avisa sobre os media da identidade antiga que ficam activos: vão
+  desaparecer do campo de visão do resolvedor até serem realinhados ou
+  desactivados.
+- Alinha o campo de ramo de `/etc/version` com a escolha. Esse ficheiro é
+  o que distingue um ramo de desenvolvimento de um publicado, e tudo o
+  que vem a jusante o lê para saber se um espelho serve `cauldron/` ou
+  `<n>/`; deixá-lo como está deixaria a mudança aplicada pela metade.
+
+Depois da mudança, executar `urpm media update` para obter os metadados
+da nova identidade.
 
 ## Gestão de médias
 

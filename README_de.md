@@ -646,41 +646,48 @@ urpm progress                 # Aktuellen Fortschritt zeigen und beenden
 urpm progress --watch         # Kontinuierlich beobachten bis zum Abschluss
 ```
 
-## Distributions-Identität (`distro-switch`)
+## Distributions-Identität (`urpm config version-mode`)
 
-Eine Maschine trägt zu jedem Zeitpunkt eine einzige Release-Identität —
+Eine Maschine trägt zu jedem Zeitpunkt eine einzige Release-Identität,
 entweder eine numerische Stable (`10`, `11`, …) oder `cauldron`. Diese
 Identität entscheidet, welche Medien der Resolver berücksichtigt, wenn
 er eine Installations- oder Upgrade-Transaktion zusammenstellt; Medien,
-deren `mageia_version` nicht übereinstimmt, bleiben aus dem Kandidaten-
-Pool, auch wenn sie in der DB weiterhin aktiviert sind.
+deren `mageia_version` nicht übereinstimmt, bleiben aus dem
+Kandidaten-Pool, auch wenn sie in der DB weiterhin aktiviert sind.
 
-Das Wechseln der Identität ist ein bewusster Akt (eine dist-upgrade im
-Hintergrund), deshalb lebt es in einem eigenen Verb und nicht in
-`urpm config`.
+Die Identität ist eine Einstellung in urpm-ngs eigener Datenbank, die
+bei jeder Auflösung erneut gelesen wird. Sie hatte einmal ein eigenes
+Verb, `distro-switch`, das entfernt wurde; die Vorprüfung, die es trug,
+lebt jetzt in `urpm config`.
 
 ```bash
-urpm distro-switch cauldron     # verschiebt die Maschine auf cauldron
-urpm distro-switch 11           # verschiebt sie auf den numerischen mga11-Baum
-urpm distro-switch cauldron:12  # cauldron mit explizit angegebener Zielnummer
+urpm config version-mode            # was diese Maschine heute antwortet
+urpm config version-mode cauldron   # den cauldron-Medien folgen
+urpm config version-mode system     # dem Release folgen, das die Maschine angibt
+urpm config version-mode auto       # keine Vorgabe, die Medien entscheiden
 ```
 
-Vor dem Anwenden des Wechsels prüft der Befehl:
+Ohne Modus aufgerufen, zeigt der Befehl die Systemversion, die geltende
+Vorgabe, die Medien je Identität und benennt den Konflikt, wenn ein
+numerisches Release und cauldron gleichzeitig aktiviert sind.
+
+Vor dem Anwenden eines Modus prüft der Befehl:
 
 - Mindestens ein aktiviertes Medium trägt bereits die Zielidentität
-  (sonst hätte die Maschine einen leeren Kandidaten-Pool). Die
-  Diagnose zeigt bei Fehlschlag auf `urpm media autoconfig -r <ziel>`.
-- Warnt vor Medien der alten Identität, die aktiviert bleiben — sie
+  (sonst hätte die Maschine einen leeren Kandidaten-Pool). Andernfalls
+  bricht er mit Exit-Code 2 ab und verweist auf
+  `urpm media autoconfig -r <ziel>`.
+- Warnt vor Medien der alten Identität, die aktiviert bleiben: sie
   verschwinden aus dem Blickfeld des Resolvers, bis sie ausgerichtet
   oder deaktiviert werden.
-- Aktualisiert `system-numeric` best-effort (die effektive Nummer für
-  `.mgaN`-Release-Tags und zum Seeden von `/etc/mageia-release` in
-  Build-Containern): explizite Angabe gewinnt zuerst, dann die
-  Identität selbst wenn numerisch, sonst eine Sondierung von
-  `media.cfg` eines aktivierten Servers.
+- Bringt das Branch-Feld von `/etc/version` in Einklang mit der Wahl.
+  Diese Datei unterscheidet einen Entwicklungszweig von einem
+  veröffentlichten, und alles Nachgelagerte liest sie, um zu wissen, ob
+  ein Spiegel `cauldron/` oder `<n>/` ausliefert; sie unangetastet zu
+  lassen hieße, den Wechsel nur halb anzuwenden.
 
 Nach dem Wechsel `urpm media update` ausführen, um die Metadaten der
-neuen Identität abzuholen.
+neuen Identität zu holen.
 
 ## Medienverwaltung
 
