@@ -21,6 +21,34 @@ from .resolver import _group_by_version
 DEBUG_PREFERENCES = False
 
 
+def rpm_version_order():
+    """A ``key=`` for :func:`sorted` that orders versions as rpm does.
+
+    ASCII order puts ``8.9`` after ``8.10``, so a plain ``sorted()`` on
+    version strings calls the lower one the highest.  Both places in
+    this module that order versions have made that mistake; the second
+    one decided an installation by it, taking the last element of the
+    list as « the highest version » with no operator watching.
+
+    The split is delegated to :func:`~urpm.core.resolution.depmatch.evr_tuple`
+    rather than redone here: it is the project's one reader of
+    ``epoch:version-release``, and bloc keys carry an epoch
+    (``3:8.4``) where preference keys do not (``8.4``).
+
+    ``rpm`` is imported here rather than at module scope, as everywhere
+    else that touches it from the CLI helpers: it pulls librpm in, and
+    a command that never compares a version should not pay for it.
+    """
+    import functools
+    import rpm
+
+    from ...core.resolution.depmatch import evr_tuple
+
+    return functools.cmp_to_key(
+        lambda a, b: rpm.labelCompare(evr_tuple(a), evr_tuple(b))
+    )
+
+
 class PreferencesMatcher:
     """Parse and match --prefer preferences.
 
@@ -384,7 +412,7 @@ def _handle_bloc_choice(bloc_info: dict, preferences: 'PreferencesMatcher',
     if not blocs:
         return (None, False)
 
-    bloc_keys = sorted(blocs.keys())
+    bloc_keys = sorted(blocs.keys(), key=rpm_version_order())
     chosen_bloc = None
 
     # Re-use bloc from previous iteration
@@ -447,6 +475,10 @@ def _propagate_bloc_choice(bloc_info: dict, chosen_bloc: str,
         pool: libsolv Pool instance
     """
     bloc_defining = bloc_info['bloc_defining_caps']
+    # Plain order on purpose: these keys only feed the list of rejected
+    # versions below, which becomes a set of negative glob patterns.
+    # Nothing here reads a first or a last element, so this is not the
+    # ordering defect that rpm_version_order exists for.
     bloc_keys = sorted(bloc_info['blocs'].keys())
 
     # Extract chosen version (strip epoch: "3:8.5" -> "8.5")
@@ -917,18 +949,12 @@ def _resolve_with_alternatives(resolver, packages: list, choices: dict,
                     # Remove None key (packages without version like nginx, lighttpd)
                     versionless = version_groups.pop(None, set())
                     if len(version_groups) > 1 and not auto_mode:
-                        # Multiple versions detected, ask user.
-                        # Sort with rpm.labelCompare so "5.10" comes after
-                        # "5.9" (plain lex sort was the historical bug —
-                        # see doc/TODO_RPM_VERSION_HELPER.md for the four
-                        # other latent sites and the 0.9.x refactor plan).
-                        import functools
-                        import rpm as _rpm
-                        _ver_key = functools.cmp_to_key(
-                            lambda a, b: _rpm.labelCompare(('', a, ''), ('', b, ''))
-                        )
+                        # Multiple versions detected, ask user.  Ordered
+                        # as rpm orders, so that "5.10" comes after
+                        # "5.9": see rpm_version_order above.
                         print("\n" + _("Multiple versions in preferences:"))
-                        sorted_versions = sorted(version_groups.keys(), key=_ver_key)
+                        sorted_versions = sorted(version_groups.keys(),
+                                                 key=rpm_version_order())
                         for i, ver in enumerate(sorted_versions, 1):
                             pkgs = version_groups[ver]
                             print(f"  {i}. {ver} ({', '.join(sorted(pkgs)[:3])}{'...' if len(pkgs) > 3 else ''})")
