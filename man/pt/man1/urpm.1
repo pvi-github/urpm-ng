@@ -210,6 +210,8 @@ Não mostra as notas README pós-instalação. Usada por \fBmkimage\fR e
 .TP
 .B e|erase \fIpacote\fR ...
 Remove um ou mais pacotes. Alias: \fBremove\fR.
+Um pacote que o rpm não remove, em geral após um
+\fB%preun\fR falhado, é indicado no stderr. O comando termina com 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto

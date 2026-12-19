@@ -212,6 +212,8 @@ No muestra las notas README posteriores a la instalación. La usan
 .TP
 .B e|erase \fIpaquete\fR ...
 Elimina uno o más paquetes. Alias: \fBremove\fR.
+Un paquete que rpm se niega a eliminar, normalmente porque su
+\fB%preun\fR falló, se nombra en stderr y la orden termina con 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto

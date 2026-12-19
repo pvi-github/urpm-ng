@@ -386,11 +386,25 @@ def cmd_autoremove(args, db: 'PackageDatabase') -> int:
             db.abort_transaction(transaction_id)
             return 130
 
-        removed_count = queue_result.operations[0].count if queue_result.operations else len(package_names)
+        # The verdicts before the announcement: rpm keeps a package
+        # whose ``%preun`` failed, and the count used to be what was
+        # handed over rather than what really left.
+        from ...core.operations import PackageOperations
+        from ..helpers.outcome_report import (
+            erased_count, record_outcomes, report_dropped)
+        outcomes = record_outcomes(PackageOperations(db), transaction_id,
+                                   queue_result, root=rpm_root or "/")
+
+        removed_count = erased_count(
+            outcomes,
+            queue_result.operations[0].count
+            if queue_result.operations else len(package_names))
         print(colors.success("  " + ngettext(
             "{count} package removed",
             "{count} packages removed",
             removed_count).format(count=removed_count)))
+
+        exit_code = report_dropped(outcomes)
 
         # Mark faildeps transactions as cleaned
         if faildeps_trans_ids:
@@ -409,7 +423,7 @@ def cmd_autoremove(args, db: 'PackageDatabase') -> int:
         # Update builddeps tracking list
         resolver.unmark_builddep_packages(package_names)
 
-        return 0
+        return exit_code
 
     except Exception as e:
         db.abort_transaction(transaction_id)
@@ -632,16 +646,28 @@ def _cmd_autoremove_interactive(
             db.abort_transaction(transaction_id)
             return 130
 
-        removed = (queue_result.operations[0].count
-                   if queue_result.operations else len(result.to_remove))
+        # Same as the classic path: judge against the rpm database
+        # before saying anything about the result.
+        from ...core.operations import PackageOperations
+        from ..helpers.outcome_report import (
+            erased_count, record_outcomes, report_dropped)
+        outcomes = record_outcomes(PackageOperations(db), transaction_id,
+                                   queue_result, root=rpm_root or "/")
+
+        removed = erased_count(
+            outcomes,
+            queue_result.operations[0].count
+            if queue_result.operations else len(result.to_remove))
         print(colors.success("  " + ngettext(
             "{count} package removed",
             "{count} packages removed",
             removed).format(count=removed)))
 
+        exit_code = report_dropped(outcomes)
+
         db.complete_transaction(transaction_id)
         resolver.unmark_packages(result.to_remove)
-        return 0
+        return exit_code
 
     except Exception:
         db.abort_transaction(transaction_id)
@@ -1161,11 +1187,24 @@ def cmd_cleandeps(args, db: 'PackageDatabase') -> int:
             db.abort_transaction(transaction_id)
             return 130
 
-        erased_count = queue_result.operations[0].count if queue_result.operations else len(packages_to_erase)
+        # Same as the other two removal paths: the rpm database says
+        # what left, not the list handed to the child.
+        from ...core.operations import PackageOperations
+        from ..helpers.outcome_report import (
+            erased_count as _erased_count, record_outcomes, report_dropped)
+        outcomes = record_outcomes(PackageOperations(db), transaction_id,
+                                   queue_result, root=rpm_root or "/")
+
+        erased_count = _erased_count(
+            outcomes,
+            queue_result.operations[0].count
+            if queue_result.operations else len(packages_to_erase))
         print(colors.success("  " + ngettext(
             "{count} package erased",
             "{count} packages erased",
             erased_count).format(count=erased_count)))
+
+        exit_code = report_dropped(outcomes)
 
         # Mark interrupted transactions as cleaned
         for tid in interrupted_ids:
@@ -1183,7 +1222,7 @@ def cmd_cleandeps(args, db: 'PackageDatabase') -> int:
             resolver = Resolver(db, arch=arch)
             resolver.unmark_packages(packages_to_erase)
 
-        return 0
+        return exit_code
 
     except Exception as e:
         db.abort_transaction(transaction_id)

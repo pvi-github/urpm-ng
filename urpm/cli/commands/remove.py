@@ -342,21 +342,28 @@ def cmd_erase(args, db: 'PackageDatabase') -> int:
             ops.abort_transaction(transaction_id)
             return 130
 
-        erased_count = queue_result.operations[0].count if queue_result.operations else len(packages_to_erase)
+        # The verdicts first: the result is built from them.  The count
+        # used to be what the child handed to rpm, so a package rpm
+        # refused counted all the same.
+        from ..helpers.outcome_report import (
+            erased_count as _erased_count, record_outcomes, report_dropped)
+        outcomes = record_outcomes(ops, transaction_id, queue_result,
+                                   root=rpm_root or "/")
+
+        erased_count = _erased_count(
+            outcomes,
+            queue_result.operations[0].count
+            if queue_result.operations else len(packages_to_erase))
         print(colors.success("  " + ngettext(
             "{count} package erased",
             "{count} packages erased",
             erased_count).format(count=erased_count)))
 
-        # Persist and display captured scriptlet output.  The function
-        # reference was captured at module load (see top-of-file) so a
-        # self-removal of urpm-ng-core does not break this post-tx step.
-        ops.record_scriptlet_output(transaction_id, queue_result)
-        # Give each planned removal its verdict: a package is ``done``
-        # when it is gone from the rpm database, which is the mirror of
-        # the test an install gets.
-        ops.record_action_outcomes(transaction_id, queue_result,
-                                   root=rpm_root or "/")
+        exit_code = report_dropped(outcomes)
+
+        # The function reference was captured at module load (see
+        # top-of-file) so a self-removal of urpm-ng-core does not break
+        # this post-tx step.
         _display_scriptlet_output(
             queue_result,
             verbose=getattr(args, 'verbose', False),
@@ -376,7 +383,7 @@ def cmd_erase(args, db: 'PackageDatabase') -> int:
         from ..helpers.audit_report import run_requested_checks
         run_requested_checks(args)
 
-        return 0
+        return exit_code
 
     except Exception as e:
         ops.abort_transaction(transaction_id)

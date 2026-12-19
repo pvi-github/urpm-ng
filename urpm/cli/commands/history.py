@@ -163,6 +163,35 @@ def cmd_history(args, db: 'PackageDatabase') -> int:
                 for line in (entry.get('output') or "").splitlines():
                     print(color_fn(f"      {line}"))
 
+        # Actions a post-operation rule owed and carried out, or not,
+        # once this process was gone.  The operator never sees them
+        # happen, by construction, and until this block the table they
+        # are written to had no reader at all: an action that failed
+        # after everybody stopped looking was recorded and never shown.
+        lister = getattr(db, 'list_deferred_actions', None)
+        deferred = lister(trans_id) if lister else []
+        if deferred:
+            print("\n  " + colors.bold(
+                _("Deferred actions ({count}):").format(count=len(deferred))))
+            for entry in deferred:
+                status = entry.get('status') or ''
+                if status == 'failed':
+                    paint = colors.error
+                elif status == 'deferred':
+                    # Still owed: either the moment has not come yet, or
+                    # nobody ever came back for it.  Not an error, and
+                    # not a success either, so it is not dimmed away.
+                    paint = colors.warning
+                else:
+                    paint = colors.dim
+                line = f"    {status:9} {entry.get('action') or ''}"
+                if entry.get('subject'):
+                    line += f" {entry['subject']}"
+                print(paint(line) + colors.dim(
+                    _("  (rule {rule})").format(rule=entry.get('rule') or '?')))
+                for detail in (entry.get('detail') or "").splitlines():
+                    print(paint(f"      {detail}"))
+
         print()
         return 0
 
@@ -309,6 +338,9 @@ def cmd_undo(args, db: 'PackageDatabase') -> int:
 
     # Start undo transaction
     undo_trans_id = db.begin_transaction('undo', f'urpm undo {target_id}')
+    # 2 when something was asked for and did not happen; see
+    # urpm(1) EXIT CODES.
+    exit_code = 0
 
     try:
         # First remove packages that were installed (all at once for dependency handling)
@@ -372,11 +404,26 @@ def cmd_undo(args, db: 'PackageDatabase') -> int:
             for name in to_remove:
                 db.record_package(undo_trans_id, name, name, 'remove', 'explicit')
 
-            erased_count = queue_result.operations[0].count if queue_result.operations else len(to_remove)
+            # Then judge them against the rpm database, like every
+            # other removal path: rpm keeps a package whose ``%preun``
+            # failed, and the child's count does not know that.
+            from ...core.operations import PackageOperations
+            from ..helpers.outcome_report import (
+                erased_count as _erased_count, record_outcomes,
+                report_dropped)
+            outcomes = record_outcomes(
+                PackageOperations(db), undo_trans_id, queue_result,
+                root=rpm_root or "/")
+
+            erased_count = _erased_count(
+                outcomes,
+                queue_result.operations[0].count
+                if queue_result.operations else len(to_remove))
             print(colors.success("  " + ngettext(
                 "{count} package removed",
                 "{count} packages removed",
                 erased_count).format(count=erased_count)))
+            exit_code = report_dropped(outcomes)
 
         # Then reinstall packages that were removed
         if to_install and not interrupted:
@@ -582,7 +629,7 @@ def cmd_undo(args, db: 'PackageDatabase') -> int:
             resolver.unmark_packages(to_remove)
 
         print(colors.success("\n" + _("Undo complete (transaction #{tid})").format(tid=undo_trans_id)))
-        return 0
+        return exit_code
 
     except Exception as e:
         db.abort_transaction(undo_trans_id)
@@ -774,6 +821,9 @@ def cmd_rollback(args, db: 'PackageDatabase') -> int:
 
     # Start rollback transaction
     trans_id = db.begin_transaction('rollback', f'urpm rollback {" ".join(map(str, rollback_args)) or "1"}')
+    # 2 when something was asked for and did not happen; see
+    # urpm(1) EXIT CODES.
+    exit_code = 0
 
     try:
         # First remove packages that were installed (all at once for dependency handling)
@@ -837,11 +887,24 @@ def cmd_rollback(args, db: 'PackageDatabase') -> int:
             for name in to_remove:
                 db.record_package(trans_id, name, name, 'remove', 'explicit')
 
-            erased_count = queue_result.operations[0].count if queue_result.operations else len(to_remove)
+            # And judge them, as every other removal path does.
+            from ...core.operations import PackageOperations
+            from ..helpers.outcome_report import (
+                erased_count as _erased_count, record_outcomes,
+                report_dropped)
+            outcomes = record_outcomes(
+                PackageOperations(db), trans_id, queue_result,
+                root=rpm_root or "/")
+
+            erased_count = _erased_count(
+                outcomes,
+                queue_result.operations[0].count
+                if queue_result.operations else len(to_remove))
             print(colors.success("  " + ngettext(
                 "{count} package removed",
                 "{count} packages removed",
                 erased_count).format(count=erased_count)))
+            exit_code = report_dropped(outcomes)
 
         # Then reinstall packages that were removed
         if to_install and not interrupted:
@@ -873,7 +936,7 @@ def cmd_rollback(args, db: 'PackageDatabase') -> int:
             resolver.unmark_packages(to_remove)
 
         print(colors.success("\n" + _("Rollback complete (transaction #{tid})").format(tid=trans_id)))
-        return 0
+        return exit_code
 
     except Exception as e:
         db.abort_transaction(trans_id)

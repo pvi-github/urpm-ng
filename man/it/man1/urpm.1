@@ -217,6 +217,8 @@ Non stampa le note README post-installazione. Usata da \fBmkimage\fR e
 .TP
 .B e|erase \fIpacchetto\fR ...
 Rimuove uno o più pacchetti. Alias: \fBremove\fR.
+Un pacchetto che rpm rifiuta di rimuovere, in genere perché il suo
+\fB%preun\fR è fallito, è indicato su stderr e il comando esce con 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto

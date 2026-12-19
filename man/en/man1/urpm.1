@@ -209,6 +209,8 @@ Do not print the post-install README notes. Used by \fBmkimage\fR and
 .TP
 .B e|erase \fIpackage\fR ...
 Remove one or more packages. Aliases: \fBremove\fR.
+A package rpm refuses to remove, typically because its
+\fB%preun\fR failed, is named on stderr and the command exits 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto

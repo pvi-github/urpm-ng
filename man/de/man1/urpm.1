@@ -214,6 +214,8 @@ Zeigt die README-Hinweise nach der Installation nicht an. Wird von
 .TP
 .B e|erase \fIPaket\fR ...
 Entfernt ein oder mehrere Pakete. Alias: \fBremove\fR.
+Ein Paket, dessen Entfernung rpm verweigert, typischerweise weil sein
+\fB%preun\fR fehlschlug, wird auf stderr genannt; die Rückgabe ist 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto

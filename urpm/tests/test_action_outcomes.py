@@ -287,15 +287,35 @@ def _calls_in(path):
     return found
 
 
+def _builds_a_queue(path) -> bool:
+    """Does this module hand a transaction to rpm on its own?
+
+    ``cleanup.py`` does, without going through any of the
+    ``PackageOperations`` entry points, which is how three of its
+    removal paths went years without writing a verdict.
+    """
+    return "TransactionQueue" in _calls_in(path)
+
+
 #: Everywhere a committed transaction is turned into history.  The
 #: scriptlet output and the per-package verdict are written at the same
 #: moment, from the same queue result, so one list covers both.
 HISTORY_SITES = (
     "urpm/core/distupgrade/stage3.py",
     "urpm/cli/commands/remove.py",
+    "urpm/cli/commands/cleanup.py",
     "urpm/cli/commands/_install_pipeline.py",
     "urpm/dbus/service.py",
 )
+
+#: Writing the scriptlet output and writing the verdict are the same
+#: obligation, and ``urpm.cli.helpers.outcome_report.record_outcomes``
+#: discharges both at once for the four removal paths that share it.
+#: A module satisfies the rule by calling the wrapper or both halves.
+_WRITES_THE_OUTPUT = frozenset({"record_scriptlet_output",
+                                "record_outcomes"})
+_WRITES_THE_VERDICT = frozenset({"record_action_outcomes",
+                                 "record_outcomes"})
 
 #: The methods that actually hand a transaction to rpm.  A module that
 #: calls one of these and then closes the transaction owns a verdict.
@@ -316,9 +336,9 @@ class TestEveryHistoryWriterWritesTheVerdict:
     def test_the_verdict_is_written_where_the_scriptlets_are(self, path):
         calls = _calls_in(path)
 
-        assert "record_scriptlet_output" in calls, \
+        assert calls & _WRITES_THE_OUTPUT, \
             f"{path} no longer records the transaction at all"
-        assert "record_action_outcomes" in calls, \
+        assert calls & _WRITES_THE_VERDICT, \
             f"{path} records scriptlet output but no per-package verdict"
 
     def test_whoever_runs_a_transaction_writes_its_verdict(self):
@@ -335,18 +355,26 @@ class TestEveryHistoryWriterWritesTheVerdict:
         So the question is asked the other way round: who hands a
         transaction to rpm and then closes it?  Whoever does owes a
         verdict, and this finds them without a list to maintain.
+
+        ``cleanup.py`` slipped past the first version of this, which
+        only knew the five ``PackageOperations`` entry points: it
+        builds a ``TransactionQueue`` itself and calls ``execute`` on
+        it.  So building one counts too, and ``execute`` alone cannot,
+        every SQLite cursor in the tree having that method.
         """
         offenders = []
         for path in (REPO / "urpm").rglob("*.py"):
             if path.name.startswith("test_") or path.name == "operations.py":
                 continue
-            calls = _calls_in(str(path.relative_to(REPO)))
-            if not (calls & _RUNS_A_TRANSACTION):
+            relative = str(path.relative_to(REPO))
+            calls = _calls_in(relative)
+            if not (calls & _RUNS_A_TRANSACTION
+                    or _builds_a_queue(relative)):
                 continue
             if "complete_transaction" not in calls:
                 continue  # it runs one but leaves the closing to someone else
-            if "record_action_outcomes" not in calls:
-                offenders.append(str(path.relative_to(REPO)))
+            if not calls & _WRITES_THE_VERDICT:
+                offenders.append(relative)
 
         assert offenders == [], (
             "these run a transaction, close it, and never say how each "
@@ -361,8 +389,8 @@ class TestEveryHistoryWriterWritesTheVerdict:
             if relative.endswith("operations.py"):
                 continue  # the definitions themselves
             calls = _calls_in(relative)
-            if ("record_scriptlet_output" in calls
-                    and "record_action_outcomes" not in calls):
+            if (calls & _WRITES_THE_OUTPUT
+                    and not calls & _WRITES_THE_VERDICT):
                 offenders.append(relative)
 
         assert offenders == [], (

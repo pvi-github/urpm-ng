@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import logging
 import signal
+import sys
 from typing import Any, Callable, Dict, List, Optional, TYPE_CHECKING
 
 from .. import colors
@@ -153,6 +154,13 @@ def run_install_transaction(
     # tells the two halves apart.
     committed = [False]
 
+    # What the command will answer when it goes through.  Not always
+    # zero: a transaction that committed and dropped a package on the
+    # way answers 2, which is the code the manual has documented all
+    # along.  Set here rather than at the end so the tail handler below,
+    # which reports and stands by the operation, answers the same.
+    exit_code = 0
+
     # ── SIGINT handler: first Ctrl+C asks for graceful stop,
     # second one force-aborts.
     interrupted = [False]
@@ -217,14 +225,16 @@ def run_install_transaction(
         resilient_result = ops.resilient_install(**kwargs)
 
         # ── Clean up the live progress region ──
+        # ``cleanup`` erases the widget and leaves the cursor where the
+        # text stopped, so the closing lines are an ordinary print.
+        # They used to reach up with ``\033[2A`` to overwrite widget
+        # rows nothing erased, which left the topmost one behind and
+        # put cursor movements in the file when stdout was redirected.
         queue_progress.cleanup()
         header = queue_progress.state.get('header') or (
             header_template.format(count=len(rpm_paths))
         )
-        print(
-            f"\033[2A\r\033[K{header}\n\033[K  " + _("done") + "\n\033[K",
-            end='', flush=True,
-        )
+        print(f"\n{header}\n  " + _("done"), flush=True)
 
         # ── Show excluded packages warning ──
         if resilient_result.excluded_packages:
@@ -261,8 +271,33 @@ def run_install_transaction(
             ops.abort_transaction(transaction_id)
             return 1
 
+        # ── Apply config policy on rpmnew files + persist scriptlet ──
+        qr = resilient_result.queue_result
+        if qr is not None and qr.operations:
+            rpmnew_files = qr.operations[0].rpmnew_files
+            if rpmnew_files:
+                _apply_config_policy(rpmnew_files, install_opts.config_policy)
+        outcomes = None
+        if qr is not None:
+            ops.record_scriptlet_output(transaction_id, qr)
+            # Give each planned package its verdict before the
+            # transaction is closed: the post-operation rules read
+            # those statuses, and a row left at ``planned`` matches
+            # nothing.
+            outcomes = ops.record_action_outcomes(
+                transaction_id, qr, root=install_opts.root or "/")
+
         # ── Success message ──
-        installed_count = resilient_result.installed
+        # Said after the verdicts are in, and from them.  The count used
+        # to be the length of the list of packages handed to rpm, so a
+        # transaction that installed nine of its ten announced ten: rpm
+        # reports the end of an installation even when the payload
+        # failed to extract, and nobody asked the database.  An
+        # unjudged transaction (a ``--test``, or a child that reported
+        # no attempt) keeps the old count, which is all there is.
+        installed_count = (outcomes.installed
+                           if outcomes is not None and outcomes.judged
+                           else resilient_result.installed)
         if success_message_kind == "installed":
             print(colors.success("  " + ngettext(
                 "{count} package installed",
@@ -276,20 +311,26 @@ def run_install_transaction(
                 installed_count,
             ).format(count=installed_count)))
 
-        # ── Apply config policy on rpmnew files + persist scriptlet ──
-        qr = resilient_result.queue_result
-        if qr is not None and qr.operations:
-            rpmnew_files = qr.operations[0].rpmnew_files
-            if rpmnew_files:
-                _apply_config_policy(rpmnew_files, install_opts.config_policy)
-        if qr is not None:
-            ops.record_scriptlet_output(transaction_id, qr)
-            # Give each planned package its verdict before the
-            # transaction is closed: the post-operation rules read
-            # those statuses, and a row left at ``planned`` matches
-            # nothing.
-            ops.record_action_outcomes(transaction_id, qr,
-                                       root=install_opts.root or "/")
+        # ── Packages the transaction dropped on the way ──
+        # The man page has documented exit code 2 as « completed
+        # successfully, but at least one package was dropped, listed on
+        # stderr with their reason » since before this check existed.
+        # The verdicts make it true: a failed pre-install scriptlet, or
+        # a payload that did not extract, now reaches the operator and
+        # the exit code instead of ending in the history unread.
+        dropped = outcomes.incomplete if outcomes is not None else ()
+        if dropped:
+            exit_code = 2
+            print(colors.warning("\n  " + ngettext(
+                "{count} package did not complete:",
+                "{count} packages did not complete:",
+                len(dropped),
+            ).format(count=len(dropped))), file=sys.stderr)
+            for nevra, _action, reason in dropped:
+                line = f"    {nevra}"
+                if reason:
+                    line += f": {reason}"
+                print(colors.warning(line), file=sys.stderr)
 
         # ── Commit the transaction ──
         ops.complete_transaction(transaction_id)
@@ -355,7 +396,7 @@ def run_install_transaction(
         # operator decides what to do about.
         run_requested_checks(args)
 
-        return 0
+        return exit_code
 
     except Exception as exc:
         if not committed[0]:
@@ -372,6 +413,6 @@ def run_install_transaction(
         print(colors.warning(_(
             "The operation went through; reporting it did not: {error}"
         ).format(error=exc)))
-        return 0
+        return exit_code
     finally:
         signal.signal(signal.SIGINT, original_handler)

@@ -218,6 +218,8 @@ N'affiche pas les notes README d'après-installation. Utilisé par
 .TP
 .B e|erase \fIpaquet\fR ...
 Supprime un ou plusieurs paquets. Alias : \fBremove\fR.
+Un paquet que rpm refuse de supprimer, typiquement parce que son
+\fB%preun\fR a échoué, est nommé sur stderr et la commande sort avec 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto

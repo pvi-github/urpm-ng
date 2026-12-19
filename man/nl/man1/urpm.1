@@ -217,6 +217,8 @@ Toont de README-notities na installatie niet. Gebruikt door
 .TP
 .B e|erase \fIpakket\fR ...
 Verwijder een of meer pakketten. Alias: \fBremove\fR.
+Een pakket dat rpm niet wil verwijderen, meestal na een mislukte
+\fB%preun\fR, staat op stderr. De opdracht eindigt dan met 2.
 .RS
 .TP
 .BR \-y ", " \-\-auto
