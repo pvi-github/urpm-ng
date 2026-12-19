@@ -39,7 +39,9 @@ urpm/cli/helpers/kernel.py
 urpm/cli/helpers/media.py
 urpm/cli/helpers/package.py
 urpm/cli/helpers/hold.py
+urpm/cli/helpers/outcome_report.py
 urpm/cli/helpers/progress.py
+urpm/cli/helpers/relocation.py
 urpm/cli/helpers/resolver.py
 urpm/cli/helpers/orphans_triage.py
 urpm/cli/helpers/build_limits.py
