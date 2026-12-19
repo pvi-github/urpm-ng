@@ -489,6 +489,7 @@ class TestThePackagesFollowToo:
              'priority': 50, 'enabled': 1},
         ])
         instance.db.links.append((1, 7))
+        instance.relocations = []
 
         def status_of(url, timeout=10):
             return 200 if urlparse(url).hostname == ARCHIVE_HOST else 404

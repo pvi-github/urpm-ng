@@ -28,6 +28,12 @@ from ..helpers.media import (
     import_gpg_key as _import_gpg_key,
 )
 from ..helpers.package import resolve_target_arch, system_arch
+# Shared with the download path, which can relocate a medium too.
+from ..helpers.relocation import (
+    host_list as _host_list,
+    relocation_lines as _relocation_lines,
+    shorten_host as _shorten_host,
+)
 
 
 def _parse_release_arg(release_arg: str) -> tuple:
@@ -126,86 +132,6 @@ def _release_of_this_database(db) -> str:
     if len(versions) == 1:
         return versions.pop()
     return get_system_identity(root=db.urpm_root) or get_system_identity() or ''
-
-
-def _relocation_lines(relocation) -> list:
-    """Say that a medium had to be pointed somewhere else to work.
-
-    Empty for the ordinary sync, which is every sync but the one
-    following a release's move: the lines exist to explain a host that
-    suddenly changed, not to narrate a mechanism.
-
-    The wording is here rather than in :mod:`urpm.core.archive` because
-    this is where the translations are.  Three cases, and the
-    differences matter to whoever reads it: mirrors purging a release
-    one by one is ordinary and leaves the medium working, an archived
-    release is a permanent state of the distribution, and a renewed
-    mirror list only says our own copy had aged.
-    """
-    if relocation is None:
-        return []
-    from ...core.archive import (RELOCATION_ARCHIVED, RELOCATION_PRUNED)
-    from .. import colors
-    host = _shorten_host(relocation.host)
-    if relocation.kind == RELOCATION_PRUNED:
-        # The ordinary case, and the one that needs no alarm: part of
-        # the mirror pool purged this release, the rest still serves it.
-        # Naming the hosts matters, it is the only place an operator
-        # learns which of their servers was set aside and why.
-        return ["    " + colors.dim(_(
-            "Mageia {release} is gone from {dropped}, this medium now "
-            "reads from {host}"
-        ).format(release=relocation.release, host=host,
-                 dropped=_host_list(relocation.dropped)))]
-    if relocation.kind == RELOCATION_ARCHIVED:
-        return ["    " + colors.warning(_(
-            "Mageia {release} is archived, this medium now reads from {host}"
-        ).format(release=relocation.release, host=host))]
-    return ["    " + colors.dim(_(
-        "The mirror list for Mageia {release} was renewed, this medium now "
-        "reads from {host}"
-    ).format(release=relocation.release, host=host))]
-
-
-def _host_list(hosts: list, most: int = 3) -> str:
-    """Name a few hosts, and count the rest.
-
-    A survey can set aside more servers than a line can carry: the pool
-    of a release being archived purges by the dozen.  Naming three and
-    counting the others keeps the line readable and still tells the
-    operator where to look, ``urpm server`` carrying the full verdict.
-    """
-    shown = [_shorten_host(h) for h in hosts[:most]]
-    left = len(hosts) - len(shown)
-    if left > 0:
-        shown.append(ngettext("{n} other", "{n} others", left).format(n=left))
-    return ", ".join(shown)
-
-
-def _shorten_host(host: str) -> str:
-    """Trim ``www.``, ``ftp.`` and other noise for compact display.
-
-    A full FQDN like ``mageia.mirror.garr.it`` compresses to
-    ``garr.it`` — enough to identify the mirror when the same media
-    update line is compared across syncs, without swallowing half
-    the terminal.  Falls back to the input unchanged when the host
-    is a bare hostname or an IP.
-    """
-    if not host:
-        return ""
-    h = host.lower()
-    # Numeric IPs stay verbatim — no meaningful "org" to keep.
-    if all(seg.isdigit() for seg in h.split(".")):
-        return h
-    for prefix in ("www.", "ftp.", "ftp-", "us.", "mirror.", "mirrors."):
-        if h.startswith(prefix):
-            h = h[len(prefix):]
-    # For long FQDNs, keep the last two labels — that's usually the
-    # organisation ("garr.it", "kernel.org", "cicku.me").
-    parts = h.split(".")
-    if len(parts) > 2:
-        h = ".".join(parts[-2:])
-    return h
 
 
 def _seed_stub_os_release(urpm_root: str, identity: str) -> None:

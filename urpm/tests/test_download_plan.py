@@ -320,9 +320,13 @@ class RecordingDb:
 
     def __init__(self):
         self.stats_calls = []
+        self.failure_events = []
 
     def update_server_stats(self, server_id, **kwargs):
         self.stats_calls.append((server_id, kwargs))
+
+    def record_server_failure(self, server_id, category, detail=None):
+        self.failure_events.append((server_id, category, detail))
 
     # Touched by the cache registration path, which defers to the main
     # thread and is not under test here.
@@ -420,3 +424,10 @@ def test_a_mirror_is_still_charged_for_a_hard_failure(downloader, tmp_path):
 
     assert not result.success
     assert (12, {"success": False}) in db.stats_calls
+    # And it costs reputation, which is what makes it sink in the
+    # ordering on the next run.  Nothing wrote a network event before.
+    assert [cat for _sid, cat, _d in db.failure_events] == ["network"]
+    # Out of the pool for the rest of the run, too: paying the same
+    # wait again on the next file is what made an archived release
+    # crawl.
+    assert dl._unusable_servers == {12}

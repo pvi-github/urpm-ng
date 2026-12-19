@@ -413,6 +413,14 @@ def cmd_upgrade(args, db: 'PackageDatabase') -> int:
         download_elapsed = time.time() - download_start
         progress_display.finish()
 
+        # A medium repointed mid-download, before anything else: an
+        # archived release explains both the wait and the failures
+        # below, and used to be reported nowhere.
+        from ..helpers.relocation import relocation_lines
+        for relocation in ops.last_relocations:
+            for line in relocation_lines(relocation):
+                print(line)
+
         # Check failures
         failed = [r for r in dl_results if not r.success]
         if failed:

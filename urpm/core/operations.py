@@ -107,6 +107,64 @@ class InstallOptions:
     config_policy: str = "keep"  # keep, replace, or ask
 
 
+@dataclass(frozen=True)
+class ActionOutcomes:
+    """What a transaction's packages turned out to be, once rpm had run.
+
+    Built by :meth:`PackageOperations.record_action_outcomes` from the
+    rpm database, and handed back to the caller rather than only
+    written to the history.  The caller has two things to do with it
+    that nothing else can do: print how many packages the operation
+    really installed, and decide the exit code.  Both were built from
+    the length of the list of packages *asked for*, so a transaction
+    that installed nine of its ten announced ten and returned success.
+
+    ``judged`` is False when no verdict could be formed at all, which
+    is what a ``--test`` looks like from here: a transaction was built
+    and never committed.  It is deliberately not the same value as
+    « nothing failed », so that a caller cannot read silence as
+    success.
+    """
+
+    #: ``(nevra, action)`` per package that ended the way it was meant
+    #: to.  An install is done when the build is present, a removal
+    #: when it is gone.
+    done: Tuple[Tuple[str, str], ...] = ()
+    #: ``(nevra, action, reason)`` for what rpm touched and lost.
+    failed: Tuple[Tuple[str, str, str], ...] = ()
+    #: ``(nevra, action, reason)`` for what rpm never started on.
+    skipped: Tuple[Tuple[str, str, str], ...] = ()
+    #: Whether a verdict was formed at all.
+    judged: bool = False
+
+    @property
+    def installed(self) -> int:
+        """How many packages are on the machine that were not before.
+
+        Removals are left out: an upgrade records the departing build
+        as its own row, and counting it would say two packages where
+        the operator sees one.
+        """
+        return sum(1 for _nevra, action in self.done if action != 'remove')
+
+    @property
+    def erased(self) -> int:
+        """How many packages left the machine that were on it before.
+
+        The mirror of :attr:`installed`, over the rows the transaction
+        asked to remove.  An upgrade has such a row too, for the build
+        it replaces, which is why the install path reports
+        :attr:`installed` and not this: on a removal every row is a
+        removal, and there the two questions are the same one.
+        """
+        return sum(1 for _nevra, action in self.done if action == 'remove')
+
+    @property
+    def incomplete(self) -> Tuple[Tuple[str, str, str], ...]:
+        """Everything that did not end as planned, failed or skipped."""
+        return self.failed + self.skipped
+
+
 def _as_transaction_ids(value) -> Tuple[int, ...]:
     """Read one transaction id, or several, as a tuple.
 
@@ -143,6 +201,8 @@ class PackageOperations:
             base_dir = get_base_dir()
         self.base_dir = base_dir
         self.audit = audit_logger
+        #: Set by :meth:`download_packages`, read by its caller.
+        self.last_relocations: list = []
 
     # =========================================================================
     # Auth helpers
@@ -431,6 +491,10 @@ class PackageOperations:
         dl_results, downloaded, cached, peer_stats = downloader.download_all(
             download_items, progress_callback
         )
+        # Where a medium had to be repointed to stay reachable, for the
+        # caller to report.  Kept off the return tuple, which two CLI
+        # paths and their tests unpack positionally.
+        self.last_relocations = list(downloader.relocations)
 
         return dl_results, downloaded, cached, peer_stats
 
@@ -895,7 +959,7 @@ class PackageOperations:
             )
 
     def record_action_outcomes(self, transaction_id: int, queue_result,
-                               root: str = "/") -> None:
+                               root: str = "/") -> 'ActionOutcomes':
         """Give every planned package of a transaction its verdict.
 
         Rows are created at ``planned`` when the transaction opens and
@@ -921,6 +985,15 @@ class PackageOperations:
             queue_result: What the transaction queue answered.
             root: Install root, so a chroot transaction is judged
                 against its own database rather than the host's.
+
+        Returns:
+            :class:`ActionOutcomes`, the same verdicts that were just
+            written.  Returned rather than only stored because the
+            caller needs them too: it has a line to print and an exit
+            code to choose, and both used to be built from the number
+            of packages *asked for*.  An unjudged transaction answers
+            ``judged=False``, which is not the same as « nothing
+            failed ».
         """
         from .rpmdb import installed_nevras
 
@@ -933,25 +1006,28 @@ class PackageOperations:
             reasons.update(getattr(op, 'callback_reasons', None) or {})
 
         if not attempted_installs and not attempted_erases:
-            return
+            return ActionOutcomes()
 
         transaction = self.db.get_transaction(transaction_id) or {}
         rows = transaction.get('packages', [])
         if not rows:
-            return
+            return ActionOutcomes()
 
         pairs = tuple((row.get('pkg_name') or '', row.get('pkg_nevra') or '')
                       for row in rows)
         present = installed_nevras(pairs, root=root)
 
+        done, failed, skipped = [], [], []
         for row in rows:
             nevra = row.get('pkg_nevra') or ''
             name = row.get('pkg_name') or ''
-            is_removal = row.get('action') == 'remove'
+            action = row.get('action') or ''
+            is_removal = action == 'remove'
             # A removal succeeded when the build is gone, an install
             # when it is there.  Same question, opposite answer.
             if is_removal ^ (nevra in present):
                 self.db.record_action_end(transaction_id, nevra, 'done')
+                done.append((nevra, action))
                 continue
             reason = reasons.get(name, '')
             # ``skipped`` is for what rpm never touched, ``failed`` for
@@ -961,6 +1037,11 @@ class PackageOperations:
             status = 'skipped' if reason == 'never-started' else 'failed'
             self.db.record_action_end(transaction_id, nevra, status,
                                       error_message=reason or None)
+            (skipped if status == 'skipped' else failed).append(
+                (nevra, action, reason))
+
+        return ActionOutcomes(done=tuple(done), failed=tuple(failed),
+                              skipped=tuple(skipped), judged=True)
 
     def complete_transaction(self, transaction_id: int):
         """Mark a transaction as successfully completed."""

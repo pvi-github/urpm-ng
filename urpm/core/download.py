@@ -125,6 +125,27 @@ class DownloadError:
         )
 
 
+def _votes_on_the_tree(error) -> Optional[bool]:
+    """Whether this failure says the mirror dropped the release.
+
+    ``True`` for a refusal, ``False`` for a mirror that answered about
+    the file some other way, ``None`` for a failure that says nothing.
+
+    The abstention is the point.  A mirror that timed out used to count
+    as « did not refuse », so one slow mirror in the pool held
+    ``all_refused`` false for ever and the archive was never looked
+    for, which is the state an archived release settles into.
+    """
+    if error is None:
+        return None
+    if error.kind is DownloadErrorKind.HARD_HTTP:
+        return True
+    if error.kind in (DownloadErrorKind.TRANSIENT_NETWORK,
+                      DownloadErrorKind.PERMANENT_HOST,
+                      DownloadErrorKind.LOCAL_IO,
+                      DownloadErrorKind.UNKNOWN):
+        return None
+    return False
 
 
 
@@ -1393,6 +1414,11 @@ class Downloader:
         # certificate is also the kind of thing that gets fixed.
         self._unusable_servers: set = set()
 
+        # What ``_retry_what_moved_away`` had to do to keep the media
+        # reachable, for the caller to tell the operator about.  A
+        # release being archived is the one an operator must hear.
+        self.relocations: list = []
+
         # Pending cache registrations — collected from worker threads,
         # flushed on the main thread after all downloads complete.
         # This avoids "database is locked" errors from concurrent SQLite
@@ -1483,6 +1509,14 @@ class Downloader:
         """
         if error is None or error.kind is not DownloadErrorKind.PERMANENT_HOST:
             return
+        self._stop_using(server, str(error))
+
+    def _stop_using(self, server: dict, why: str) -> None:
+        """Take a server out of the pool for the rest of this run.
+
+        Said once per server and not once per file: the operator needs
+        the fact, not the tally.
+        """
         server_id = server.get('id')
         if not server_id:
             return
@@ -1491,7 +1525,7 @@ class Downloader:
             self._unusable_servers.add(server_id)
         if first:
             logger.warning("%s cannot be used for the rest of this run: %s",
-                           server.get('name'), error)
+                           server.get('name'), why)
 
     def _usable(self, servers: list) -> list:
         """*servers* minus those set aside, unless that leaves none.
@@ -1928,9 +1962,9 @@ class Downloader:
 
                         # Download failed on this attempt
                         all_errors.append(f"{server['name']}: {error}")
-                        refusals.append(
-                            error is not None
-                            and error.kind is DownloadErrorKind.HARD_HTTP)
+                        vote = _votes_on_the_tree(error)
+                        if vote is not None:
+                            refusals.append(vote)
                         self._set_aside(server, error)
                         if error is not None and error.is_hard:
                             # Hard failure (4xx/5xx or local I/O) — no
@@ -1953,10 +1987,22 @@ class Downloader:
                             if attempt < max_retries - 1:
                                 time.sleep(1 * (attempt + 1))
                     else:
-                        # Exhausted retries on this server
+                        # Exhausted retries on this server: it stalled
+                        # or broke on every attempt.  Charge it, and
+                        # take it out of the pool rather than pay the
+                        # same wait again on the next file.
                         if server_id and self.db:
                             self.db.update_server_stats(
                                 server_id, success=False)
+                            self.db.record_server_failure(
+                                server_id, category="network",
+                                detail=f"{item.filename}: {all_errors[-1]}"
+                                if all_errors else item.filename,
+                            )
+                        if not is_local_server(server):
+                            self._stop_using(
+                                server,
+                                f"no answer after {max_retries} attempts")
                 finally:
                     # Release active slot for this server
                     if server_id:
@@ -2243,8 +2289,12 @@ class Downloader:
         repointed = set()
         for media_id in sorted({r.item.media_id for r in lost}):
             media = self.db.get_media_by_id(media_id)
-            if media and relocate_media(self.db, media) is not None:
+            if not media:
+                continue
+            moved = relocate_media(self.db, media)
+            if moved is not None:
                 repointed.add(media_id)
+                self.relocations.append(moved)
         if not repointed:
             return results
 
