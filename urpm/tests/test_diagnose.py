@@ -109,6 +109,69 @@ class TestClassifyExcluded:
         assert issue.kind != "excluded"
 
 
+class TestClassifyBeingRemoved:
+    """A capability no medium carries but an installed package provides.
+
+    The two verdicts call for opposite actions. "No enabled medium
+    carries it" sends the operator looking for a medium to add; when the
+    only provider is installed and on its way out, there is nothing to
+    add. The case this answers is a file: a medium index declares a file
+    as a provide only where something required it, so the database
+    question comes back empty even for a file plainly present on the
+    machine, and only the pool, reading real package contents, settles
+    it.
+    """
+
+    class _Solvable:
+        def __init__(self, repo):
+            self.repo = repo
+
+    class _Pool:
+        """Pool answering from contents, with an installed repo."""
+
+        def __init__(self, providers):
+            self.installed = "@System"
+            self._providers = providers
+
+        def Dep(self, name):
+            return name
+
+        def whatprovides(self, dep):
+            return self._providers.get(dep, [])
+
+    def test_only_an_installed_provider_is_being_removed(self):
+        pool = self._Pool(
+            {"/bin/a": [TestClassifyBeingRemoved._Solvable("@System")]})
+
+        issue = classify_unsatisfied_dep(FakeDB({}), "/bin/a", pool=pool)
+
+        assert issue.kind == "being_removed"
+        assert "would remove" in format_dependency_issue(issue)
+
+    def test_a_medium_provider_too_keeps_it_plain(self):
+        """One provider outside the installed set and it is not a removal."""
+        pool = self._Pool({"/bin/a": [
+            TestClassifyBeingRemoved._Solvable("@System"),
+            TestClassifyBeingRemoved._Solvable("core_release"),
+        ]})
+
+        issue = classify_unsatisfied_dep(FakeDB({}), "/bin/a", pool=pool)
+
+        assert issue.kind == "missing"
+
+    def test_no_provider_at_all_stays_missing(self):
+        issue = classify_unsatisfied_dep(
+            FakeDB({}), "/bin/a", pool=self._Pool({}))
+
+        assert issue.kind == "missing"
+
+    def test_without_a_pool_nothing_is_claimed(self):
+        """No pool, no contents to read: the plain verdict stands."""
+        issue = classify_unsatisfied_dep(FakeDB({}), "/bin/a")
+
+        assert issue.kind == "missing"
+
+
 class TestFormatDependencyIssue:
     def test_missing_with_requester(self):
         issue = DepIssue(

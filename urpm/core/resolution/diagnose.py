@@ -81,6 +81,40 @@ def _evr_of(provider: dict) -> str:
     return version
 
 
+def _provided_only_by_something_installed(pool, dep_name: str) -> bool:
+    """Does this capability survive only in the installed set?
+
+    Told apart from a capability nobody provides at all, because the
+    two call for opposite answers.  « No enabled medium carries it »
+    sends the operator looking for a medium to add; when an installed
+    package still provides it and no candidate does, there is nothing
+    to add, the provider is simply on its way out of the transaction.
+
+    The case this was written for is a file: a package stops shipping
+    ``/bin/foo`` in its new build while an installed neighbour still
+    requires it, typically for a removal scriptlet, which rpm enforces.
+    A medium index almost never lists a file as a provide (synthesis
+    declares one only where something required it), so ``raw`` is empty
+    there even when the file plainly exists on the machine.  The pool
+    answers from real package contents and settles it.
+
+    Answers ``False`` without a pool, or when anything outside the
+    installed set provides the capability too, which keeps the plain
+    ``missing`` verdict for everyone else.
+    """
+    if pool is None:
+        return False
+    try:
+        installed = getattr(pool, "installed", None)
+        if installed is None:
+            return False
+        providers = list(pool.whatprovides(pool.Dep(dep_name)))
+    except Exception:
+        return False
+    return bool(providers) and all(
+        getattr(p, "repo", None) == installed for p in providers)
+
+
 def classify_unsatisfied_dep(
     db,
     dep_name: str,
@@ -116,6 +150,15 @@ def classify_unsatisfied_dep(
     raw = db.whatprovides(dep_name)
 
     if not raw:
+        if _provided_only_by_something_installed(pool, dep_name):
+            return DepIssue(
+                kind="being_removed",
+                dep_name=dep_name,
+                dep_op=dep_op,
+                dep_version=dep_version,
+                sense_label=sense_label,
+                requester=requester,
+            )
         return DepIssue(
             kind="missing",
             dep_name=dep_name,

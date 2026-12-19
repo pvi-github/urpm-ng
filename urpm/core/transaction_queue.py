@@ -44,7 +44,7 @@ import threading
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple, Union
+from typing import Callable, Dict, List, Optional, Set, Tuple, Union
 
 #: Children the parent deliberately did not wait for.
 #:
@@ -1812,13 +1812,20 @@ class TransactionQueue:
         self,
         ts: 'rpm.TransactionSet',
         rpm_paths: list,
-    ) -> List[str]:
-        """Run ``ts.check()`` and return a list of fatal dependency error strings.
+    ) -> Tuple[List[str], Set[str]]:
+        """Run ``ts.check()``: fatal dependency errors, and who else asked.
 
         Distinguishes between missing deps of the NEW packages we are
         installing (fatal, aborts the install) and missing deps of OLD
-        packages being replaced (safe: rpm will skip the scriptlet if
-        the interpreter is missing).  Empty return = all clear.
+        packages being replaced.  Empty error list = all clear.
+
+        The second half of the answer is the set of *installed* package
+        names rpm named here, taken from the structured tuple rather
+        than from any sentence.  It is what lets
+        :meth:`_filter_problems` tell a genuine refusal from a split
+        transaction: rpm repeats those packages when it refuses, and
+        names them only in prose at that point.  Collected here because
+        this is where the bindings still answer in fields.
         """
         import sys
 
@@ -1829,7 +1836,7 @@ class TransactionQueue:
         if not unresolved:
             if DEBUG_EXECINSTALL:
                 _debug_write("[install] dependencies OK")
-            return []
+            return [], set()
 
         # ts.check() returns tuples of ((N, V, R), (depN, depV), flags, ...).
         new_names = {Path(p).name.rsplit('-', 2)[0] for p in rpm_paths}
@@ -1841,6 +1848,11 @@ class TransactionQueue:
             else:
                 warned.append(prob)
 
+        installed_askers = {
+            prob[0][0] if isinstance(prob[0], tuple) else str(prob[0])
+            for prob in warned
+        }
+
         if warned:
             print(f"[_execute_install] scriptlet deps (ignored): {warned}",
                   file=sys.stderr)
@@ -1849,7 +1861,7 @@ class TransactionQueue:
         if not fatal:
             if DEBUG_EXECINSTALL:
                 _debug_write("[install] dependencies OK")
-            return []
+            return [], installed_askers
 
         from urpm.core.resolution.diagnose import (
             format_dependency_issue,
@@ -1860,12 +1872,46 @@ class TransactionQueue:
         return [
             format_dependency_issue(from_rpmlib_tuple(prob))
             for prob in fatal
-        ]
+        ], installed_askers
 
     @staticmethod
+    def _problem_type(problem):
+        """The rpm problem type, read rather than matched in prose.
+
+        ``ts.run`` answers either an object carrying ``type`` or, with
+        the bindings shipped here, a ``(message, (type, dep, flags))``
+        tuple.  Both spellings are read for the number; neither is
+        guessed from the sentence, which is written for a human and
+        translated.
+        """
+        if isinstance(problem, tuple) and len(problem) > 1:
+            detail = problem[1]
+            if isinstance(detail, tuple) and detail:
+                return detail[0]
+        return getattr(problem, 'type', None)
+
+    def _erased_later_in_queue(self, op: 'QueuedOperation') -> Set[str]:
+        """Which packages a later operation of this queue will erase.
+
+        Operations are searched by identity, not equality: two
+        operations of a split transaction can hold equal fields.
+        """
+        position = next((i for i, queued in enumerate(self.operations)
+                         if queued is op), None)
+        if position is None:
+            return set()
+        return {
+            str(target)
+            for later in self.operations[position + 1:]
+            if later.op_type == OperationType.ERASE
+            for target in later.targets
+        }
+
     def _filter_problems(
+        self,
         problems: list,
         op: 'QueuedOperation',
+        installed_askers: Set[str] = frozenset(),
     ) -> list:
         """Filter benign RPM problems into an empty list.
 
@@ -1875,11 +1921,42 @@ class TransactionQueue:
           benign -- rpm reports it when a package we asked to upgrade
           was already at the target version.
         - ``"is needed by (installed)"`` is benign when we split a
-          transaction: the erase half runs later in the queue.
+          transaction, and only when the packages still asking are the
+          very ones a later operation is going to erase.  rpm does not
+          merely report such a problem, it refuses the transaction: an
+          upgrade that broke an installed package's scriptlet
+          requirement installed nothing and was announced a success,
+          with the count of packages asked for.  Measured on the
+          ordering-scriptlets fixtures, where ``a-1`` provides
+          ``/bin/a``, ``a-2`` does not, and the installed
+          ``requires_preun-1`` needs it: ``ts.run`` answers
+          « /bin/a is needed by (installed) requires_preun-1-1 » and
+          leaves the database untouched.
+
+          Counting the later erases instead of naming them is not
+          enough, and that is the second half of the fix.  An upgrade
+          that also sweeps orphans queues exactly that shape -- install
+          first, ``orphan_cleanup`` after (see
+          :func:`urpm.core.operations`) -- and an orphan is by
+          definition a package nothing needs any more, so it is never
+          the one standing in the way.  Any upgrade with a sweep would
+          have swallowed a genuine refusal again.
+
+          *installed_askers* is what :meth:`_check_deps` read out of
+          ``ts.check()``'s structured answer before the transaction
+          ran.  Left empty -- ``--force``, ``--nodeps``, or no check at
+          all -- nothing is exempted, which is the safe way round.
+
+        What the operator should get instead of a refusal, when the
+        package that stands in the way is itself upgradable, is a
+        question for the resolver rather than for this filter: the plan
+        handed down here named one package, and rpm cannot carry it out
+        alone.
 
         Returns the residual problem list (empty if everything was
         filtered out).
         """
+        import rpm
         # Upgrade-specific benign filter.
         if op.operation_id == "upgrade":
             filtered = []
@@ -1895,15 +1972,29 @@ class TransactionQueue:
                 return []
 
         # Shared filter: "is needed by (installed)" is a split-transaction
-        # artefact, not a real failure.
+        # artefact when, and only when, the split is real -- that is, when
+        # every package still asking is one a later operation erases.
+        erased_later = self._erased_later_in_queue(op)
+        the_split_explains_it = bool(installed_askers) and (
+            installed_askers <= erased_later)
         remaining = []
         for p in problems:
             msg = str(p) if isinstance(p, str) else (
                 p[0] if isinstance(p, tuple) else str(p))
-            if "is needed by (installed)" in msg:
-                _log_background(f"NOTE: {msg} (ignored — installed dep)")
-            else:
-                remaining.append(p)
+            # The type says « an unmet requirement », the sentence says
+            # whose: rpm marks an *installed* requester that way and
+            # exposes it nowhere else, so the number and the words each
+            # answer the half they can.
+            unmet = self._problem_type(p) == rpm.RPMPROB_REQUIRES
+            if unmet and "is needed by (installed)" in msg:
+                if the_split_explains_it:
+                    _log_background(
+                        f"NOTE: {msg} (ignored, erase of "
+                        f"{', '.join(sorted(installed_askers))} queued)")
+                    continue
+                _log_background(
+                    f"Transaction refused by rpm, nothing was installed: {msg}")
+            remaining.append(p)
         return remaining
 
     def _install_done_message(self, op: QueuedOperation,
@@ -2024,8 +2115,14 @@ class TransactionQueue:
         # explicitly that dependency satisfaction is their problem, so
         # bailing out here would be surprising after a successful
         # extraction.
+        # Who else was still asking for something, read while the
+        # bindings still answer in fields.  Needed much further down, by
+        # ``_filter_problems``, to tell a split transaction from a
+        # refusal.  Empty when the check did not run, and that is what
+        # makes the unchecked modes exempt nothing.
+        installed_askers: Set[str] = set()
         if not op.force and not op.nodeps:
-            dep_errors = self._check_deps(ts, rpm_paths)
+            dep_errors, installed_askers = self._check_deps(ts, rpm_paths)
             if dep_errors:
                 return False, 0, dep_errors, []
 
@@ -2544,7 +2641,7 @@ class TransactionQueue:
             return False, packages_done[0], errors, new_rpmnew_files
 
         if problems:
-            residual = self._filter_problems(problems, op)
+            residual = self._filter_problems(problems, op, installed_askers)
             if not residual:
                 _log_background(
                     f"Install completed: {total} packages "

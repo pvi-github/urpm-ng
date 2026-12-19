@@ -147,6 +147,41 @@ def _fetch_remote_rpm(url: str) -> Optional[Path]:
     return path
 
 
+def _newer_in_media_than_installed(candidate: dict, root: str):
+    """``(installed_evr, candidate_evr)`` when the media holds the newer one.
+
+    ``None`` when the package is not installed at all, or when what is
+    installed is already at least as new as *candidate*.  The installed
+    side is the highest of every copy on the machine, so the answer only
+    comes back when the candidate beats all of them: a package installed
+    for two architectures must not look held back because one of them is
+    older.
+
+    Ordered by :func:`rpm.labelCompare`, never by string order, which is
+    what keeps ``1.10`` above ``1.9``.
+    """
+    import rpm
+
+    from ...core.rpmdb import query_by_name
+    from ...core.resolution.depmatch import evr_tuple
+    from ..helpers.alternatives import rpm_version_order
+
+    installed = query_by_name(candidate['name'], root)
+    if not installed:
+        return None
+
+    epoch = candidate.get('epoch', 0) or 0
+    candidate_evr = (
+        f"{epoch}:{candidate['version']}-{candidate['release']}" if epoch
+        else f"{candidate['version']}-{candidate['release']}")
+    highest = sorted((pkg.evr for pkg in installed),
+                     key=rpm_version_order())[-1]
+
+    if rpm.labelCompare(evr_tuple(candidate_evr), evr_tuple(highest)) > 0:
+        return highest, candidate_evr
+    return None
+
+
 def cmd_install(args, db: 'PackageDatabase') -> int:
     """Handle install command."""
     from ...core.resolver import Resolver, Resolution, format_size, set_solver_debug, PackageAction, TransactionType
@@ -631,6 +666,53 @@ def cmd_install(args, db: 'PackageDatabase') -> int:
                         pkg=pkg, arch=wanted_arch, archs=', '.join(archs))
                 ))
             return 1
+        # Third case, and the one "Nothing to do" lies about: the media
+        # carries a strictly newer build and the plan is empty anyway.
+        # The solver is allowed to answer that by dropping the request,
+        # and dropping a request is not a problem it reports, so nothing
+        # upstream of here knows.  It happens when installing the newer
+        # build would leave an installed package's requirement unmet and
+        # no replacement for that package exists: a removal-time
+        # scriptlet requirement does it, since rpm enforces those and
+        # refuses the transaction.  Saying "Nothing to do" there tells
+        # the operator their system is current when it is not.
+        from ...core.config import get_rpm_root
+        queried_root = get_rpm_root(getattr(args, 'root', None),
+                                    getattr(args, 'urpm_root', None)) or "/"
+        held_back = []
+        for pkg_spec in package_names:
+            candidate = db.get_package(
+                _extract_pkg_name(pkg_spec),
+                arch=pick_arch_for_lookup(pkg_spec, target_arch_for_lookup))
+            if not candidate:
+                continue
+            versions = _newer_in_media_than_installed(
+                candidate, queried_root)
+            if versions:
+                held_back.append((pkg_spec, *versions))
+        if held_back:
+            for pkg_spec, installed_evr, candidate_evr in held_back:
+                print(colors.error(
+                    _("Error: '{pkg}' stays at {installed}, although "
+                      "{candidate} is available").format(
+                        pkg=pkg_spec, installed=installed_evr,
+                        candidate=candidate_evr)
+                ))
+                # The solver said nothing when it dropped the request,
+                # so ask it again in a shape that cannot stay silent.
+                reasons = resolver.explain_held_back(
+                    _extract_pkg_name(pkg_spec),
+                    arch=pick_arch_for_lookup(
+                        pkg_spec, target_arch_for_lookup))
+                for reason in reasons:
+                    print(colors.warning(f"  {reason}"))
+                if not reasons:
+                    # Nothing to object to, asked that way either: say
+                    # what is certain rather than invent a cause.
+                    print(colors.warning("  " + _(
+                        "No plan reaches it without leaving an installed "
+                        "package's requirements unsatisfied.")))
+            return 1
         # Promote user-requested packages to explicit even when already
         # installed (the resolver skips unchanged packages from its
         # action list, so mark_dependencies alone would miss them).
@@ -953,6 +1035,14 @@ def cmd_install(args, db: 'PackageDatabase') -> int:
         )
         download_elapsed = time.time() - download_start
         progress_display.finish()
+
+        # A medium repointed mid-download, before anything else: an
+        # archived release explains both the wait and the failures
+        # below, and used to be reported nowhere.
+        from ..helpers.relocation import relocation_lines
+        for relocation in ops.last_relocations:
+            for line in relocation_lines(relocation):
+                print(line)
 
         # Check for failures
         failed = [r for r in dl_results if not r.success]

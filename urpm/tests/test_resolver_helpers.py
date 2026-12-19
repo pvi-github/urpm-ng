@@ -139,13 +139,13 @@ def test_upgrade_no_arch_falls_back(stub_resolver, monkeypatch):
 
 
 class TestInstalledSizeOf:
-    """Where an installed package's size lives depends on which rpmdb
-    loader ran, and reading only one of them is a silent zero.
+    """An installed package's size and a media one's do not live in the
+    same place, and reading only one of them is a silent zero.
 
-    ``@System`` is filled two ways (see ``urpm.core.resolution.pool``):
-    ``repo.add_rpmdb()`` on a normal system, which populates
-    ``SOLVABLE_INSTALLSIZE`` and leaves ``_solvable_to_pkg`` empty; and
-    ``_load_rpmdb_ts()`` against a chroot, which does the opposite.
+    ``@System`` is filled by ``repo.add_rpmdb()``, libsolv's own
+    reader, which populates ``SOLVABLE_INSTALLSIZE`` and leaves
+    ``_solvable_to_pkg`` empty; the media side is filled by us and has
+    the map instead (see ``urpm.core.resolution.pool``).
 
     A first cut of the distupgrade space check read only the map. Every
     unit test passed on synthetic actions, and on a real machine every

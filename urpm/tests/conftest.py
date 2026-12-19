@@ -29,6 +29,43 @@ def _disable_mirror_discovery(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _the_userns_child_runs_the_tree_under_test(monkeypatch):
+    """Make the user namespace child import this tree, not the RPM.
+
+    An install into a test root forks a child under ``podman unshare``,
+    and that child is a fresh ``python3 -c`` whose environment is
+    rebuilt from scratch by :func:`urpm.core.userns_env.bootstrap_env`
+    and whose ``sys.path[0]`` is dropped.  Both scrubs exist to stop a
+    directory the operator stands in from shadowing the package;
+    neither has anything to say about a working tree, and nothing
+    replaced what they removed.  So the child imported
+    ``/usr/lib/python3*/site-packages/urpm``: the parent ran the code
+    under test and the child ran whatever build happens to be installed
+    on the machine, which is how a change to the install path could be
+    green here and broken in the package, or the reverse.
+
+    Only the environment handed to the child is touched, and only from
+    the tests.  ``PYTHONPATH`` is an absolute path to the tree this
+    very file belongs to, so the scrubs keep doing their job against
+    everything else.
+    """
+    from pathlib import Path
+
+    from urpm.core import userns_env
+
+    tree = str(Path(__file__).resolve().parents[2])
+    original = userns_env.bootstrap_env
+
+    def bootstrap_env_of_this_tree(*args, **kwargs):
+        env = original(*args, **kwargs)
+        env["PYTHONPATH"] = tree
+        return env
+
+    monkeypatch.setattr(userns_env, "bootstrap_env",
+                        bootstrap_env_of_this_tree)
+
+
+@pytest.fixture(autouse=True)
 def _no_medium_probing(monkeypatch):
     """Keep ``sync_urpmi_config`` from asking a real server anything.
 

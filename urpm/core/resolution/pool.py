@@ -3,14 +3,18 @@
 import logging
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Dict, List
 
 import solv
 
 from ..pseudo_media import INSTALLED, LOCAL_RPMS
 
 try:
-    import rpm
+    # Probed, not called: the rpm database is read by libsolv's own
+    # reader (see :meth:`PoolMixin._load_installed`).  The import stays
+    # as the availability gate because a machine without the bindings
+    # has no rpm stack to read in the first place.
+    import rpm  # noqa: F401
     HAS_RPM = True
 except ImportError:
     HAS_RPM = False
@@ -85,15 +89,7 @@ class PoolMixin:
             pool.installed = installed
 
             if HAS_RPM:
-                if self.root:
-                    # libsolv's add_rpmdb() doesn't respect set_rootdir(),
-                    # so for chroot installs we use _load_rpmdb() which reads
-                    # the chroot rpmdb via the rpm module and populates all
-                    # dependency types (Requires, Conflicts, Obsoletes, …).
-                    self._installed_count = self._load_rpmdb(pool, installed)
-                else:
-                    installed.add_rpmdb()
-                    self._installed_count = installed.nsolvables
+                self._installed_count = self._load_installed(installed)
             else:
                 self._installed_count = 0
 
@@ -285,11 +281,7 @@ class PoolMixin:
         pool.installed = installed
 
         if HAS_RPM:
-            if self.root:
-                self._installed_count = self._load_rpmdb(pool, installed)
-            else:
-                installed.add_rpmdb()
-                self._installed_count = installed.nsolvables
+            self._installed_count = self._load_installed(installed)
         else:
             self._installed_count = 0
 
@@ -438,192 +430,50 @@ class PoolMixin:
                 if s:
                     s.add_deparray(solv_type, parse_capability(pool, cap))
 
-    def _load_rpmdb(self, pool: solv.Pool, repo: solv.Repo) -> int:
-        """Load installed packages from rpmdb into libsolv repo.
+    def _load_installed(self, repo: solv.Repo) -> int:
+        """Fill ``@System`` from the rpm database, through libsolv's reader.
 
-        Args:
-            pool: libsolv Pool
-            repo: libsolv Repo to populate (@System)
+        ``REPO_USE_ROOTDIR`` is what makes ``add_rpmdb`` honour
+        :meth:`solv.Pool.set_rootdir`.  Without it the reader opens the
+        host's database whatever root the pool was given, which is how
+        a plan meant for a chroot came to be computed against this
+        machine.  Measured on a two-package chroot: 3058 solvables
+        without the flag, 2 with it.  On a pool with no root the flag
+        changes nothing at all -- same solvables, same install sizes,
+        same file providers -- so the ordinary install path keeps the
+        pool it already had.
 
-        Returns:
-            Number of packages loaded
+        This replaces a loader written here that read the rpm headers
+        by hand.  Two things that loader could not do, and that rpm
+        enforces when it runs the transaction:
+
+        * It dropped every requirement naming a path, so a chroot plan
+          never saw a file dependency at all.
+        * It took provides from ``RPMTAG_PROVIDENAME`` alone, which
+          carries a path only where a packager declared one, so the
+          other end of a file dependency was missing too.
+
+        libsolv reads the file lists instead and answers a path from
+        what a package actually contains.  Measured in a chroot:
+        ``/usr/bin/opera`` resolves to the package owning it although
+        that package declares no path whatsoever, and ``/usr/bin/date``
+        resolves to nothing there, coreutils not being in that chroot.
+
+        It also keeps the scriptlet flavours apart.  A requirement
+        needed only to *remove* a package (``Requires(preun)``) stays a
+        hard constraint, which is what lets the solver upgrade an
+        installed package whose neighbour stopped providing what its
+        removal scriptlet needs, instead of handing rpm a plan rpm
+        refuses.  Only install-time prerequisites are relaxed, and
+        libsolv relaxes them where it should (``PREREQ_IGNOREINST``).
+
+        One consequence worth knowing: ``_solvable_to_pkg`` stays empty
+        for installed packages, as it always has on the ordinary path.
+        Consumers read :func:`urpm.core.resolver.installed_size_of`,
+        which falls back to ``SOLVABLE_INSTALLSIZE``.
         """
-        if not HAS_RPM:
-            return 0
-
-        count = 0
-        # rpmdb access via urpm.core.rpmdb ``open_ts`` context
-        # manager — never open a librpm handle in the parent (module
-        # contract, see :mod:`urpm.core.rpmdb`).  We use the raw
-        # context manager here because populating a libsolv Solvable
-        # requires deep header access (versioned deps arrays with
-        # RPMSENSE flags) that no typed helper exposes.
-        from .. import rpmdb as _rpmdb  # noqa: PLC0415
-        with _rpmdb.open_ts(self.root or '/') as ts:
-            count = self._load_rpmdb_ts(pool, repo, ts)
-        return count
-
-    def _load_rpmdb_ts(self, pool: solv.Pool, repo: solv.Repo,
-                       ts: Any) -> int:
-        """Populate ``@System`` from an already-opened ``ts``.
-
-        Split out of :meth:`_load_rpmdb` so the librpm handle
-        lifetime is bounded by the context manager in the caller —
-        the actual header-to-Solvable conversion has no policy
-        opinion on rpmdb lifecycle.
-        """
-        count = 0
-
-        # Iterate over all installed packages
-        for hdr in ts.dbMatch():
-            name = hdr[rpm.RPMTAG_NAME]
-            epoch = hdr[rpm.RPMTAG_EPOCH] or 0
-            version = hdr[rpm.RPMTAG_VERSION]
-            release = hdr[rpm.RPMTAG_RELEASE]
-            arch = hdr[rpm.RPMTAG_ARCH] or "noarch"
-            size = hdr[rpm.RPMTAG_SIZE] or 0
-
-            # Skip gpg-pubkey pseudo-packages
-            if name == "gpg-pubkey":
-                continue
-
-            s = repo.add_solvable()
-            s.name = name
-            if epoch and epoch > 0:
-                s.evr = f"{epoch}:{version}-{release}"
-            else:
-                s.evr = f"{version}-{release}"
-            s.arch = arch
-
-            # Versioned self-provide
-            s.add_deparray(solv.SOLVABLE_PROVIDES,
-                pool.Dep(name).Rel(solv.REL_EQ, pool.Dep(s.evr)))
-
-            # Add provides
-            provides = hdr[rpm.RPMTAG_PROVIDENAME] or []
-            provide_vers = hdr[rpm.RPMTAG_PROVIDEVERSION] or []
-            provide_flags = hdr[rpm.RPMTAG_PROVIDEFLAGS] or []
-
-            for i, prov in enumerate(provides):
-                if i < len(provide_vers) and provide_vers[i]:
-                    flags = provide_flags[i] if i < len(provide_flags) else 0
-                    solv_flags = self._rpm_flags_to_solv(flags)
-                    if solv_flags:
-                        dep = pool.Dep(prov).Rel(solv_flags, pool.Dep(provide_vers[i]))
-                    else:
-                        dep = pool.Dep(prov)
-                else:
-                    dep = pool.Dep(prov)
-                s.add_deparray(solv.SOLVABLE_PROVIDES, dep)
-
-            # Add requires
-            requires = hdr[rpm.RPMTAG_REQUIRENAME] or []
-            require_vers = hdr[rpm.RPMTAG_REQUIREVERSION] or []
-            require_flags = hdr[rpm.RPMTAG_REQUIREFLAGS] or []
-
-            for i, req in enumerate(requires):
-                # Skip rpmlib() and file deps
-                if req.startswith("rpmlib(") or req.startswith("/"):
-                    continue
-
-                if i < len(require_vers) and require_vers[i]:
-                    flags = require_flags[i] if i < len(require_flags) else 0
-                    solv_flags = self._rpm_flags_to_solv(flags)
-                    if solv_flags:
-                        dep = pool.Dep(req).Rel(solv_flags, pool.Dep(require_vers[i]))
-                    else:
-                        dep = pool.Dep(req)
-                else:
-                    dep = pool.Dep(req)
-                s.add_deparray(solv.SOLVABLE_REQUIRES, dep)
-
-            # Add conflicts
-            conflicts = hdr[rpm.RPMTAG_CONFLICTNAME] or []
-            conflict_vers = hdr[rpm.RPMTAG_CONFLICTVERSION] or []
-            conflict_flags = hdr[rpm.RPMTAG_CONFLICTFLAGS] or []
-
-            for i, conf in enumerate(conflicts):
-                if i < len(conflict_vers) and conflict_vers[i]:
-                    flags = conflict_flags[i] if i < len(conflict_flags) else 0
-                    solv_flags = self._rpm_flags_to_solv(flags)
-                    if solv_flags:
-                        dep = pool.Dep(conf).Rel(solv_flags, pool.Dep(conflict_vers[i]))
-                    else:
-                        dep = pool.Dep(conf)
-                else:
-                    dep = pool.Dep(conf)
-                s.add_deparray(solv.SOLVABLE_CONFLICTS, dep)
-
-            # Add obsoletes
-            obsoletes = hdr[rpm.RPMTAG_OBSOLETENAME] or []
-            obsolete_vers = hdr[rpm.RPMTAG_OBSOLETEVERSION] or []
-            obsolete_flags = hdr[rpm.RPMTAG_OBSOLETEFLAGS] or []
-
-            for i, obs in enumerate(obsoletes):
-                if i < len(obsolete_vers) and obsolete_vers[i]:
-                    flags = obsolete_flags[i] if i < len(obsolete_flags) else 0
-                    solv_flags = self._rpm_flags_to_solv(flags)
-                    if solv_flags:
-                        dep = pool.Dep(obs).Rel(solv_flags, pool.Dep(obsolete_vers[i]))
-                    else:
-                        dep = pool.Dep(obs)
-                else:
-                    dep = pool.Dep(obs)
-                s.add_deparray(solv.SOLVABLE_OBSOLETES, dep)
-
-            # Add weak dependencies (RPM 4.12+)
-            weak_deps = [
-                (rpm.RPMTAG_RECOMMENDNAME, rpm.RPMTAG_RECOMMENDVERSION,
-                 rpm.RPMTAG_RECOMMENDFLAGS, solv.SOLVABLE_RECOMMENDS),
-                (rpm.RPMTAG_SUGGESTNAME, rpm.RPMTAG_SUGGESTVERSION,
-                 rpm.RPMTAG_SUGGESTFLAGS, solv.SOLVABLE_SUGGESTS),
-                (rpm.RPMTAG_SUPPLEMENTNAME, rpm.RPMTAG_SUPPLEMENTVERSION,
-                 rpm.RPMTAG_SUPPLEMENTFLAGS, solv.SOLVABLE_SUPPLEMENTS),
-                (rpm.RPMTAG_ENHANCENAME, rpm.RPMTAG_ENHANCEVERSION,
-                 rpm.RPMTAG_ENHANCEFLAGS, solv.SOLVABLE_ENHANCES),
-            ]
-
-            for name_tag, ver_tag, flag_tag, solv_type in weak_deps:
-                names = hdr[name_tag] or []
-                versions = hdr[ver_tag] or []
-                flags_list = hdr[flag_tag] or []
-
-                for i, dep_name in enumerate(names):
-                    if i < len(versions) and versions[i]:
-                        flags = flags_list[i] if i < len(flags_list) else 0
-                        solv_flags = self._rpm_flags_to_solv(flags)
-                        if solv_flags:
-                            dep = pool.Dep(dep_name).Rel(solv_flags, pool.Dep(versions[i]))
-                        else:
-                            dep = pool.Dep(dep_name)
-                    else:
-                        dep = pool.Dep(dep_name)
-                    s.add_deparray(solv_type, dep)
-
-            # Store mapping
-            self._solvable_to_pkg[s.id] = {
-                'name': name,
-                'evr': s.evr,
-                'arch': arch,
-                'nevra': f"{name}-{s.evr}.{arch}",
-                'size': size,
-                'filesize': size,
-                'media_name': INSTALLED,
-            }
-            count += 1
-
-        return count
-
-    def _rpm_flags_to_solv(self, flags: int) -> int:
-        """Convert RPM dependency flags to libsolv flags."""
-        solv_flags = 0
-        if flags & rpm.RPMSENSE_LESS:
-            solv_flags |= solv.REL_LT
-        if flags & rpm.RPMSENSE_GREATER:
-            solv_flags |= solv.REL_GT
-        if flags & rpm.RPMSENSE_EQUAL:
-            solv_flags |= solv.REL_EQ
-        return solv_flags
+        repo.add_rpmdb(solv.Repo.REPO_USE_ROOTDIR)
+        return repo.nsolvables
 
     def add_local_rpms(self, rpm_infos: List[Dict]) -> None:
         """Add local RPM files to the resolver pool.

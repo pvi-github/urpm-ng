@@ -1935,6 +1935,84 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
             skipped=list(_skipped or []),
         )
 
+    def explain_held_back(self, name: str,
+                          arch: Optional[str] = None) -> List[str]:
+        """Why the solver dropped a request without reporting anything.
+
+        An ``install`` job built as a name selection, or carrying
+        ``SOLVER_UPDATE``, is one the solver may answer by doing
+        nothing: abandoning such a request is a legal answer, not a
+        problem, so it hands back an empty plan and says nothing.  The
+        caller is then holding a newer build that the medium carries and
+        no reason why it stayed out.  Measured on the
+        ordering-scriptlets fixtures, where ``a-1`` provides ``/bin/a``,
+        ``a-2`` does not, and the installed ``requires_preun-1`` needs it
+        for its own removal scriptlet.
+
+        Asking again, this time pointing at the package and forbidding
+        the solver to uninstall its way out, turns the same pool into a
+        named refusal: « requires_preun-1-1.x86_64 requires /bin/a,
+        which this operation would remove ».
+
+        Three things this deliberately does **not** do.  It does not
+        reuse :meth:`_solve`, whose retry loop exists precisely to drop
+        the offending job, which is what hid the reason in the first
+        place.  It leaves ``SOLVER_FLAG_ALLOW_UNINSTALL`` off, because
+        with it on the solver settles the question by removing the
+        installed package that asked, and reports nothing again.  And it
+        touches no resolver state: a fresh :class:`solv.Solver` on the
+        same pool, never consulted for what to carry out.
+
+        Pure diagnosis, on a path already known to have failed, so the
+        extra solve is paid once and only when something went wrong.
+
+        Args:
+            name: Package name the operator asked for.
+            arch: Restrict to this architecture when given.
+
+        Returns:
+            One human, translated sentence per reason, most specific
+            first.  Empty when the solver finds nothing to object to,
+            which means the request was dropped for another reason.
+        """
+        if self.pool is None:
+            self.pool = self._create_pool()
+
+        selection = self.pool.select(name, solv.Selection.SELECTION_NAME)
+        candidates = [
+            s for s in selection.solvables()
+            if s.repo and s.repo != self.pool.installed
+            and (arch is None or s.arch == arch)
+        ]
+        if not candidates:
+            return []
+        best = candidates[0]
+        for other in candidates[1:]:
+            if other.evrcmp(best) > 0:
+                best = other
+
+        solver = self.pool.Solver()
+        solver.set_flag(solv.Solver.SOLVER_FLAG_FOCUS_INSTALLED, 1)
+        solver.set_flag(solv.Solver.SOLVER_FLAG_YUM_OBSOLETES, 1)
+        if not self.install_recommends:
+            solver.set_flag(solv.Solver.SOLVER_FLAG_IGNORE_RECOMMENDED, 1)
+
+        jobs = [self.pool.Job(
+            solv.Job.SOLVER_SOLVABLE | solv.Job.SOLVER_INSTALL, best.id)]
+        problems = solver.solve(jobs)
+
+        from .resolution.diagnose import (
+            format_dependency_issue,
+            from_libsolv_problem,
+        )
+        reasons = []
+        for problem in problems:
+            issue = from_libsolv_problem(problem, self.pool, self.db)
+            sentence = format_dependency_issue(issue)
+            if sentence not in reasons:
+                reasons.append(sentence)
+        return reasons
+
     def build_dependency_graph(self, resolution: Resolution,
                                requested_names: List[str]) -> Dict[str, List[str]]:
         """Build dependency graph from a resolution.
@@ -2918,18 +2996,19 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
 def installed_size_of(solvable, solvable_to_pkg: dict) -> int:
     """Installed size in bytes of an already-installed *solvable*.
 
-    Two rpmdb loaders feed ``@System`` and they store this in different
-    places (see :mod:`urpm.core.resolution.pool`) :
+    ``@System`` is filled by libsolv's own reader (see
+    :meth:`urpm.core.resolution.pool.PoolMixin._load_installed`), which
+    populates ``SOLVABLE_INSTALLSIZE`` and leaves ``_solvable_to_pkg``
+    empty.  Measured against ``rpm -q --qf %{SIZE}``: identical, in
+    bytes.  The map is still read first, and still has to be: it is
+    where the *media* side of a plan keeps its sizes, and a caller
+    passes whichever solvable it holds.
 
-    * on a normal system, ``repo.add_rpmdb()`` — libsolv's own reader —
-      populates ``SOLVABLE_INSTALLSIZE`` and nothing else.  Measured
-      against ``rpm -q --qf %{SIZE}``: identical, in bytes.
-    * against a chroot, ``_load_rpmdb_ts()`` builds each solvable by
-      hand and records the size in ``_solvable_to_pkg`` instead.
-
-    Reading only one of them yields a silent zero on the other half of
-    the installs — which is how an upgrade's replaced version came to
+    Reading only one of the two yields a silent zero on the other half
+    of the plan — which is how an upgrade's replaced version came to
     weigh nothing and a cross-release plan looked like pure growth.
+    A chroot used to be the half that had the map and not the number;
+    it now behaves like every other install.
     """
     size = solvable_to_pkg.get(solvable.id, {}).get('size', 0)
     if size:

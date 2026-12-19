@@ -75,17 +75,21 @@ class TestLeChargementDesMédias:
         Le masque porte sur les candidats des médias.  Le chargeur de
         la base rpm ne doit pas le consulter, sinon libsolv croirait
         le paquet absent et proposerait de le réinstaller.
+
+        La base est maintenant lue par libsolv lui-même, qui n'a aucun
+        moyen de connaître notre masque : le test porte donc sur le fait
+        que rien dans notre code ne s'interpose.
         """
         import ast
 
         src = (pathlib.Path(__file__).resolve().parents[2]
                / "urpm/core/resolution/pool.py").read_text()
-        for name in ("_load_rpmdb", "_load_rpmdb_ts"):
-            fn = next(n for n in ast.walk(ast.parse(src))
-                      if isinstance(n, ast.FunctionDef) and n.name == name)
-            assert "skip_mask" not in ast.dump(fn), (
-                f"{name} ne doit pas masquer : ce sont les paquets "
-                "installés, pas des candidats")
+        fn = next(n for n in ast.walk(ast.parse(src))
+                  if isinstance(n, ast.FunctionDef)
+                  and n.name == "_load_installed")
+        assert "skip_mask" not in ast.dump(fn), (
+            "_load_installed ne doit pas masquer : ce sont les paquets "
+            "installés, pas des candidats")
 
 
 class TestInterrogerNEstPasRésoudre:
