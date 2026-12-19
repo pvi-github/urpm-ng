@@ -222,38 +222,51 @@ def make_progress_callback(
         constrains normal output scrolling to the rows above.  Called
         lazily on the first render so we don't perturb the terminal
         until we actually have something to draw.
+
+        The cursor must come out of this where the caller's text left
+        it; parking it at the bottom of the region sent every later
+        print to the bottom of the screen.  Open the rows, save, set
+        the region, restore, step back up by as many rows as were
+        opened — DECSTBM homes the cursor, so the save/restore is not
+        optional.  Same dance as apt's ``SetupTerminalScrollArea``.
         """
         if _state['region_active'] or not _state['scroll_region_ok']:
             return
         rows = _state['rows']
-        # Scroll existing content up so the widget area is clear.  We
-        # print blank lines equal to widget height ; the terminal
-        # scrolls its own scrollback in the process, so no user
-        # content is lost.
-        sys.stdout.write("\n" * _WIDGET_LINES)
-        # Hide cursor to avoid it flickering between top region and
-        # widget rows.  Restored on cleanup.
-        sys.stdout.write("\033[?25l")
-        # DECSTBM : scroll region = rows 1..(rows - _WIDGET_LINES).
         bottom = rows - _WIDGET_LINES
-        sys.stdout.write(f"\033[1;{bottom}r")
-        # Park cursor at the bottom of the scroll region so subsequent
-        # normal print() calls append there (and trigger normal scroll
-        # inside the region).
-        sys.stdout.write(f"\033[{bottom};1H")
+        sys.stdout.write(
+            "\n" * _WIDGET_LINES           # open the widget's rows
+            + "\033[?25l"                  # hide the cursor until cleanup
+            + "\0337"                      # DECSC
+            + f"\033[1;{bottom}r"          # DECSTBM
+            + "\0338"                      # DECRC
+            + f"\033[{_WIDGET_LINES}A"
+        )
         sys.stdout.flush()
         _state['region_active'] = True
 
     def _teardown_region():
-        """Reset scroll region + cursor visibility, best-effort."""
+        """Reset scroll region + cursor visibility, best-effort.
+
+        Erasing from the cursor down is what takes the widget off the
+        screen: the cursor sits where the text ends, the widget is
+        below it, the rest is blank.  Nothing was erased before, so the
+        widget's first row survived into the scrollback.
+
+        The save/restore around the reset is load bearing: DECSTBM
+        homes the cursor, parameters or none, so erasing straight after
+        it would erase the whole screen.
+        """
         if not _state['region_active']:
             return
-        rows = _state['rows'] or 24
-        # \033[r resets DECSTBM to full screen ; \033[?25h shows the
-        # cursor ; move cursor below widget so caller output resumes
-        # cleanly (\n at bottom would scroll and clobber the widget).
         try:
-            sys.stdout.write(f"\033[r\033[?25h\033[{rows};1H\n")
+            sys.stdout.write(
+                "\0337"        # DECSC
+                "\033[r"       # DECSTBM off, the whole screen scrolls again
+                "\0338"        # DECRC, back to where the text ends
+                "\033[J"       # erase from the cursor to the end of screen
+                "\033[?25h"    # cursor back
+            )
             sys.stdout.flush()
         except Exception:  # noqa: BLE001
             pass
@@ -315,14 +328,22 @@ def make_progress_callback(
         term_width = new_cols - 1
         _state['bar_width'] = max(int(term_width * 0.8), 20)
         _state['widget_top'] = new_rows - _WIDGET_LINES + 1
-        # Reset DECSTBM so we can move the cursor anywhere, clear from
-        # the new widget top to end of screen (wipes any stale content
-        # left by the terminal's own reflow), then redefine the region.
+        # Erase from whichever widget top is higher up: a terminal that
+        # grows leaves its content where it is, so the old widget stays
+        # painted above the new one.  Bracketed by DECSC/DECRC because
+        # DECSTBM homes the cursor, and because the walk below would
+        # otherwise leave it on the widget's own row.
         bottom = new_rows - _WIDGET_LINES
+        erase_from = min(
+            _state['widget_top'],
+            (old_rows - _WIDGET_LINES + 1) if old_rows else _state['widget_top'],
+        )
         sys.stdout.write(
+            "\0337"
             f"\033[r"
-            f"\033[{_state['widget_top']};1H\033[J"
+            f"\033[{erase_from};1H\033[J"
             f"\033[1;{bottom}r"
+            "\0338"
         )
         sys.stdout.flush()
         # Repaint immediately from the last raw progress so the user

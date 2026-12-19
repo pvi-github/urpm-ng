@@ -134,7 +134,101 @@ class TestScrollRegionSetup:
         out = captured_stdout.getvalue()
         assert "\033[r" in out       # reset scroll region
         assert "\033[?25h" in out    # cursor shown
-        assert "\033[24;1H" in out   # cursor below widget area
+
+
+class TestTheCursorComesBackWhereTheTextIs:
+    """The widget borrows the bottom rows; it must borrow nothing else.
+
+    Each of the three escapes checked here was missing or wrong, and
+    each left a visible trace on a real terminal: a band of blank rows
+    for the whole transaction, a leftover widget row above the final
+    summary, and output written over the widget after a resize.
+    """
+
+    @pytest.fixture
+    def tty(self, monkeypatch, captured_stdout):
+        monkeypatch.setattr(pw, "_detect_term_size", _tty_size(24, 80))
+        return captured_stdout
+
+    def test_the_region_does_not_park_the_cursor_at_its_bottom(self, tty):
+        """``\\033[21;1H`` is what made every later line jump down."""
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+
+        cb(_fake_progress())
+
+        assert "\033[21;1H" not in tty.getvalue()
+        cb.cleanup()
+
+    def test_the_rows_it_opened_are_walked_back(self, tty):
+        """Three newlines out, three rows up, so the text keeps its place.
+
+        DECSTBM homes the cursor by itself, which is why the save and
+        the restore around it are part of the contract and not decoration.
+        """
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+
+        cb(_fake_progress())
+
+        out = tty.getvalue()
+        setup = out[:out.index("\033[1;21r")]
+        assert setup.count("\n") == pw._WIDGET_LINES
+        assert f"\0337\033[1;21r\0338\033[{pw._WIDGET_LINES}A" in out
+        cb.cleanup()
+
+    def test_cleanup_erases_the_widget(self, tty):
+        """Without this the topmost widget row stayed in the scrollback."""
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress())
+        tty.truncate(0)
+        tty.seek(0)
+
+        cb.cleanup()
+
+        assert "\033[J" in tty.getvalue()
+
+    def test_cleanup_erases_before_showing_the_cursor_again(self, tty):
+        """Order matters: the erase must not blink a visible cursor."""
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress())
+        tty.truncate(0)
+        tty.seek(0)
+
+        cb.cleanup()
+
+        out = tty.getvalue()
+        assert out.index("\033[J") < out.index("\033[?25h")
+
+    def test_cleanup_never_erases_from_the_top_left(self, tty):
+        """DECSTBM homes the cursor, parameters or none.
+
+        Erasing right after the region reset would erase from the top
+        left down, which is the entire screen: the transaction summary
+        the operator is about to read would go with the widget.  The
+        restore has to come between the two.
+        """
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress())
+        tty.truncate(0)
+        tty.seek(0)
+
+        cb.cleanup()
+
+        out = tty.getvalue()
+        assert "\0337\033[r\0338\033[J" in out, (
+            "the region reset must be bracketed, and the erase must "
+            "come after the restore")
+
+    def test_cleanup_is_idempotent(self, tty):
+        """``atexit`` holds a reference to it, so it runs twice."""
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress())
+        cb.cleanup()
+        tty.truncate(0)
+        tty.seek(0)
+
+        cb.cleanup()
+
+        assert tty.getvalue() == ""
 
 
 class TestResize:
@@ -175,6 +269,75 @@ class TestResize:
         assert "\033[28;1H" in out
         assert cb.state["rows"] == 30
         assert cb.state["cols"] == 100
+        cb.cleanup()
+
+    def test_the_resize_gives_the_cursor_back(self, monkeypatch,
+                                              captured_stdout):
+        """It walks to the widget top to wipe it, and must come back.
+
+        The new region stops one row above where that walk lands, so
+        leaving the cursor there put the caller's next line on the
+        widget and outside the scrolling area.
+        """
+        size_ref = {"val": (24, 80)}
+        monkeypatch.setattr(pw, "_detect_term_size", lambda: size_ref["val"])
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress(done=1))
+        size_ref["val"] = (30, 100)
+        signal.getsignal(signal.SIGWINCH)(signal.SIGWINCH, None)
+        captured_stdout.truncate(0)
+        captured_stdout.seek(0)
+
+        cb(_fake_progress(done=2))
+
+        out = captured_stdout.getvalue()
+        assert out.index("\0337") < out.index("\033[22;1H\033[J")
+        assert "\033[1;27r\0338" in out
+        cb.cleanup()
+
+    def test_a_terminal_that_grows_loses_its_old_widget(
+            self, monkeypatch, captured_stdout):
+        """Growing moves nothing, so the old widget stays where it was.
+
+        24 rows put it on 22 to 24; at 30 rows the new one is on 28 to
+        30, and an erase starting at 28 walks straight past the three
+        rows still painted higher up.
+        """
+        size_ref = {"val": (24, 80)}
+        monkeypatch.setattr(pw, "_detect_term_size", lambda: size_ref["val"])
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress(done=1))
+        size_ref["val"] = (30, 100)
+        signal.getsignal(signal.SIGWINCH)(signal.SIGWINCH, None)
+        captured_stdout.truncate(0)
+        captured_stdout.seek(0)
+
+        cb(_fake_progress(done=2))
+
+        out = captured_stdout.getvalue()
+        assert "\033[22;1H\033[J" in out
+        assert "\033[28;1H\033[J" not in out
+        cb.cleanup()
+
+    def test_a_terminal_that_shrinks_erases_from_what_is_left(
+            self, monkeypatch, captured_stdout):
+        """The other way round the old rows are gone or below the new.
+
+        Starting the erase at the new top is then both correct and the
+        only position still on screen.
+        """
+        size_ref = {"val": (30, 100)}
+        monkeypatch.setattr(pw, "_detect_term_size", lambda: size_ref["val"])
+        cb = pw.make_progress_callback("Installing {count}", total=3)
+        cb(_fake_progress(done=1))
+        size_ref["val"] = (24, 80)
+        signal.getsignal(signal.SIGWINCH)(signal.SIGWINCH, None)
+        captured_stdout.truncate(0)
+        captured_stdout.seek(0)
+
+        cb(_fake_progress(done=2))
+
+        assert "\033[22;1H\033[J" in captured_stdout.getvalue()
         cb.cleanup()
 
     def test_resize_to_tiny_disables_widget(
