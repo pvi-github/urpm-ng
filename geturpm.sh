@@ -1,5 +1,5 @@
 #!/bin/bash
-# geturpm.sh — install or upgrade urpm-ng on Mageia.
+# geturpm.sh - install urpm-ng on a Mageia that has none.
 #
 # Options:
 #   -y, --yes                skip confirmation prompts, take the default set
@@ -15,8 +15,11 @@
 # The medium is declared *before* the install on purpose: urpm-ng-core's
 # %post imports what it finds in urpmi.cfg on a first install, so
 # urpm-ng ends up configured without this script saying anything (see
-# rpmbuild/SPECS/urpm-ng.spec, %post core).  An upgrade runs no such
-# scriptlet, hence the discover below in that case.
+# rpmbuild/SPECS/urpm-ng.spec, %post core).
+#
+# A machine that already has urpm-ng is told so and left alone: once
+# installed, upgrading is urpm-ng's own job and doing it from here means
+# guessing which medium holds what.
 #
 # Non-privileged work (probing, fetching the key) stays user-side.
 # One privileged call, so the root password is asked at most once, and
@@ -117,9 +120,48 @@ fi
 
 MEDIA="https://www.mageia.biz/repo/Mageia/mgabiz/$MGAVER/$ARCH/media"
 
+# ── Already equipped: this script is for a first install ──────────────
+# Upgrading is urpm-ng's own job.  Doing it here means guessing which
+# medium holds what, and the guess was wrong: once urpm-ng landed in the
+# official repositories, "a medium offers it" stopped meaning "mgabiz is
+# declared", and a tester asked for a mgabiz build got the official one.
+if [[ -n "$INSTALLED" ]]; then
+  ok "urpm-ng $INSTALLED is already installed, nothing to do."
+  # Named so the command below is the one to run, not a template.
+  HAVE="urpm-ng"
+  for _m in urpm-ng-all urpm-ng-desktop; do
+    if rpm -q "$_m" >/dev/null 2>&1; then HAVE="$_m"; break; fi
+  done
+  # urpm-ng keeps its media in its database and not in a file a script
+  # can read, so the question goes to urpm itself, which is here by
+  # definition in this branch.  Not through a pipe: ``grep -q'' leaving
+  # early would SIGPIPE urpm, and ``pipefail'' would call that a failure.
+  if [[ "$(urpm media list 2>/dev/null || true)" == *mageia.biz* ]]; then
+    cat <<DECLARED
+
+  mageia.biz is already declared.  To pick up its latest test build:
+
+      urpm m u
+      urpm u $HAVE
+
+DECLARED
+  # Only when the tree exists: pointing at a missing one would be worse
+  # than saying nothing.  Not fatal here, the machine is fine as it is.
+  elif curl -fsS -o /dev/null "$MEDIA/media_info/media.cfg" 2>/dev/null; then
+    cat <<MGABIZ
+
+  To test the mageia.biz builds instead, run as root:
+
+      urpm media add --custom --import-key $MEDIA/urpm/release
+      urpm m u
+      urpm u $HAVE
+
+MGABIZ
+  fi
+  exit 0
+fi
+
 log "Mageia $MGAVER, $ARCH, installing: $PACKAGES"
-[[ -n "$INSTALLED" ]] && log "urpm-ng-core installed: $INSTALLED" \
-                      || log "urpm-ng not installed"
 
 # Checked before anything else, and by name: not every release has a
 # tree for every architecture, and a missing one has to read as a
@@ -160,17 +202,6 @@ hint() {
 HINT
 }
 
-# ── Already equipped: nothing to declare, just upgrade ────────────────
-# ``urpm q'' answers from the configured media, so a yes here means
-# urpm-ng can already reach what it is being asked to install.
-if [[ -n "$INSTALLED" ]] && urpm q "${PACKAGES%% *}" >/dev/null 2>&1; then
-  log "A media already offers ${PACKAGES%% *} -- just upgrading."
-  confirm
-  as_root "urpm u --auto $PACKAGES"
-  hint
-  exit 0
-fi
-
 # ── Declare the media, then install from it ───────────────────────────
 PUBKEY=$(mktemp -t urpm-ng-pubkey.XXXX)
 trap 'rm -f "$PUBKEY"' EXIT
@@ -189,20 +220,10 @@ if ! grep -q "mgabiz/$MGAVER/$ARCH" /etc/urpmi/urpmi.cfg 2>/dev/null; then
   ADD="urpmi.addmedia mgabiz-urpm-ng '$MEDIA/urpm/release'"
 fi
 
-# Only on an upgrade: see the header.  ``|| true'' on the refresh
-# tolerates a partial failure, such as a broken sibling medium
-# inherited from an old urpmi.cfg.
-TAIL=""
-if [[ -n "$INSTALLED" ]]; then
-  TAIL="urpm media discover '$MEDIA/'
-urpm m u || true"
-fi
-
 ROOT_SCRIPT="set -e
 rpm --import '$PUBKEY'
 ${ADD:+$ADD
-}urpmi --auto $PACKAGES
-$TAIL"
+}urpmi --auto $PACKAGES"
 
 log "About to run as root (single password prompt):"
 # Printed from the very string that runs, so what is shown cannot
