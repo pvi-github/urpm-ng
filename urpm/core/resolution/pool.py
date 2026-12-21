@@ -41,6 +41,19 @@ def lookup_all_requires(solvable) -> list:
     return list(normal) + list(prereq)
 
 
+def solvable_is_masked(mask, solvable) -> bool:
+    """Does urpmi's skip.list mask this candidate?
+
+    The epoch is stripped: urpmi compares its expressions against
+    ``name-version-release.arch``, and its ``fullname`` carries no
+    epoch.
+    """
+    evr = solvable.evr or ""
+    if ":" in evr:
+        evr = evr.split(":", 1)[1]
+    return mask.masks(solvable.name, evr, solvable.arch or "")
+
+
 class PoolMixin:
     """Mixin providing pool creation and loading operations.
 
@@ -149,6 +162,15 @@ class PoolMixin:
                     f"{accepted_versions}")
         debug.log(f"Found {len(media_list)} media in database")
 
+        # urpmi's skip.list.  ``add_mdk`` creates every solvable the
+        # synthesis declares, so a masked one cannot be left out of the
+        # repo: its id is collected here and dropped from the pool's
+        # considered set below, which is what makes it invisible to the
+        # solver.  Empty list, the shipped file's case, costs nothing.
+        _skip_mask = getattr(self, "skip_mask", None)
+        _skip_exempt = getattr(self, "skip_exempt", ())
+        masked_ids = []
+
         # Sort media by priority if --sortmedia is specified
         if self.sortmedia:
             priority_map = {name: i for i, name in enumerate(self.sortmedia)}
@@ -225,6 +247,10 @@ class PoolMixin:
                     # Single pass: populate _solvable_to_pkg + optional
                     # suggests→recommends promotion (avoids double iteration)
                     for s in repo.solvables:
+                        if (_skip_mask and s.name not in _skip_exempt
+                                and solvable_is_masked(_skip_mask, s)):
+                            masked_ids.append(s.id)
+
                         if _promote_suggests:
                             suggests = s.lookup_deparray(solv.SOLVABLE_SUGGESTS)
                             if suggests:
@@ -251,6 +277,15 @@ class PoolMixin:
                 # No synthesis file, fallback to SQLite
                 debug.log(f"No synthesis, falling back to SQLite for {media['name']}")
                 self._load_repo_packages(pool, repo, media['id'])
+
+        # The considered set is a whitelist: start from what the pool
+        # already considers, so any exclusion posted elsewhere survives.
+        # The rpmdb's solvables are in it and stay there, a masked
+        # package being one we stop offering, not one we declare gone.
+        if masked_ids:
+            kept = set(pool.get_considered_list()) - set(masked_ids)
+            pool.set_considered_list(sorted(kept))
+            debug.log(f"skip.list: {len(masked_ids)} solvables masked")
 
         pool.createwhatprovides()
         _pool_elapsed = _time.monotonic() - _pool_t0
