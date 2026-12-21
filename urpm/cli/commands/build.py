@@ -971,15 +971,22 @@ def _phase1_bootstrap_chroot(
         uct_bin = Path(tmpdir) / 'usr/bin/update-ca-trust'
         if uct_bin.exists():
             chroot_cmd = ['chroot', tmpdir, '/usr/bin/update-ca-trust', 'extract']
-            if os.geteuid() != 0:
-                chroot_cmd = ['podman', 'unshare'] + chroot_cmd
             # Hermetic env — ``update-ca-trust`` is a shell script
             # that shells out to openssl/p11-kit ; nothing in the
             # operator's shell should reach it.
-            from ...core.userns_env import bootstrap_env
+            from ...core.userns_env import bootstrap_env, env_prefix
             uct_env = bootstrap_env(tmpdir, forward_proxy=forward_proxy)
-            uct = subprocess.run(chroot_cmd, capture_output=True,
-                                 text=True, env=uct_env)
+            if os.geteuid() != 0:
+                # Inside the namespace, so podman keeps the operator's
+                # own HOME and XDG variables and still finds its
+                # rootless storage.  See
+                # :func:`urpm.core.userns_env.env_prefix`.
+                uct = subprocess.run(
+                    ['podman', 'unshare', *env_prefix(uct_env), *chroot_cmd],
+                    capture_output=True, text=True)
+            else:
+                uct = subprocess.run(chroot_cmd, capture_output=True,
+                                     text=True, env=uct_env)
             if uct.returncode != 0:
                 print(colors.warning(_(
                     "  Warning: update-ca-trust returned {rc}: {err}").format(

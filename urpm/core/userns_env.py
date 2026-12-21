@@ -16,7 +16,7 @@ which doesn't exist inside the wrapped view, and the entire
 ``filesystem`` / ``shadow-utils`` / ``dbus`` / ``systemd`` cascade
 fails.
 
-The two helpers in this module fix that once, for every rpm-touching
+The helpers in this module fix that once, for every rpm-touching
 sub-process the bootstrap spawns :
 
 * :func:`bootstrap_env` returns an explicit, whitelisted env dict.
@@ -24,6 +24,10 @@ sub-process the bootstrap spawns :
   is either pinned to a deterministic value, taken from the caller's
   explicit ``passthrough`` list, or (for the proxy family) forwarded
   only when ``forward_proxy=True``.
+
+* :func:`env_prefix` applies that dict *inside* the namespace rather
+  than to the ``podman unshare`` wrapper, which must keep the
+  operator's own environment.
 
 * :data:`PROXY_VARS` documents the exact set of proxy variables the
   helper is willing to forward, so callers wanting to preserve them
@@ -149,6 +153,25 @@ def bootstrap_env(
                 env[name] = val
 
     return env
+
+
+def env_prefix(env: Mapping[str, str]) -> list[str]:
+    """``env -i NAME=VALUE …``, to put in front of a wrapped command.
+
+    ``podman unshare`` execs its argument with the environment it was
+    handed itself, so scrubbing podman's own environment used to be the
+    short way to scrub the child's.  It is not the same thing for
+    podman, which reads ``HOME`` and the ``XDG_*`` variables to find
+    its rootless storage and runtime directories before it execs
+    anything: handed the chroot's environment it looked for them under
+    the chroot, ignored the operator's ``storage.conf``, and fell back
+    on the rootful ``/run/libpod`` it has no right to create.
+
+    So podman keeps the operator's environment and the scrub moves one
+    step down, where it was meant to act.  ``env`` is the host's own,
+    ``podman unshare`` leaving the mount namespace alone.
+    """
+    return ["env", "-i", *(f"{name}={value}" for name, value in env.items())]
 
 
 def _stdout_is_tty() -> bool:

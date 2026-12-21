@@ -983,7 +983,12 @@ class TransactionQueue:
             # ``URPM_MKIMAGE_SILENCE`` is signalled from the parent
             # (see line 831 : this file reads it back inside the
             # child) so pass it through when set.
-            from .userns_env import bootstrap_env
+            #
+            # Applied through ``env -i`` inside the namespace, never to
+            # podman itself: podman needs the operator's own HOME and
+            # XDG variables to find its rootless storage and runtime
+            # directories.  See :func:`urpm.core.userns_env.env_prefix`.
+            from .userns_env import bootstrap_env, env_prefix
             child_env = bootstrap_env(
                 self.root,
                 forward_proxy=self.forward_proxy,
@@ -992,10 +997,10 @@ class TransactionQueue:
                              'URPM_HOST_LANGUAGE'),
             )
             proc = subprocess.Popen(
-                ['podman', 'unshare', 'python3', '-c', child_bootstrap],
+                ['podman', 'unshare', *env_prefix(child_env),
+                 'python3', '-c', child_bootstrap],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                env=child_env,
                 pass_fds=()
             )
 
