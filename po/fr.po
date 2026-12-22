@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: urpm-ng 0.4.1\n"
 "Report-Msgid-Bugs-To: i18n@mageia.org\n"
-"POT-Creation-Date: 2026-12-18 18:03+0100\n"
+"POT-Creation-Date: 2026-12-22 22:30+0100\n"
 "PO-Revision-Date: 2026-02-28 16:49+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2737,7 +2737,7 @@ msgstr "Interrompu"
 #: urpm/cli/main.py:3647 urpm/cli/commands/install.py:293
 #: urpm/cli/commands/install.py:296 urpm/cli/commands/install.py:1334
 #: urpm/cli/commands/install.py:1337 urpm/cli/commands/history.py:688
-#: urpm/cli/commands/config.py:480 urpm/cli/commands/build.py:2285
+#: urpm/cli/commands/config.py:480 urpm/cli/commands/build.py:2292
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "Erreur : {error}"
@@ -3049,8 +3049,8 @@ msgstr "Installer les paquets recommandés ? [O/n] "
 #: urpm/cli/commands/media.py:1262 urpm/cli/commands/media.py:2820
 #: urpm/cli/commands/cache.py:106 urpm/cli/commands/history.py:327
 #: urpm/cli/commands/history.py:810 urpm/cli/commands/config.py:535
-#: urpm/cli/commands/peer.py:206 urpm/cli/commands/cleanup.py:1067
-#: urpm/cli/commands/build.py:1230 urpm/cli/helpers/suggests.py:141
+#: urpm/cli/commands/peer.py:206 urpm/cli/commands/cleanup.py:1068
+#: urpm/cli/commands/build.py:1237 urpm/cli/helpers/suggests.py:141
 #: urpm/cli/helpers/suggests.py:158
 msgid ""
 "\n"
@@ -3132,8 +3132,8 @@ msgstr ""
 #: urpm/cli/commands/cache.py:103 urpm/cli/commands/cache.py:328
 #: urpm/cli/commands/history.py:324 urpm/cli/commands/history.py:807
 #: urpm/cli/commands/config.py:532 urpm/cli/commands/peer.py:203
-#: urpm/cli/commands/depends.py:112 urpm/cli/commands/cleanup.py:1064
-#: urpm/cli/commands/build.py:1234 urpm/cli/helpers/alternatives.py:452
+#: urpm/cli/commands/depends.py:112 urpm/cli/commands/cleanup.py:1065
+#: urpm/cli/commands/build.py:1241 urpm/cli/helpers/alternatives.py:452
 #: urpm/cli/helpers/alternatives.py:596 urpm/cli/helpers/alternatives.py:975
 #: urpm/cli/helpers/alternatives.py:1074 urpm/cli/helpers/alternatives.py:1143
 msgid "Aborted"
@@ -3470,14 +3470,14 @@ msgstr[1] "Suppression de {count} paquets..."
 
 #: urpm/cli/commands/remove.py:240 urpm/cli/commands/history.py:351
 #: urpm/cli/commands/history.py:834 urpm/cli/commands/cleanup.py:343
-#: urpm/cli/commands/cleanup.py:605 urpm/cli/commands/cleanup.py:1138
+#: urpm/cli/commands/cleanup.py:605 urpm/cli/commands/cleanup.py:1139
 #: urpm/cli/commands/_install_pipeline.py:193
 msgid "  RPM database is locked by another process."
 msgstr " La base de données RPM est verrouillée par un autre processus."
 
 #: urpm/cli/commands/remove.py:241 urpm/cli/commands/history.py:352
 #: urpm/cli/commands/history.py:835 urpm/cli/commands/cleanup.py:344
-#: urpm/cli/commands/cleanup.py:606 urpm/cli/commands/cleanup.py:1139
+#: urpm/cli/commands/cleanup.py:606 urpm/cli/commands/cleanup.py:1140
 #: urpm/cli/commands/_install_pipeline.py:195
 msgid "  Waiting for lock... (Ctrl+C to cancel)"
 msgstr " En attente du déverrouillage... (Ctrl+C pour annuler)"
@@ -3485,11 +3485,11 @@ msgstr " En attente du déverrouillage... (Ctrl+C pour annuler)"
 #: urpm/cli/commands/remove.py:330 urpm/cli/commands/history.py:386
 #: urpm/cli/commands/history.py:593 urpm/cli/commands/history.py:869
 #: urpm/cli/commands/cleanup.py:376 urpm/cli/commands/cleanup.py:636
-#: urpm/cli/commands/cleanup.py:1176 urpm/cli/commands/_install_pipeline.py:237
+#: urpm/cli/commands/cleanup.py:1177 urpm/cli/commands/_install_pipeline.py:237
 msgid "done"
 msgstr "terminé"
 
-#: urpm/cli/commands/remove.py:333 urpm/cli/commands/cleanup.py:1179
+#: urpm/cli/commands/remove.py:333 urpm/cli/commands/cleanup.py:1180
 msgid "Erase failed:"
 msgstr "Échec de la suppression :"
 
@@ -3501,7 +3501,7 @@ msgstr "Utilisez --force pour ignorer les problèmes de dépendances"
 msgid "Erase interrupted"
 msgstr "Suppression interrompue"
 
-#: urpm/cli/commands/remove.py:358 urpm/cli/commands/cleanup.py:1203
+#: urpm/cli/commands/remove.py:358 urpm/cli/commands/cleanup.py:1204
 #, python-brace-format
 msgid "{count} package erased"
 msgid_plural "{count} packages erased"
@@ -8572,13 +8572,13 @@ msgstr ""
 "Rien à supprimer."
 
 #: urpm/cli/commands/cleanup.py:210 urpm/cli/commands/cleanup.py:487
-#: urpm/cli/commands/cleanup.py:1103
+#: urpm/cli/commands/cleanup.py:1104
 #, python-brace-format
 msgid "BLOCKED ({count})"
 msgstr "BLOQUÉS ({count})"
 
 #: urpm/cli/commands/cleanup.py:210 urpm/cli/commands/cleanup.py:488
-#: urpm/cli/commands/cleanup.py:1104
+#: urpm/cli/commands/cleanup.py:1105
 msgid "critical system packages:"
 msgstr "paquets système critiques :"
 
@@ -8589,17 +8589,17 @@ msgstr ""
 "inutilisable)"
 
 #: urpm/cli/commands/cleanup.py:218 urpm/cli/commands/cleanup.py:494
-#: urpm/cli/commands/cleanup.py:1108
+#: urpm/cli/commands/cleanup.py:1109
 #, python-brace-format
 msgid "WARNING ({count})"
 msgstr "ATTENTION ({count})"
 
 #: urpm/cli/commands/cleanup.py:218 urpm/cli/commands/cleanup.py:495
-#: urpm/cli/commands/cleanup.py:1109
+#: urpm/cli/commands/cleanup.py:1110
 msgid "generally useful packages:"
 msgstr "paquets généralement utiles :"
 
-#: urpm/cli/commands/cleanup.py:222 urpm/cli/commands/cleanup.py:1114
+#: urpm/cli/commands/cleanup.py:222 urpm/cli/commands/cleanup.py:1115
 msgid ""
 "\n"
 "  Remove these warned packages anyway? [y/N] "
@@ -8608,12 +8608,12 @@ msgstr ""
 " Supprimer ces paquets avertis quand même ? [o/N] "
 
 #: urpm/cli/commands/cleanup.py:227 urpm/cli/commands/cleanup.py:504
-#: urpm/cli/commands/cleanup.py:1118
+#: urpm/cli/commands/cleanup.py:1119
 msgid "  Warned packages will be kept"
 msgstr " Les paquets avertis seront conservés"
 
 #: urpm/cli/commands/cleanup.py:229 urpm/cli/commands/cleanup.py:506
-#: urpm/cli/commands/cleanup.py:1120
+#: urpm/cli/commands/cleanup.py:1121
 msgid ""
 "\n"
 "  Warned packages will be kept"
@@ -8621,7 +8621,7 @@ msgstr ""
 "\n"
 " Les paquets avertis seront conservés"
 
-#: urpm/cli/commands/cleanup.py:248 urpm/cli/commands/cleanup.py:1125
+#: urpm/cli/commands/cleanup.py:248 urpm/cli/commands/cleanup.py:1126
 msgid ""
 "\n"
 "Nothing safe to remove."
@@ -8662,7 +8662,7 @@ msgstr "{label} ({count}) :"
 msgid "Disk space to free: {size}"
 msgstr "Espace disque à libérer : {size}"
 
-#: urpm/cli/commands/cleanup.py:283 urpm/cli/commands/cleanup.py:1062
+#: urpm/cli/commands/cleanup.py:283 urpm/cli/commands/cleanup.py:1063
 msgid ""
 "\n"
 "Remove these packages? [y/N] "
@@ -8671,7 +8671,7 @@ msgstr ""
 "Supprimer ces paquets ? [o/N] "
 
 #: urpm/cli/commands/cleanup.py:322 urpm/cli/commands/cleanup.py:591
-#: urpm/cli/commands/cleanup.py:1083 urpm/cli/commands/_install_pipeline.py:171
+#: urpm/cli/commands/cleanup.py:1084 urpm/cli/commands/_install_pipeline.py:171
 msgid ""
 "\n"
 "\n"
@@ -8682,7 +8682,7 @@ msgstr ""
 "Annulation forcée !"
 
 #: urpm/cli/commands/cleanup.py:328 urpm/cli/commands/cleanup.py:597
-#: urpm/cli/commands/cleanup.py:1089 urpm/cli/commands/_install_pipeline.py:180
+#: urpm/cli/commands/cleanup.py:1090 urpm/cli/commands/_install_pipeline.py:180
 msgid ""
 "\n"
 "\n"
@@ -8855,41 +8855,44 @@ msgstr "Verrouillés : {packages}"
 
 #: urpm/cli/commands/cleanup.py:970
 msgid ""
-"These packages will be protected from upgrades and obsoletes replacement."
+"These packages will not be upgraded, nor replaced or removed by a package "
+"that obsoletes them.  Removing one by name still works."
 msgstr ""
-"Ces paquets seront protégés des mises à jour et du remplacement par des "
-"obsolètes."
+"Ces paquets ne seront pas mis à jour, ni remplacés ou supprimés par un "
+"paquet qui les rend obsolètes.  Les supprimer par leur nom reste possible."
 
-#: urpm/cli/commands/cleanup.py:992
+#: urpm/cli/commands/cleanup.py:993
 #, python-brace-format
 msgid "Not held: {packages}"
 msgstr "Pas de verrou sur : {packages}"
 
-#: urpm/cli/commands/cleanup.py:995
+#: urpm/cli/commands/cleanup.py:996
 #, python-brace-format
 msgid "Unheld: {packages}"
 msgstr "Verrou levé : {packages}"
 
-#: urpm/cli/commands/cleanup.py:997
-msgid "These packages can now be upgraded and replaced by obsoletes."
+#: urpm/cli/commands/cleanup.py:998
+msgid ""
+"These packages can now be upgraded, and a package that obsoletes them may "
+"replace or remove them."
 msgstr ""
-"Ces paquets peuvent maintenant être mis à jour et remplacés par des "
-"obsolètes."
+"Ces paquets peuvent maintenant être mis à jour, et un paquet qui les rend "
+"obsolètes peut les remplacer ou les supprimer."
 
-#: urpm/cli/commands/cleanup.py:1013
+#: urpm/cli/commands/cleanup.py:1014
 msgid "Note: the grammar changed, this is now `urpm hold remove`."
 msgstr ""
 "Note : la grammaire a changé, cela s'écrit maintenant « urpm hold remove »."
 
-#: urpm/cli/commands/cleanup.py:1030
+#: urpm/cli/commands/cleanup.py:1031
 msgid "No interrupted transactions found"
 msgstr "Aucune transaction interrompue trouvée"
 
-#: urpm/cli/commands/cleanup.py:1043
+#: urpm/cli/commands/cleanup.py:1044
 msgid "No orphan dependencies to clean"
 msgstr "Aucune dépendance orpheline à nettoyer"
 
-#: urpm/cli/commands/cleanup.py:1055
+#: urpm/cli/commands/cleanup.py:1056
 #, python-brace-format
 msgid ""
 "Found {count} orphan dependencies from {trans} interrupted transaction(s):"
@@ -8897,14 +8900,14 @@ msgstr ""
 "{count} dépendances orphelines trouvées issues de {trans} transaction(s) "
 "interrompue(s) :"
 
-#: urpm/cli/commands/cleanup.py:1145
+#: urpm/cli/commands/cleanup.py:1146
 #, python-brace-format
 msgid "Erasing {count} orphan dependency..."
 msgid_plural "Erasing {count} orphan dependencies..."
 msgstr[0] "Suppression de {count} dépendance orpheline..."
 msgstr[1] "Suppression de {count} dépendances orphelines..."
 
-#: urpm/cli/commands/cleanup.py:1186
+#: urpm/cli/commands/cleanup.py:1187
 #, python-brace-format
 msgid "Erase interrupted after {count} packages"
 msgstr "Suppression interrompue après {count} paquets"
@@ -9069,8 +9072,8 @@ msgstr "  Démarrage de l'image minimale {tag}..."
 msgid "  Exposing {path} to the container (read-only)"
 msgstr "  Exposition de {path} au conteneur (lecture seule)"
 
-#: urpm/cli/commands/build.py:531 urpm/cli/commands/build.py:1565
-#: urpm/cli/commands/build.py:2186 urpm/cli/helpers/build_chain.py:849
+#: urpm/cli/commands/build.py:531 urpm/cli/commands/build.py:1572
+#: urpm/cli/commands/build.py:2193 urpm/cli/helpers/build_chain.py:849
 #, python-brace-format
 msgid "  Container: {cid}"
 msgstr " Conteneur : {cid}"
@@ -9085,8 +9088,8 @@ msgstr "  Ajout du média {name}..."
 msgid "Failed to add media {name} ({url})"
 msgstr "Échec de l'ajout du média {name} ({url})"
 
-#: urpm/cli/commands/build.py:555 urpm/cli/commands/build.py:1672
-#: urpm/cli/commands/build.py:2189 urpm/cli/helpers/build_chain.py:506
+#: urpm/cli/commands/build.py:555 urpm/cli/commands/build.py:1679
+#: urpm/cli/commands/build.py:2196 urpm/cli/helpers/build_chain.py:506
 msgid "  Updating media..."
 msgstr "  Mise à jour des médias..."
 
@@ -9127,7 +9130,7 @@ msgstr "  Copie de {name} dans le conteneur..."
 msgid "Failed to copy BuildRequires source"
 msgstr "Échec de la copie de la source BuildRequires"
 
-#: urpm/cli/commands/build.py:607 urpm/cli/commands/build.py:1711
+#: urpm/cli/commands/build.py:607 urpm/cli/commands/build.py:1718
 #: urpm/cli/helpers/build_chain.py:688
 msgid "  Installing BuildRequires..."
 msgstr " Installation des BuildRequires..."
@@ -9164,12 +9167,12 @@ msgstr "- urpm erase {pkg} a échoué : {msg}"
 msgid "  Committing image {tag}..."
 msgstr "  Validation de l'image {tag}..."
 
-#: urpm/cli/commands/build.py:652 urpm/cli/commands/build.py:2266
+#: urpm/cli/commands/build.py:652 urpm/cli/commands/build.py:2273
 msgid "Failed to commit image"
 msgstr "Échec de la validation de l'image"
 
-#: urpm/cli/commands/build.py:654 urpm/cli/commands/build.py:1009
-#: urpm/cli/commands/build.py:1155 urpm/cli/commands/build.py:2268
+#: urpm/cli/commands/build.py:654 urpm/cli/commands/build.py:1016
+#: urpm/cli/commands/build.py:1162 urpm/cli/commands/build.py:2275
 msgid " done"
 msgstr " terminé"
 
@@ -9275,198 +9278,198 @@ msgstr ""
 msgid "  Bootstrapping TLS trust store..."
 msgstr "  Initialisation du magasin de confiance TLS..."
 
-#: urpm/cli/commands/build.py:985
+#: urpm/cli/commands/build.py:992
 #, python-brace-format
 msgid "  Warning: update-ca-trust returned {rc}: {err}"
 msgstr "  Attention : update-ca-trust a retourné {rc} : {err}"
 
-#: urpm/cli/commands/build.py:989
+#: urpm/cli/commands/build.py:996
 msgid "  Warning: update-ca-trust not found in chroot (TLS may fail)"
 msgstr ""
 "  Attention : update-ca-trust introuvable dans le chroot (TLS peut échouer)"
 
-#: urpm/cli/commands/build.py:991
+#: urpm/cli/commands/build.py:998
 msgid "  Cleaning up chroot..."
 msgstr "  Nettoyage du chroot..."
 
-#: urpm/cli/commands/build.py:996
+#: urpm/cli/commands/build.py:1003
 #, python-brace-format
 msgid "  Importing as {tag}..."
 msgstr "  Importation en tant que {tag}..."
 
-#: urpm/cli/commands/build.py:1007
+#: urpm/cli/commands/build.py:1014
 msgid "Failed to import minimal image"
 msgstr "Échec de l'importation de l'image minimale"
 
-#: urpm/cli/commands/build.py:1013
+#: urpm/cli/commands/build.py:1020
 #, python-brace-format
 msgid "Phase 1 failed: {error}"
 msgstr "Phase 1 échouée : {error}"
 
-#: urpm/cli/commands/build.py:1024
+#: urpm/cli/commands/build.py:1031
 #, python-brace-format
 msgid "Chroot kept at: {path}"
 msgstr "Chroot conservé à : {path}"
 
-#: urpm/cli/commands/build.py:1117
+#: urpm/cli/commands/build.py:1124
 #, python-brace-format
 msgid "  Compacting {db}..."
 msgstr "  Compaction de {db}..."
 
-#: urpm/cli/commands/build.py:1130
+#: urpm/cli/commands/build.py:1137
 #, python-brace-format
 msgid "  Warning: WAL flush failed on {db}: {err}"
 msgstr "  Attention : échec du flush WAL sur {db} : {err}"
 
-#: urpm/cli/commands/build.py:1158
+#: urpm/cli/commands/build.py:1165
 #, python-brace-format
 msgid "  Removed {count} cache/log entry"
 msgid_plural "  Removed {count} cache/log entries"
 msgstr[0] " {count} entrée de cache/journal supprimée"
 msgstr[1] " {count} entrées de cache/journal supprimées"
 
-#: urpm/cli/commands/build.py:1166
+#: urpm/cli/commands/build.py:1173
 msgid "  Created /var/tmp"
 msgstr " Créé /var/tmp"
 
-#: urpm/cli/commands/build.py:1180
+#: urpm/cli/commands/build.py:1187
 msgid "  Added PATH fix to /etc/bashrc"
 msgstr " Ajout de la correction PATH dans /etc/bashrc"
 
-#: urpm/cli/commands/build.py:1192
+#: urpm/cli/commands/build.py:1199
 msgid "  Created /etc/machine-id"
 msgstr " Créé /etc/machine-id"
 
-#: urpm/cli/commands/build.py:1224
+#: urpm/cli/commands/build.py:1231
 msgid "Continuing anyway."
 msgstr "On continue quand même."
 
-#: urpm/cli/commands/build.py:1228
+#: urpm/cli/commands/build.py:1235
 msgid "Build anyway? [y/N] "
 msgstr "Compiler quand même ? [o/N] "
 
-#: urpm/cli/commands/build.py:1274
+#: urpm/cli/commands/build.py:1281
 #, python-brace-format
 msgid "rpmmacros file not found: {path}"
 msgstr "Fichier rpmmacros introuvable : {path}"
 
-#: urpm/cli/commands/build.py:1308
+#: urpm/cli/commands/build.py:1315
 #, python-brace-format
 msgid "No RPMs found matching: {pattern}"
 msgstr "Aucun RPM trouvé correspondant à : {pattern}"
 
-#: urpm/cli/commands/build.py:1318
+#: urpm/cli/commands/build.py:1325
 #, python-brace-format
 msgid "Using {name} {version}"
 msgstr "Utilisation de {name} {version}"
 
-#: urpm/cli/commands/build.py:1322
+#: urpm/cli/commands/build.py:1329
 #, python-brace-format
 msgid "Image not found: {image}"
 msgstr "Image non trouvée : {image}"
 
-#: urpm/cli/commands/build.py:1323
+#: urpm/cli/commands/build.py:1330
 msgid "Create one with: urpm mkimage --release 10 --tag <tag>"
 msgstr "Créez-en une avec : urpm mkimage --release 10 --tag <tag>"
 
-#: urpm/cli/commands/build.py:1331
+#: urpm/cli/commands/build.py:1338
 #, python-brace-format
 msgid "Source not found: {source}"
 msgstr "Source non trouvée : {source}"
 
-#: urpm/cli/commands/build.py:1339
+#: urpm/cli/commands/build.py:1346
 #, python-brace-format
 msgid "Binary RPM cannot be built: {source}"
 msgstr "Impossible de compiler un RPM binaire : {source}"
 
-#: urpm/cli/commands/build.py:1340
+#: urpm/cli/commands/build.py:1347
 msgid "  Use a .src.rpm or .spec file instead"
 msgstr " Utilisez un fichier .src.rpm ou .spec à la place"
 
-#: urpm/cli/commands/build.py:1343
+#: urpm/cli/commands/build.py:1350
 #, python-brace-format
 msgid "Unsupported source type: {source}"
 msgstr "Type de source non supporté : {source}"
 
-#: urpm/cli/commands/build.py:1347
+#: urpm/cli/commands/build.py:1354
 msgid "No valid sources to build"
 msgstr "Aucune source valide à compiler"
 
-#: urpm/cli/commands/build.py:1351
+#: urpm/cli/commands/build.py:1358
 #, python-brace-format
 msgid "Building {count} package"
 msgid_plural "Building {count} packages"
 msgstr[0] "Compilation de {count} paquet"
 msgstr[1] "Compilation de {count} paquets"
 
-#: urpm/cli/commands/build.py:1354
+#: urpm/cli/commands/build.py:1361
 #, python-brace-format
 msgid "Image:  {image}"
 msgstr "Image : {image}"
 
-#: urpm/cli/commands/build.py:1357
+#: urpm/cli/commands/build.py:1364
 #, python-brace-format
 msgid "Pre-install: {count} local RPM"
 msgid_plural "Pre-install: {count} local RPMs"
 msgstr[0] "Pré-installation : {count} RPM local"
 msgstr[1] "Pré-installation : {count} RPM locaux"
 
-#: urpm/cli/commands/build.py:1361
+#: urpm/cli/commands/build.py:1368
 #, python-brace-format
 msgid "Parallel: {parallel}"
 msgstr "Parallèle : {parallel}"
 
-#: urpm/cli/commands/build.py:1363
+#: urpm/cli/commands/build.py:1370
 msgid "no swap"
 msgstr "sans swap"
 
-#: urpm/cli/commands/build.py:1364
+#: urpm/cli/commands/build.py:1371
 msgid "swap free"
 msgstr "swap libre"
 
-#: urpm/cli/commands/build.py:1367 urpm/cli/commands/build.py:1369
+#: urpm/cli/commands/build.py:1374 urpm/cli/commands/build.py:1376
 msgid "unlimited"
 msgstr "illimité"
 
 # Build cap display
-#: urpm/cli/commands/build.py:1368
+#: urpm/cli/commands/build.py:1375
 #, python-brace-format
 msgid "Build cap: {cpus} CPUs, {memory} memory"
 msgstr "Plafond build : {cpus} CPUs, {memory} mémoire"
 
-#: urpm/cli/commands/build.py:1375
+#: urpm/cli/commands/build.py:1382
 #, python-format
 msgid "Skipping %check: the packages produced are untested"
 msgstr "Section %check sautée : les paquets produits ne sont pas testés"
 
-#: urpm/cli/commands/build.py:1405
+#: urpm/cli/commands/build.py:1412
 msgid "OK"
 msgstr "OK"
 
-#: urpm/cli/commands/build.py:1405
+#: urpm/cli/commands/build.py:1412
 msgid "FAIL"
 msgstr "ÉCHEC"
 
-#: urpm/cli/commands/build.py:1438
+#: urpm/cli/commands/build.py:1445
 msgid "Build Summary"
 msgstr "Résumé de la compilation"
 
-#: urpm/cli/commands/build.py:1440
+#: urpm/cli/commands/build.py:1447
 #, python-brace-format
 msgid "Success: {count}"
 msgstr "Succès : {count}"
 
-#: urpm/cli/commands/build.py:1441
+#: urpm/cli/commands/build.py:1448
 #, python-brace-format
 msgid "Failed:  {count}"
 msgstr "Échecs : {count}"
 
-#: urpm/cli/commands/build.py:1442
+#: urpm/cli/commands/build.py:1449
 #, python-brace-format
 msgid "Output:  {path}"
 msgstr "Sortie : {path}"
 
-#: urpm/cli/commands/build.py:1445
+#: urpm/cli/commands/build.py:1452
 msgid ""
 "\n"
 "Failed packages:"
@@ -9474,130 +9477,130 @@ msgstr ""
 "\n"
 "Paquets en échec :"
 
-#: urpm/cli/commands/build.py:1588 urpm/cli/helpers/build_chain.py:479
+#: urpm/cli/commands/build.py:1595 urpm/cli/helpers/build_chain.py:479
 #, python-brace-format
 msgid "  rpmmacros: {path}"
 msgstr "  rpmmacros : {path}"
 
-#: urpm/cli/commands/build.py:1593 urpm/cli/helpers/build_chain.py:484
+#: urpm/cli/commands/build.py:1600 urpm/cli/helpers/build_chain.py:484
 #, python-brace-format
 msgid "  Sub-release tag: {tag}"
 msgstr "  Tag de sous-release : {tag}"
 
-#: urpm/cli/commands/build.py:1618
+#: urpm/cli/commands/build.py:1625
 msgid "  Copying source..."
 msgstr " Copie de la source..."
 
-#: urpm/cli/commands/build.py:1625 urpm/cli/helpers/build_chain.py:625
+#: urpm/cli/commands/build.py:1632 urpm/cli/helpers/build_chain.py:625
 msgid "  Installing SRPM..."
 msgstr " Installation du SRPM..."
 
-#: urpm/cli/commands/build.py:1651 urpm/cli/helpers/build_chain.py:658
+#: urpm/cli/commands/build.py:1658 urpm/cli/helpers/build_chain.py:658
 #, python-brace-format
 msgid "  Copying {count} source file from {path}..."
 msgid_plural "  Copying {count} source files from {path}..."
 msgstr[0] " Copie de {count} fichier source depuis {path}..."
 msgstr[1] " Copie de {count} fichiers sources depuis {path}..."
 
-#: urpm/cli/commands/build.py:1657 urpm/cli/helpers/build_chain.py:665
+#: urpm/cli/commands/build.py:1664 urpm/cli/helpers/build_chain.py:665
 msgid "  Warning: No SOURCES directory found"
 msgstr " Attention : aucun répertoire SOURCES trouvé"
 
-#: urpm/cli/commands/build.py:1675 urpm/cli/helpers/build_chain.py:510
+#: urpm/cli/commands/build.py:1682 urpm/cli/helpers/build_chain.py:510
 msgid "  Warning: media update failed, continuing..."
 msgstr "  Attention : mise à jour des médias échouée, on continue..."
 
-#: urpm/cli/commands/build.py:1676 urpm/cli/helpers/build_chain.py:511
+#: urpm/cli/commands/build.py:1683 urpm/cli/helpers/build_chain.py:511
 msgid "  Updating packages..."
 msgstr "  Mise à jour des paquets..."
 
-#: urpm/cli/commands/build.py:1679 urpm/cli/helpers/build_chain.py:515
+#: urpm/cli/commands/build.py:1686 urpm/cli/helpers/build_chain.py:515
 msgid "  Warning: package update failed, continuing..."
 msgstr "  Attention : mise à jour des paquets échouée, on continue..."
 
-#: urpm/cli/commands/build.py:1682 urpm/cli/helpers/build_chain.py:517
+#: urpm/cli/commands/build.py:1689 urpm/cli/helpers/build_chain.py:517
 msgid "  Installing rpm-build..."
 msgstr " Installation de rpm-build..."
 
-#: urpm/cli/commands/build.py:1692
+#: urpm/cli/commands/build.py:1699
 #, python-brace-format
 msgid "  Installing {count} local RPM..."
 msgid_plural "  Installing {count} local RPMs..."
 msgstr[0] " Installation de {count} RPM local..."
 msgstr[1] " Installation de {count} RPM locaux..."
 
-#: urpm/cli/commands/build.py:1782 urpm/cli/helpers/build_chain.py:715
+#: urpm/cli/commands/build.py:1789 urpm/cli/helpers/build_chain.py:715
 #, python-brace-format
 msgid "rpmbuild -br failed before %build (rc={rc}, see log)"
 msgstr "rpmbuild -br a échoué avant %build (rc={rc}, voir log)"
 
-#: urpm/cli/commands/build.py:1789 urpm/cli/helpers/build_chain.py:725
+#: urpm/cli/commands/build.py:1796 urpm/cli/helpers/build_chain.py:725
 msgid ""
 "rpmbuild reported missing BRs but .buildreqs.nosrc.rpm could not be read"
 msgstr ""
 "rpmbuild a signalé des BR manquants mais .buildreqs.nosrc.rpm n'a pas pu "
 "être lu"
 
-#: urpm/cli/commands/build.py:1808 urpm/cli/helpers/build_chain.py:735
+#: urpm/cli/commands/build.py:1815 urpm/cli/helpers/build_chain.py:735
 msgid "rpmbuild requested more BRs but emitted no installable requirements"
 msgstr ""
 "rpmbuild a demandé plus de BR mais n'a émis aucun prérequis installable"
 
-#: urpm/cli/commands/build.py:1816 urpm/cli/helpers/build_chain.py:738
+#: urpm/cli/commands/build.py:1823 urpm/cli/helpers/build_chain.py:738
 #, python-brace-format
 msgid "Getting dynamic buildrequires (round {n}), found :"
 msgstr "Récupération des buildrequires dynamiques (passe {n}), trouvé :"
 
-#: urpm/cli/commands/build.py:1834 urpm/cli/helpers/build_chain.py:751
+#: urpm/cli/commands/build.py:1841 urpm/cli/helpers/build_chain.py:751
 msgid "Dynamic BuildRequires install failed"
 msgstr "Échec de l'installation des BuildRequires dynamiques"
 
-#: urpm/cli/commands/build.py:1837 urpm/cli/helpers/build_chain.py:754
+#: urpm/cli/commands/build.py:1844 urpm/cli/helpers/build_chain.py:754
 #, python-brace-format
 msgid "Dynamic BuildRequires did not converge in {n} passes"
 msgstr "Les BuildRequires dynamiques n'ont pas convergé en {n} passes"
 
-#: urpm/cli/commands/build.py:1840 urpm/cli/helpers/build_chain.py:758
+#: urpm/cli/commands/build.py:1847 urpm/cli/helpers/build_chain.py:758
 msgid "  Building..."
 msgstr " Compilation en cours..."
 
-#: urpm/cli/commands/build.py:1867 urpm/cli/helpers/build_chain.py:785
+#: urpm/cli/commands/build.py:1874 urpm/cli/helpers/build_chain.py:785
 #, python-brace-format
 msgid "  Build log: {path}"
 msgstr " Journal de compilation : {path}"
 
-#: urpm/cli/commands/build.py:1872 urpm/cli/helpers/build_chain.py:791
+#: urpm/cli/commands/build.py:1879 urpm/cli/helpers/build_chain.py:791
 #, python-brace-format
 msgid "  Copying RPMs to {path}/"
 msgstr " Copie des RPM vers {path}/"
 
-#: urpm/cli/commands/build.py:1875 urpm/cli/helpers/build_chain.py:793
+#: urpm/cli/commands/build.py:1882 urpm/cli/helpers/build_chain.py:793
 #, python-brace-format
 msgid "  Copying SRPMs to {path}/"
 msgstr " Copie des SRPM vers {path}/"
 
-#: urpm/cli/commands/build.py:1921
+#: urpm/cli/commands/build.py:1928
 msgid "Dynamic BuildRequires cannot be satisfied:"
 msgstr "Les BuildRequires dynamiques ne peuvent pas être satisfaits :"
 
-#: urpm/cli/commands/build.py:1940 urpm/cli/commands/build.py:1987
+#: urpm/cli/commands/build.py:1947 urpm/cli/commands/build.py:1994
 msgid "want"
 msgstr "demandé"
 
-#: urpm/cli/commands/build.py:1941 urpm/cli/commands/build.py:2001
-#: urpm/cli/commands/build.py:2003
+#: urpm/cli/commands/build.py:1948 urpm/cli/commands/build.py:2008
+#: urpm/cli/commands/build.py:2010
 msgid "have"
 msgstr "présent"
 
-#: urpm/cli/commands/build.py:1947 urpm/cli/commands/build.py:2004
+#: urpm/cli/commands/build.py:1954 urpm/cli/commands/build.py:2011
 msgid "no provider in any enabled medium"
 msgstr "aucun fournisseur dans les médias activés"
 
-#: urpm/cli/commands/build.py:2094
+#: urpm/cli/commands/build.py:2101
 msgid "No container images found."
 msgstr "Aucune image de conteneur trouvée."
 
-#: urpm/cli/commands/build.py:2107
+#: urpm/cli/commands/build.py:2114
 #, python-brace-format
 msgid ""
 "\n"
@@ -9612,52 +9615,52 @@ msgstr[1] ""
 "\n"
 "{count} images"
 
-#: urpm/cli/commands/build.py:2134 urpm/cli/commands/build.py:2171
+#: urpm/cli/commands/build.py:2141 urpm/cli/commands/build.py:2178
 #, python-brace-format
 msgid "Image not found: {tag}"
 msgstr "Image non trouvée : {tag}"
 
-#: urpm/cli/commands/build.py:2139
+#: urpm/cli/commands/build.py:2146
 #, python-brace-format
 msgid "Deleted: {tag}"
 msgstr "Supprimée : {tag}"
 
-#: urpm/cli/commands/build.py:2142
+#: urpm/cli/commands/build.py:2149
 #, python-brace-format
 msgid "Failed to delete: {tag}"
 msgstr "Échec de la suppression : {tag}"
 
-#: urpm/cli/commands/build.py:2178
+#: urpm/cli/commands/build.py:2185
 #, python-brace-format
 msgid "Updating image {tag}..."
 msgstr "Mise à jour de l'image {tag}..."
 
-#: urpm/cli/commands/build.py:2193
+#: urpm/cli/commands/build.py:2200
 msgid "  Warning: media update failed"
 msgstr "  Attention : échec de la mise à jour des médias"
 
-#: urpm/cli/commands/build.py:2211
+#: urpm/cli/commands/build.py:2218
 msgid "  Upgrading packages..."
 msgstr "  Mise à jour des paquets..."
 
-#: urpm/cli/commands/build.py:2215
+#: urpm/cli/commands/build.py:2222
 #, python-brace-format
 msgid "  Warning: package update returned {code}"
 msgstr "  Attention : la mise à jour des paquets a retourné {code}"
 
-#: urpm/cli/commands/build.py:2224
+#: urpm/cli/commands/build.py:2231
 msgid "  Cleaning caches..."
 msgstr "  Nettoyage des caches..."
 
-#: urpm/cli/commands/build.py:2236
+#: urpm/cli/commands/build.py:2243
 msgid "  Compacting SQLite databases..."
 msgstr "  Compaction des bases SQLite..."
 
-#: urpm/cli/commands/build.py:2262
+#: urpm/cli/commands/build.py:2269
 msgid "  Committing (squashed)..."
 msgstr "  Validation (squashed)..."
 
-#: urpm/cli/commands/build.py:2279
+#: urpm/cli/commands/build.py:2286
 #, python-brace-format
 msgid ""
 "\n"
@@ -10883,7 +10886,7 @@ msgstr "l'URL ne nomme pas un fichier .rpm"
 msgid "download failed"
 msgstr "échec du téléchargement"
 
-#: urpm/core/transaction_queue.py:1075
+#: urpm/core/transaction_queue.py:1080
 msgid "Waiting for scriptlets to complete..."
 msgstr "Attente de la fin des scriptlets..."
 
@@ -11334,6 +11337,12 @@ msgstr "Exécutez : {cmd}"
 #: urpm/auth/privileges.py:142
 msgid "Try one of:"
 msgstr "Essayez l'une des commandes :"
+
+#~ msgid ""
+#~ "These packages will be protected from upgrades and obsoletes replacement."
+#~ msgstr ""
+#~ "Ces paquets seront protégés des mises à jour et du remplacement par des "
+#~ "obsolètes."
 
 #, python-brace-format
 #~ msgid "  Rebuild it with: {command} rmi {tag}"

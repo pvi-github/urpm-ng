@@ -967,8 +967,9 @@ def _hold_add(args, db: 'PackageDatabase') -> int:
     if added:
         print(colors.success(_("Held: {packages}").format(
             packages=', '.join(added))))
-        print(_("These packages will be protected from upgrades and "
-                "obsoletes replacement."))
+        print(_("These packages will not be upgraded, nor replaced or "
+                "removed by a package that obsoletes them.  Removing "
+                "one by name still works."))
 
     return 0 if added or already_held else 1
 
@@ -994,8 +995,8 @@ def _hold_remove(args, db: 'PackageDatabase') -> int:
     if removed:
         print(colors.success(_("Unheld: {packages}").format(
             packages=', '.join(removed))))
-        print(_("These packages can now be upgraded and replaced by "
-                "obsoletes."))
+        print(_("These packages can now be upgraded, and a package that "
+                "obsoletes them may replace or remove them."))
 
     return 0 if removed else 1
 
