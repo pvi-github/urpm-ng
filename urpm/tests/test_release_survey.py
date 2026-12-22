@@ -1,19 +1,19 @@
-"""Savoir quels serveurs portent encore une release, plutôt que l'apprendre en échouant.
+"""Knowing which servers still carry a release, rather than finding out by failing.
 
-Une machine restée en Mageia 9 était dans un entre-deux que personne ne
-pouvait lire : neuf serveurs affichés « activé », aucun dont on sache
-s'il porte encore la release, et la vérité ne sortait qu'au
-téléchargement, fichier par fichier, sans que rien ne soit retenu.  Pire,
-``link_official_mesh`` remettait au sync suivant le miroir qui venait de
-refuser, puisque le maillage repose sur la convention « tout miroir
-officiel porte tout l'arbre », convention qui cesse d'être vraie le jour
-où une release est archivée et que les miroirs la purgent un par un.
+A machine left on Mageia 9 sat in a limbo nobody could read: nine
+servers displayed as "enabled", not one of them known to still carry
+the release, and the truth only came out at download time, file by
+file, with nothing being remembered.  Worse, ``link_official_mesh``
+handed the mirror that had just refused back to the next sync, since
+the mesh rests on the convention that "every official mirror carries
+the whole tree", a convention that stops being true the day a release
+is archived and the mirrors prune it one by one.
 
-Ce qui est épinglé ici : une requête par serveur sur le ``media.cfg`` de
-la release, le verdict écrit en base et respecté par le maillage, et les
-trois états bien distingués.  Porte / ne porte plus / on ne sait pas : le
-troisième ne doit déclencher aucune écriture, sinon un miroir pris en
-plein rsync coûte un média pour de bon.
+What is pinned here: one request per server on the release's
+``media.cfg``, the verdict written to the database and honoured by the
+mesh, and the three states kept apart.  Carries / no longer carries /
+we do not know: the third must trigger no write at all, or a mirror
+caught mid-rsync costs a medium for good.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ ARCHIVE_HOST = "distrib-coffee.ipsl.jussieu.fr"
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Un parc réduit à ce que le sondage lit
+#  A field cut down to what the survey reads
 # ──────────────────────────────────────────────────────────────────────
 
 def _media(**over):
@@ -58,7 +58,7 @@ def _server(sid, host, **over):
 
 
 class _DB:
-    """Les serveurs, les médias, leurs liens, et les absences."""
+    """The servers, the media, their links, and the absences."""
 
     def __init__(self, servers=(), media=(), links=(), absences=()):
         self.servers = [dict(s) for s in servers]
@@ -132,20 +132,20 @@ class _DB:
 
 
 def _answers(table, default=404):
-    """Un sondeur qui répond d'après une table ``hôte -> code``."""
+    """A prober answering from a ``host -> code`` table."""
     def status(url, timeout=10):
         return table.get(urlparse(url).hostname, default)
     return status
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Les trois états, et ce que chacun autorise
+#  The three states, and what each one allows
 # ──────────────────────────────────────────────────────────────────────
 
 class TestWhatOneAnswerMeans:
 
     def test_a_refusal_sets_the_server_aside(self):
-        """Le cas du rapport : le miroir a purgé la release."""
+        """The reported case: the mirror pruned the release."""
         db = _DB([_server(1, MUNI), _server(2, GARR)],
                  links=[(1, 7), (2, 7)])
 
@@ -159,11 +159,11 @@ class TestWhatOneAnswerMeans:
 
     @pytest.mark.parametrize("code", [None, 500, 503])
     def test_not_answering_changes_nothing(self, code):
-        """Ne pas savoir n'est pas savoir que non.
+        """Not knowing is not knowing that it is not.
 
-        Un délai, un DNS ou un 500 sont le problème de l'hôte, pas une
-        information sur l'arbre : le serveur garde ses liens et sera
-        redemandé.
+        A timeout, a DNS failure or a 500 are the host's problem, not
+        information about the tree: the server keeps its links and will
+        be asked again.
         """
         db = _DB([_server(1, MUNI)], links=[(1, 7)])
 
@@ -175,10 +175,10 @@ class TestWhatOneAnswerMeans:
         assert db.absences == {}
 
     def test_a_server_that_answers_again_is_taken_back(self):
-        """La décision est réversible, sinon un rsync coûte un miroir.
+        """The decision is reversible, or an rsync costs a mirror.
 
-        Le serveur mis de côté reste en base et reste interrogé : c'est
-        le seul chemin de retour qu'il ait.
+        The server set aside stays in the database and stays asked:
+        that is the only way back it has.
         """
         db = _DB([_server(1, MUNI)], absences=[(1, '9', 'x86_64')])
 
@@ -190,7 +190,7 @@ class TestWhatOneAnswerMeans:
         assert db.links == [(1, 7)]
 
     def test_a_redirect_is_an_answer(self):
-        """Un miroir qui redirige sert la release."""
+        """A mirror that redirects serves the release."""
         db = _DB([_server(1, MUNI)], links=[(1, 7)])
 
         survey = survey_release(db, '9', 'x86_64',
@@ -217,13 +217,13 @@ class TestWhoGetsAsked:
                          "/media/media_info/media.cfg"]
 
     @pytest.mark.parametrize("server", [
-        _server(1, 'disque', protocol='file', base_path='/mnt/dvd'),
-        _server(1, 'dépôt tiers', is_official=0),
+        _server(1, 'disc', protocol='file', base_path='/mnt/dvd'),
+        _server(1, 'third-party repo', is_official=0),
     ])
     def test_only_official_http_servers_are_asked(self, server):
-        """Un pressage sert un sous-ensemble par construction, et d'un
-        dépôt tiers nous ne connaissons pas l'arbre : sonder l'un ou
-        l'autre à cette adresse ne voudrait rien dire."""
+        """A pressing serves a subset by construction, and of a
+        third-party repository we know nothing of the tree: probing
+        either at that address would mean nothing."""
         db = _DB([server], links=[(1, 7)])
 
         survey = survey_release(db, '9', 'x86_64',
@@ -242,10 +242,10 @@ class TestWhoGetsAsked:
         assert db.links == [(1, 7)]
 
     def test_another_release_is_not_concerned(self):
-        """Un serveur peut avoir purgé la 9 et servir la 10.
+        """A server may have pruned 9 and still serve 10.
 
-        Et une architecture et pas l'autre : klid.dk porte le x86_64 de
-        la 9 et plus son i586.
+        And one architecture and not the other: klid.dk carries 9's
+        x86_64 and no longer its i586.
         """
         db = _DB([_server(1, MUNI)],
                  media=[_media(), _media(id=8, name='Core 10',
@@ -258,7 +258,7 @@ class TestWhoGetsAsked:
         assert db.links == [(1, 8)]
 
     def test_every_medium_of_the_release_is_unlinked_at_once(self):
-        """La release entière bascule, pas le média qui a échoué."""
+        """The whole release moves, not the medium that failed."""
         db = _DB([_server(1, MUNI)],
                  media=[_media(), _media(id=8, name='Core Updates',
                                relative_path='9/x86_64/media/core/updates')],
@@ -272,7 +272,7 @@ class TestWhoGetsAsked:
 class TestTheQuestionIsAskedOnce:
 
     def test_a_second_medium_of_the_release_reuses_the_answer(self):
-        """``media update`` synchronise quatre médias à la fois."""
+        """``media update`` syncs four media at a time."""
         count = []
         db = _DB([_server(1, MUNI)], links=[(1, 7)])
 
@@ -286,7 +286,7 @@ class TestTheQuestionIsAskedOnce:
         assert len(count) == 1
 
     def test_the_operator_can_ask_again(self):
-        """``urpm server test`` redemande, c'est son intérêt."""
+        """``urpm server test`` asks again, that is its whole point."""
         count = []
         db = _DB([_server(1, MUNI)], links=[(1, 7)])
 
@@ -300,11 +300,11 @@ class TestTheQuestionIsAskedOnce:
         assert len(count) == 2
 
     def test_the_memory_expires(self, monkeypatch):
-        """``urpmd`` est un seul processus qui synchronise des semaines.
+        """``urpmd`` is one process syncing for weeks on end.
 
-        Sans péremption, la première réponse qu'il obtient serait la
-        dernière : un miroir qui purge la release plus tard, ou qui
-        revient plus tard, ne serait plus jamais remarqué.
+        Without expiry, the first answer it gets would be the last: a
+        mirror pruning the release later, or coming back later, would
+        never be noticed again.
         """
         monkeypatch.setattr(archive_mod, 'SURVEY_MEMORY_SECONDS', 0)
         count = []
@@ -338,16 +338,16 @@ class TestTheQuestionIsAskedOnce:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Ce que le sondage autorise à faire ensuite
+#  What the survey allows doing next
 # ──────────────────────────────────────────────────────────────────────
 
 class TestRelocationActsOnTheSurvey:
 
     def test_a_release_everyone_still_serves_relocates_nothing(self):
-        """Un paquet absent partout est un paquet absent.
+        """A package missing everywhere is a missing package.
 
-        Avant, ce symptôme ajoutait des serveurs d'archive à un média
-        qui n'avait rien à y lire.
+        Before, that symptom added archive servers to a medium with
+        nothing to read there.
         """
         asked = []
         db = _DB([_server(1, MUNI), _server(2, GARR)], links=[(1, 7), (2, 7)])
@@ -361,7 +361,7 @@ class TestRelocationActsOnTheSurvey:
         assert db.absences == {}
 
     def test_a_pool_partly_purged_is_pruned_and_said_so(self):
-        """Il reste quelqu'un : la release n'a pas bougé, le parc si."""
+        """Somebody is left: the release has not moved, the field has."""
         asked = []
         db = _DB([_server(1, MUNI), _server(2, GARR)], links=[(1, 7), (2, 7)])
 
@@ -372,7 +372,7 @@ class TestRelocationActsOnTheSurvey:
         assert moved.kind == RELOCATION_PRUNED
         assert moved.dropped == [MUNI]
         assert moved.servers == [GARR]
-        assert asked == [], "l'API ne sait rien de plus que ce qu'on a mesuré"
+        assert asked == [], "the API knows nothing beyond what we measured"
 
     def test_the_api_is_only_asked_once_nobody_serves(self):
         db = _DB([_server(1, MUNI)], links=[(1, 7)])
@@ -385,10 +385,10 @@ class TestRelocationActsOnTheSurvey:
         assert moved.dropped == [MUNI]
 
     def test_an_archive_that_lacks_this_arch_is_not_linked(self):
-        """Les deux archives portent le x86_64 de la 9, une seule son i586.
+        """Both archives carry 9's x86_64, only one its i586.
 
-        Une racine d'archive est une donnée, mais ce qu'elle porte n'en
-        est pas une : ça se demande.
+        An archive root is a given, but what it carries is not: that
+        has to be asked.
         """
         db = _DB([_server(1, MUNI, base_path='/mageia/distrib')],
                  media=[_media(id=9, architecture='i586',
@@ -417,12 +417,12 @@ class TestRelocationActsOnTheSurvey:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Le verdict tient contre le maillage, en base réelle
+#  The verdict holds against the mesh, on a real database
 # ──────────────────────────────────────────────────────────────────────
 
 @pytest.fixture
 def real_db():
-    """Une vraie base SQLite : le maillage est du SQL, il se teste tel quel."""
+    """A real SQLite database: the mesh is SQL, it is tested as such."""
     with tempfile.TemporaryDirectory(prefix="release_survey_") as tmp:
         db = PackageDatabase(db_path=Path(tmp) / "packages.db")
         try:
@@ -448,11 +448,11 @@ def _real_server(db, host):
 class TestTheMeshRespectsTheVerdict:
 
     def test_a_server_set_aside_is_not_re_linked(self, real_db):
-        """Le maillage relie tout serveur officiel à tout média officiel.
+        """The mesh links every official server to every official medium.
 
-        C'est la convention Mageia, et elle est fausse pour une release
-        archivée : sans cette exception, le sync suivant remettait
-        devant chaque téléchargement le miroir qui venait de refuser.
+        That is the Mageia convention, and it is wrong for an archived
+        release: without this exception, the next sync put the mirror
+        that had just refused in front of every download again.
         """
         media_id = _real_medium(real_db, 'Core Release',
                                 '9/x86_64/media/core/release')
@@ -464,10 +464,10 @@ class TestTheMeshRespectsTheVerdict:
 
         linked = {s['host'] for s in real_db.get_servers_for_media(media_id)}
         assert linked == {GARR}
-        assert alive  # le maillage a bien fait son travail pour l'autre
+        assert alive  # the mesh did do its job for the other one
 
     def test_the_verdict_is_per_release_and_arch(self, real_db):
-        """Un miroir qui a purgé le i586 de la 9 garde le reste."""
+        """A mirror that pruned 9's i586 keeps the rest."""
         nine_64 = _real_medium(real_db, 'Core 9', '9/x86_64/media/core/release')
         nine_32 = _real_medium(real_db, 'Core 9 i586',
                                '9/i586/media/core/release', arch='i586')
@@ -515,7 +515,7 @@ class TestTheVerdictIsReadable:
         assert rows[0]['enabled'] == 1
 
     def test_recording_it_again_refreshes_the_date(self, real_db):
-        """Ce qui dit à un lecteur l'âge du verdict."""
+        """What tells a reader how old the verdict is."""
         server = _real_server(real_db, MUNI)
         real_db.record_release_absent(server, '9', 'x86_64', 404)
         first = real_db.list_release_absences()[0]['checked_at']
@@ -537,8 +537,8 @@ class TestTheVerdictIsReadable:
 
     def test_the_listing_says_the_server_serves_nothing_here(self, real_db,
                                                              capsys):
-        """« Activé » pour un hôte qui ne porte plus rien, c'est le
-        reproche d'origine : la table le disait disponible."""
+        """"Enabled" for a host that carries nothing any more is the
+        original complaint: the table called it available."""
         from urpm.cli.commands.server import cmd_server_list
 
         server = _real_server(real_db, MUNI)
@@ -556,7 +556,7 @@ class TestTheVerdictIsReadable:
 class TestTheProcessMemoryIsNotTheVerdict:
 
     def test_forgetting_the_surveys_does_not_forget_the_absences(self):
-        """Le cache est une économie de requêtes, pas un état."""
+        """The cache saves requests, it is not a state."""
         db = _DB([_server(1, MUNI)], links=[(1, 7)])
         survey_release(db, '9', 'x86_64', status=_answers({MUNI: 404}))
 

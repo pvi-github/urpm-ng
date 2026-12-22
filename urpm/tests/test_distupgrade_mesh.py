@@ -1,9 +1,9 @@
 """Tests du mesh §2 de SPEC_DISTUPGRADE.
 
-Vérifie que les commandes write refusent quand ``distupgrade.state``
-(SQLite) est présent ou quand un lock live est tenu par un vrai
-distupgrade, et que l'échappatoire install/erase ponctuelle est
-autorisée avec warning.
+Checks that the write commands refuse when ``distupgrade.state``
+(SQLite) is present or when a live lock is held by a real distupgrade,
+and that the one-off install/erase escape hatch is allowed with a
+warning.
 """
 
 from __future__ import annotations

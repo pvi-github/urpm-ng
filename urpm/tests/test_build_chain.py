@@ -87,15 +87,14 @@ class TestAddProducedMediaIfMissing:
         assert '--allow-unsigned' in add
 
     def test_the_release_is_decided_here_and_not_in_the_container(self):
-        """Le seau du média local se décide sur l'hôte.
+        """The local medium's bucket is decided on the host.
 
-        Son URL ne porte pas de release, donc l'urpm de l'image nomme
-        la sienne, et sur une cauldron il nomme le *numéro* : un média
-        tagué ``11`` parmi des médias ``cauldron`` rend la
-        configuration ambiguë et plus rien ne se résout.  Décider ici
-        marche aussi avec l'urpm déjà présent dans l'image, quel que
-        soit son âge, là où une correction dans l'image devrait
-        d'abord être publiée.
+        Its URL carries no release, so the image's urpm names its own,
+        and on a cauldron it names the *number*: a medium tagged ``11``
+        among ``cauldron`` media makes the configuration ambiguous and
+        nothing resolves any more.  Deciding here also works with the
+        urpm already present in the image, whatever its age, where a
+        fix inside the image would have to be published first.
         """
         c = MagicMock()
         c.exec.return_value = _proc(0, "11 0.0.5 cauldron\n")

@@ -1,14 +1,15 @@
-"""Les cinq chemins qui suppriment doivent dire la même vérité.
+"""The five paths that remove must tell the same truth.
 
-``remove`` a été corrigé le premier : le décompte vient des verdicts
-relus dans la base rpm, les paquets restés en place sont nommés sur
-stderr, la sortie passe à 2.  Mais ``autoremove``, ses deux variantes,
-``cleandeps``, ``undo`` et ``rollback`` gardaient le défaut d'origine :
-le compte des noms passés à l'enfant, et un ``return 0`` inconditionnel.
+``remove`` was fixed first: the count comes from the verdicts read back
+from the rpm database, the packages left in place are named on stderr,
+the exit code becomes 2.  But ``autoremove``, both its variants,
+``cleandeps``, ``undo`` and ``rollback`` kept the original defect: the
+count of the names handed to the child, and an unconditional
+``return 0``.
 
-Ils partagent désormais ``urpm.cli.helpers.outcome_report``.  Ce qui est
-vérifié ici, c'est la formulation commune et, par lecture du source, que
-chaque chemin relaie bien le code de sortie plutôt qu'un zéro en dur.
+They now share ``urpm.cli.helpers.outcome_report``.  What is checked
+here is the common wording and, by reading the source, that every path
+does relay the exit code rather than a hardcoded zero.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from urpm.core.operations import ActionOutcomes
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
-#: Tout module qui annonce le résultat d'une suppression.
+#: Every module that announces the result of a removal.
 REMOVAL_PATHS = (
     "urpm/cli/commands/remove.py",
     "urpm/cli/commands/cleanup.py",
@@ -31,9 +32,9 @@ REMOVAL_PATHS = (
 )
 
 
-class TestLaPhraseCommune:
+class TestTheCommonSentence:
 
-    def test_rien_à_signaler_ne_dit_rien_et_sort_à_zéro(self, capsys):
+    def test_nothing_to_report_says_nothing_and_exits_zero(self, capsys):
         outcomes = ActionOutcomes(
             done=(("a-1-1.x86_64", "remove"),), judged=True)
 
@@ -41,8 +42,7 @@ class TestLaPhraseCommune:
         captured = capsys.readouterr()
         assert captured.out == "" and captured.err == ""
 
-    def test_un_paquet_resté_en_place_est_nommé_avec_sa_raison(self,
-                                                               capsys):
+    def test_a_package_left_in_place_is_named_with_its_reason(self, capsys):
         outcomes = ActionOutcomes(
             failed=(("a-1-1.x86_64", "remove", "preun"),), judged=True)
 
@@ -50,21 +50,21 @@ class TestLaPhraseCommune:
         err = capsys.readouterr().err
         assert "a-1-1.x86_64" in err and "preun" in err
 
-    def test_sans_raison_le_paquet_est_nommé_quand_même(self, capsys):
+    def test_without_a_reason_the_package_is_still_named(self, capsys):
         outcomes = ActionOutcomes(
             skipped=(("a-1-1.x86_64", "remove", ""),), judged=True)
 
         assert report_dropped(outcomes) == 2
         assert "a-1-1.x86_64" in capsys.readouterr().err
 
-    def test_le_décompte_vient_des_verdicts(self):
+    def test_the_count_comes_from_the_verdicts(self):
         outcomes = ActionOutcomes(
             done=(("a-1-1.x86_64", "remove"),), judged=True)
 
         assert erased_count(outcomes, fallback=99) == 1
 
-    def test_sans_verdict_le_repli_s_applique(self):
-        """Un ``--test``, ou un fils qui n'a rien tenté."""
+    def test_without_a_verdict_the_fallback_applies(self):
+        """A ``--test``, or a child that tried nothing at all."""
         assert erased_count(ActionOutcomes(), fallback=3) == 3
 
 
@@ -72,11 +72,11 @@ def _module(path: str) -> ast.Module:
     return ast.parse((REPO / path).read_text(encoding="utf-8"))
 
 
-class TestChaqueCheminRelaieLeCode:
-    """Un ``return 0`` en dur est précisément ce qu'on corrige."""
+class TestEveryPathRelaysTheCode:
+    """A hardcoded ``return 0`` is precisely what is being fixed."""
 
     @pytest.mark.parametrize("path", REMOVAL_PATHS)
-    def test_le_résultat_est_retenu_puis_retourné(self, path):
+    def test_the_result_is_held_then_returned(self, path):
         tree = _module(path)
         held = {
             target.id
@@ -87,7 +87,7 @@ class TestChaqueCheminRelaieLeCode:
             for target in node.targets
             if isinstance(target, ast.Name)
         }
-        assert held, f"{path} appelle report_dropped sans garder la réponse"
+        assert held, f"{path} calls report_dropped without keeping the answer"
 
         returned = {
             node.value.id for node in ast.walk(tree)
@@ -95,13 +95,13 @@ class TestChaqueCheminRelaieLeCode:
             and isinstance(node.value, ast.Name)
         }
         assert held & returned, (
-            f"{path} garde le code de sortie et ne le retourne jamais")
+            f"{path} keeps the exit code and never returns it")
 
     @pytest.mark.parametrize("path", REMOVAL_PATHS)
-    def test_le_décompte_ne_vient_plus_du_fils_seul(self, path):
-        """``operations[0].count`` ne doit subsister qu'en repli.
+    def test_the_count_no_longer_comes_from_the_child_alone(self, path):
+        """``operations[0].count`` may only survive as a fallback.
 
-        C'est-à-dire comme argument de ``erased_count``, jamais seul.
+        That is, as an argument to ``erased_count``, never on its own.
         """
         source = (REPO / path).read_text(encoding="utf-8")
         tree = ast.parse(source)
@@ -110,4 +110,4 @@ class TestChaqueCheminRelaieLeCode:
             if isinstance(node, ast.Call)
             and getattr(node.func, "id", "").endswith("erased_count")
         )
-        assert fallbacks >= 1, f"{path} n'utilise pas le décompte partagé"
+        assert fallbacks >= 1, f"{path} does not use the shared count"

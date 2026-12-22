@@ -1,29 +1,28 @@
-"""Toute ligne ``urpm`` fabriquée pour un conteneur doit être acceptée.
+"""Every ``urpm`` line built for a container must be accepted.
 
-Deux commandes inventées ont vécu des mois dans le dépôt, chacune
-échouant à chaque exécution sans que rien ne le dise.
+Two invented commands lived in the repository for months, each failing
+on every run with nothing saying so.
 
-``urpm q --qf '%{V}-%{R}' urpm-ng-core``, pour demander à une image
-quelle version de urpm-ng-core ses médias offrent : ``q`` est l'alias
-de ``search``, qui n'a pas de ``--qf``.  Sortie en 2, réponse lue comme
-« aucun média ne le fournit », et une image dont le média portait le
-paquet s'est vu répondre qu'il n'y avait rien à installer.
+``urpm q --qf '%{V}-%{R}' urpm-ng-core``, to ask an image which version
+of urpm-ng-core its media offer: ``q`` is the alias of ``search``,
+which has no ``--qf``.  Exit code 2, the answer read as "no medium
+provides it", and an image whose medium did carry the package was told
+there was nothing to install.
 
-``urpm media add --custom <nom> <nom> file://…``, pour déclarer le
-média local où une chaîne de builds dépose ses paquets : ``media add``
-prend un seul argument positionnel, l'URL.  Trois pour un, argparse
-répond « unrecognized arguments » et sort avant d'agir, donc le média
-n'existait jamais et un paquet construit à l'étape N restait invisible
-à l'étape N+1.
+``urpm media add --custom <name> <name> file://...``, to declare the
+local medium a build chain drops its packages into: ``media add`` takes
+a single positional argument, the URL.  Three for one, argparse answers
+"unrecognized arguments" and exits before acting, so the medium never
+existed and a package built at step N stayed invisible at step N+1.
 
-Les deux se voient en une ligne de test : faire passer chaque argv par
-le vrai analyseur d'arguments.  C'est ce que fait ce fichier, sur
-toutes les lignes que le dépôt fabrique, trouvées dans les sources
-plutôt qu'énumérées à la main, pour que la prochaine n'y échappe pas.
+Both show up in one line of test: put every argv through the real
+argument parser.  That is what this file does, over every line the
+repository builds, found in the sources rather than listed by hand, so
+the next one does not escape it.
 
-Il vérifie aussi qu'une commande lancée sans personne au clavier reçoit
-son drapeau non interactif quand elle en a un, puisque la nôtre, celle
-du média local, ne le passait pas non plus.
+It also checks that a command launched with nobody at the keyboard is
+given its non-interactive flag when it has one, since ours, the one for
+the local medium, did not pass it either.
 """
 
 from __future__ import annotations
@@ -38,23 +37,23 @@ import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
-#: Ce qui exécute une ligne de commande dans un conteneur.  Les deux
-#: méthodes de :class:`~urpm.core.container.Container`, l'une rendant la
-#: sortie, l'autre la laissant filer à l'écran.
+#: What runs a command line in a container.  Both methods of
+#: :class:`~urpm.core.container.Container`, one returning the output,
+#: the other letting it through to the screen.
 RUNNERS = ("exec", "exec_stream")
 
-#: Remplace un argument que la source calcule.  Les noms de médias, les
-#: chemins et les paquets en sont, et leur valeur ne change rien à ce
-#: que l'analyseur accepte.
+#: Stands in for an argument the source computes.  Media names, paths
+#: and packages are such, and their value changes nothing in what the
+#: parser accepts.
 PLACEHOLDER = "PLACEHOLDER"
 
 
 def _container_argvs() -> List[Tuple[str, List[Optional[str]]]]:
-    """Toutes les lignes ``urpm`` remises à un conteneur.
+    """Every ``urpm`` line handed to a container.
 
-    Cherchées dans l'arbre des sources : une liste énumérée à la main
-    laisserait passer la prochaine, qui est précisément le cas que ce
-    fichier existe pour attraper.
+    Looked for in the source tree: a list written by hand would let the
+    next one through, which is precisely the case this file exists to
+    catch.
     """
     found = []
     for path in sorted((REPO / "urpm").rglob("*.py")):
@@ -172,18 +171,18 @@ def test_a_command_with_a_non_interactive_switch_is_given_it(case) -> None:
 
 
 class TestOurLinesStayInOrderWithOurChildrens:
-    """Un journal lu avec ``| tee`` racontait l'histoire à l'envers.
+    """A log read through ``| tee`` told the story backwards.
 
-    Python tamponne par blocs une sortie redirigée, là où un conteneur
-    ou un scriptlet rpm écrit sur le même descripteur directement.  Tout
-    ce qu'urpm disait atterrissait donc d'un bloc à la fin du fichier,
-    après des sorties survenues bien plus tard : dans le journal d'une
-    fabrication d'image, les deux phases et leurs avertissements
-    arrivaient après les 1265 lignes du conteneur qu'elles annonçaient.
+    Python block-buffers a redirected output, where a container or an
+    rpm scriptlet writes to the same descriptor directly.  Everything
+    urpm said therefore landed in one block at the end of the file,
+    after output that had happened much later: in an image build log,
+    the two phases and their warnings arrived after the 1265 container
+    lines they were announcing.
     """
 
     def test_a_redirected_stdout_is_line_buffered(self, tmp_path):
-        """Mesuré de bout en bout : un enfant au milieu reste au milieu."""
+        """Measured end to end: a child in the middle stays in the middle."""
         import subprocess
         import sys
 
@@ -204,12 +203,11 @@ class TestOurLinesStayInOrderWithOurChildrens:
             "ours: before", "childs: between", "ours: after"]
 
     def test_the_cli_asks_for_it_before_it_says_anything(self):
-        """Épinglé sur le code : après le premier ``print`` c'est trop tard.
+        """Pinned on the code: after the first ``print`` it is too late.
 
-        Et gardé dans un ``try``, parce qu'une sortie standard
-        remplacée, ce que fait la suite de tests, n'a pas toujours de
-        ``reconfigure`` et qu'aucune commande ne vaut d'échouer pour
-        ça.
+        And kept inside a ``try``, because a replaced standard output,
+        which the test suite does, does not always have a
+        ``reconfigure``, and no command is worth failing over that.
         """
         import ast
         import pathlib

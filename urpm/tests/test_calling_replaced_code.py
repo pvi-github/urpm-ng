@@ -1,34 +1,34 @@
-"""Du code neuf qui appelle des objets plus vieux que lui.
+"""New code calling objects older than itself.
 
-Une mise à jour d'urpm-ng par urpm-ng remplace ses propres fichiers
-pendant la transaction.  À partir du commit le processus porte deux
-générations : les modules déjà importés sont les anciens, en mémoire,
-et ceux importés ensuite sont lus sur le disque neuf.  Les objets
-gardent leur ancienne classe, le code qui les appelle est neuf.
+An upgrade of urpm-ng by urpm-ng replaces its own files during the
+transaction.  From the commit onwards the process carries two
+generations: the modules already imported are the old ones, in memory,
+and those imported afterwards are read from the new disk.  The objects
+keep their old class, the code calling them is new.
 
-C'est ainsi qu'une transaction validée et enregistrée a fini sur ::
+That is how a committed and recorded transaction ended on ::
 
     PackageOperations.hooks_triggered_by() takes 2 positional
     arguments but 3 were given
 
-parce que l'appelant neuf passait un argument que la classe de 0.9.13
-n'avait pas encore.  Rien dans l'ancienne version ne pouvait l'éviter :
-c'est la nouvelle qui écrit l'appel, donc c'est elle qui doit s'adapter.
+because the new caller passed an argument the 0.9.13 class did not have
+yet.  Nothing in the old version could have avoided it: the new one
+writes the call, so the new one has to adapt.
 
-Ce fichier épingle les deux moitiés de la correction.  L'adaptation,
-qui n'offre que des mots-clés et dit lesquels elle a retirés.  Et la
-dégradation, parce qu'une règle qui se restreint par commande ne peut
-pas être évaluée honnêtement quand la commande est inconnue : elle est
-alors rapportée et non exécutée.
+This file pins both halves of the fix.  The adaptation, which only
+offers keywords and says which ones it dropped.  And the demotion,
+because a rule that restricts itself by command cannot be evaluated
+honestly when the command is unknown: it is then reported rather than
+run.
 
-La signature de 0.9.13 est reproduite telle quelle, à un seul
-paramètre, pour que le cas réel soit joué et pas raconté.  Et la
-dernière classe du fichier ne la reproduit même pas : elle sort
-l'arbre 0.9.13 de l'historique, l'écrase par l'arbre courant comme le
-fait rpm, et appelle pour de bon dans un interpréteur à part.  C'est
-elle qui a trouvé les trois défauts que la simple adaptation des
-arguments ne couvrait pas, tous de la même famille : du code neuf qui
-lit un nom neuf dans un *module* resté ancien.
+The 0.9.13 signature is reproduced as it was, with one parameter, so
+the real case is played and not told.  And the last class of the file
+does not even reproduce it: it takes the 0.9.13 tree out of the
+history, overwrites it with the current tree the way rpm does, and
+really calls into it from a separate interpreter.  That class is what
+found the three defects the mere argument adaptation did not cover, all
+of the same family: new code reading a new name in a *module* that
+stayed old.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Les deux faux objets : une classe d'avant, une classe d'aujourd'hui
+#  The two fake objects: a class from before, a class from today
 # ──────────────────────────────────────────────────────────────────────
 
 def _rule(identifier="declared-restarts", action=Action.REPORT,
@@ -68,9 +68,9 @@ def _triggered(hook=None, subjects=("urpm-dbus",)):
 
 
 class OpsOf0913:
-    """``PackageOperations`` telle qu'elle était en 0.9.13.
+    """``PackageOperations`` as it stood in 0.9.13.
 
-    Un seul paramètre, exactement comme
+    One parameter only, exactly as in
     ``git show 0.9.13:urpm/core/operations.py``.
     """
 
@@ -90,7 +90,7 @@ class OpsOf0913:
 
 
 class OpsOfToday:
-    """La même, avec les deux paramètres ajoutés depuis."""
+    """The same one, with the two parameters added since."""
 
     def __init__(self, triggered=None):
         self._triggered = list(triggered or [_triggered()])
@@ -119,7 +119,7 @@ class _Db:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  L'adaptation
+#  The adaptation
 # ──────────────────────────────────────────────────────────────────────
 
 class TestCallWithKnownArguments:
@@ -160,11 +160,11 @@ class TestCallWithKnownArguments:
 
     def test_an_unreadable_signature_is_offered_everything(self,
                                                            monkeypatch):
-        """Un appelable dont la signature ne se lit pas répond pour lui.
+        """A callable whose signature will not read answers for itself.
 
-        Certaines fonctions C n'ont pas de signature introspectable.
-        Retirer tous les mots-clés dans ce cas transformerait une
-        incompatibilité supposée en appel appauvri à coup sûr.
+        Some C functions have no introspectable signature.  Dropping
+        every keyword in that case would turn a supposed incompatibility
+        into a certainly impoverished call.
         """
         def refuse(_func):
             raise ValueError("no signature")
@@ -179,11 +179,11 @@ class TestCallWithKnownArguments:
         assert ops.asked_with == [(7, "install", "")]
 
     def test_a_positional_argument_is_never_dropped(self):
-        """Le contrat, c'est le positionnel.
+        """The contract is the positional part.
 
-        Tronquer la liste changerait quelle valeur arrive dans quel
-        paramètre, donc l'incompatibilité remonte au lieu d'être
-        maquillée.
+        Truncating the list would change which value lands in which
+        parameter, so the incompatibility surfaces instead of being
+        papered over.
         """
         with pytest.raises(TypeError):
             call_with_known_arguments(OpsOf0913().hooks_triggered_by, 7, 8)
@@ -215,7 +215,7 @@ class TestCodeFingerprint:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  La dégradation
+#  The demotion
 # ──────────────────────────────────────────────────────────────────────
 
 class TestReportedInsteadOfActed:
@@ -244,22 +244,22 @@ class TestReportedInsteadOfActed:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Le cas réel, bout en bout
+#  The real case, end to end
 # ──────────────────────────────────────────────────────────────────────
 
 class TestTheTailSurvivesAnOlderObject:
 
     def test_the_rules_are_applied_instead_of_raising(self, capsys):
-        """Le défaut, en un test.
+        """The defect, in one test.
 
-        Avant, cet appel levait ``TypeError`` et la queue post-commit
-        sautait, dont le marquage des dépendances.
+        Before, this call raised ``TypeError`` and the post-commit tail
+        was skipped, dependency marking included.
         """
         ops = OpsOf0913()
 
         hook_report.run_post_operation_hooks(ops, 42, "install")
 
-        # Deux fois : les règles immédiates, puis les différées.
+        # Twice: the immediate rules, then the deferred ones.
         assert ops.asked_with == [42, 42]
         assert ops.acted_on is not None
         assert "urpm-dbus" in capsys.readouterr().out
@@ -280,7 +280,7 @@ class TestTheTailSurvivesAnOlderObject:
         assert "sync-urpmi-config" in out
 
     def test_nothing_is_said_when_nothing_was_lost(self, capsys):
-        """Une seule règle non restreinte : rien à expliquer."""
+        """A single unrestricted rule: nothing to explain."""
         ops = OpsOf0913([_triggered(_rule(action=Action.RESTART_SERVICE))])
 
         hook_report.run_post_operation_hooks(ops, 42, "install")
@@ -309,11 +309,11 @@ class TestTheTailSurvivesAnOlderObject:
 class TestDeferringNeedsTheMoment:
 
     def test_an_object_that_knows_no_moment_defers_nothing(self, caplog):
-        """Ici un mot-clé retiré change le *sens* de la réponse.
+        """Here a dropped keyword changes the *meaning* of the answer.
 
-        Sans ``moment``, ce qui revient est la liste des règles
-        immédiates, déjà exécutées quelques lignes plus haut.  Les
-        différer les exécuterait toutes une seconde fois.
+        Without ``moment``, what comes back is the list of immediate
+        rules, already run a few lines above.  Deferring them would run
+        every one of them a second time.
         """
         ops = OpsOf0913()
 
@@ -332,19 +332,19 @@ class TestDeferringNeedsTheMoment:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Les gardes mécaniques
+#  The mechanical guards
 # ──────────────────────────────────────────────────────────────────────
 
-#: Les méthodes que la queue post-commit appelle sur un objet construit
-#: avant elle.  Toute nouvelle entrée ici doit passer par
+#: The methods the post-commit tail calls on an object built before
+#: it.  Any new entry here must go through
 #: :mod:`urpm.core.mixed_code`.
 POST_COMMIT_METHODS = {
     "hooks_triggered_by", "run_hooks", "packages_behind_hooks",
 }
 
-#: Les fichiers qui appellent ces méthodes.  Un appel direct y est un
-#: retour du défaut : il travaille sur l'objet tel qu'il est en mémoire
-#: en supposant la signature du disque.
+#: The files that call those methods.  A direct call there is the
+#: defect coming back: it works on the object as it is in memory while
+#: assuming the signature on disk.
 POST_COMMIT_CALLERS = (
     "urpm/cli/helpers/hook_report.py",
     "urpm/dbus/service.py",
@@ -371,15 +371,15 @@ class TestNoCallerSkipsTheAdapter:
 
 
 class TestTheDisciplineThatMakesItWork:
-    """Ce qui s'ajoute à la queue post-commit s'ajoute avec un défaut.
+    """What is added to the post-commit tail is added with a default.
 
-    L'adaptation ne sait retirer qu'un mot-clé.  Elle ne rattrape ni un
-    paramètre positionnel ajouté, ni le sens d'un paramètre existant
-    qui change.  La table ci-dessous est donc le contrat : le préfixe
-    positionnel est figé, et tout le reste porte une valeur par défaut.
+    The adaptation can only drop a keyword.  It catches neither an
+    added positional parameter nor a change in the meaning of an
+    existing one.  The table below is therefore the contract: the
+    positional prefix is frozen, and everything else carries a default.
     """
 
-    #: ``méthode -> paramètres positionnels obligatoires``, self exclu.
+    #: ``method -> required positional parameters``, self excluded.
     REQUIRED = {
         "hooks_triggered_by": ["transaction_id"],
         "run_hooks": ["triggered"],
@@ -404,11 +404,11 @@ class TestTheDisciplineThatMakesItWork:
                                           "TriggeredHook"])
     def test_what_travels_with_a_rule_only_grows_with_defaults(self,
                                                                cls_name):
-        """Les objets que la vieille méthode construit avec le code neuf.
+        """The objects the old method builds with the new code.
 
-        Le corps de 0.9.13 importe ``hooks`` paresseusement, donc il
-        instancie ces classes-là, neuves, avec ses arguments d'alors.
-        Un champ ajouté sans défaut casserait l'appel de l'intérieur.
+        0.9.13's body imports ``hooks`` lazily, so it instantiates
+        those classes, the new ones, with the arguments of its day.  A
+        field added without a default would break the call from inside.
         """
         import dataclasses
         from urpm.core import hooks
@@ -424,7 +424,7 @@ class TestTheDisciplineThatMakesItWork:
         }[cls_name]
 
     def test_hooks_for_still_takes_two_arguments(self):
-        """Appelé par le corps de 0.9.13 avec deux arguments."""
+        """Called by 0.9.13's body with two arguments."""
         from urpm.core.hooks import hooks_for
 
         parameters = list(inspect.signature(hooks_for).parameters.values())
@@ -435,28 +435,28 @@ class TestTheDisciplineThatMakesItWork:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Le scénario entier, joué
+#  The whole scenario, played
 # ──────────────────────────────────────────────────────────────────────
 
-#: La dernière version dont la signature n'avait qu'un paramètre, donc
-#: le point de départ qui a produit le rapport de terrain.  Son arbre
-#: est sorti de l'historique : une imitation écrite à la main ne
-#: trouverait que les écarts auxquels on a déjà pensé.
+#: The last version whose signature had a single parameter, hence the
+#: starting point that produced the field report.  Its tree is taken
+#: out of the history: a hand-written imitation would only find the
+#: gaps we have already thought of.
 OLDEST_SUPPORTED_TAG = "0.9.13"
 
 PROBE = pathlib.Path(__file__).parent / "_self_upgrade_probe.py"
 
 
 def _old_tree(tag: str, into: pathlib.Path):
-    """Extraire ``urpm/`` d'une étiquette, ou passer le test."""
+    """Extract ``urpm/`` from a tag, or skip the test."""
     if shutil.which("git") is None or shutil.which("rsync") is None:
-        pytest.skip("git et rsync sont nécessaires pour rejouer la montée")
+        pytest.skip("git and rsync are needed to replay the upgrade")
     archive = into / "tree.tar"
     done = subprocess.run(
         ["git", "archive", "-o", str(archive), tag, "urpm"],
         cwd=REPO, capture_output=True, text=True)
     if done.returncode != 0:
-        pytest.skip(f"l'étiquette {tag} n'est pas dans ce dépôt")
+        pytest.skip(f"tag {tag} is not in this repository")
     extracted = into / "old"
     extracted.mkdir()
     subprocess.run(["tar", "-xf", str(archive), "-C", str(extracted)],
@@ -465,11 +465,11 @@ def _old_tree(tag: str, into: pathlib.Path):
 
 
 class TestARealSelfUpgrade:
-    """0.9.13 en mémoire, l'arbre courant sur le disque, et un appel.
+    """0.9.13 in memory, the current tree on disk, and one call.
 
-    Ce que le processus de pytest ne peut pas faire : ``urpm`` y est
-    déjà importé depuis l'arbre courant, et on ne remplace pas un
-    paquet déjà importé par un autre.  D'où l'interpréteur enfant.
+    What the pytest process cannot do: ``urpm`` is already imported
+    there from the current tree, and one does not replace an already
+    imported package by another.  Hence the child interpreter.
     """
 
     @pytest.fixture(scope="class")
@@ -491,28 +491,26 @@ class TestARealSelfUpgrade:
         return None
 
     def test_the_starting_point_is_really_the_old_one(self, probe):
-        """Sinon le test se jouerait contre lui-même."""
+        """Or the test would be playing against itself."""
         assert self._said(probe, "verbs_then") == "report,restart-service"
         assert self._said(probe, "has_moment_then") == "False"
 
     def test_the_new_tail_imports_in_an_old_process(self, probe):
-        """Premier défaut trouvé ici : un nom neuf dans un module ancien.
+        """First defect found here: a new name in an old module.
 
-        ``from ...core.hooks import reported_instead_of_acted`` levait
-        ``ImportError``, parce qu'un import paresseux d'un module déjà
-        importé rend celui de la mémoire et jamais le fichier du
-        disque.  D'où le déménagement de la fonction dans un module
-        que la version introduit.
+        ``from ...core.hooks import reported_instead_of_acted`` raised
+        ``ImportError``, because a lazy import of an already imported
+        module returns the one in memory and never the file on disk.
+        Hence moving the function into a module the version introduces.
         """
         assert self._said(probe, "import") == "ok", probe.stdout
 
     def test_the_rules_are_applied(self, probe):
-        """Deuxième et troisième : un verbe, puis un champ, ajoutés depuis.
+        """Second and third: a verb, then a field, added since.
 
-        ``Action.SYNC_URPMI_CONFIG``, ``Result.DECLINED`` et le champ
-        ``on`` de la règle n'existent pas en 0.9.13 ; les lire comme
-        des attributs levait ``AttributeError`` une fois l'import
-        passé.
+        ``Action.SYNC_URPMI_CONFIG``, ``Result.DECLINED`` and the
+        rule's ``on`` field do not exist in 0.9.13; reading them as
+        attributes raised ``AttributeError`` once the import was past.
         """
         assert self._said(probe, "call") == "ok", probe.stdout
         assert self._said(probe, "acted") == "1"
@@ -520,6 +518,6 @@ class TestARealSelfUpgrade:
 
     def test_nothing_is_deferred_to_a_watcher_that_cannot_exist(self,
                                                                 probe):
-        """0.9.13 n'a pas de second moment, donc pas de règle différée."""
+        """0.9.13 has no second moment, hence no deferred rule."""
         assert "has no deferred moment" in probe.stderr \
             or "none deferred" in probe.stderr, probe.stderr

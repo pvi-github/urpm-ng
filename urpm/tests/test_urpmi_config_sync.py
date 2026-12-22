@@ -311,8 +311,8 @@ class TestAnUnknownFormIsNamed:
 
     def test_a_block_that_moved_something_is_not_reported(self, tmp_path):
         # Two URLs in one entry: the mirror list moves, the header URL
-        # is in a shape no rule knows.  Reporting on « some URL here
-        # is still stale » would name an entry that is now half right
+        # is in a shape no rule knows.  Reporting on "some URL here
+        # is still stale" would name an entry that is now half right
         # and half wrong, which helps nobody; the operator is told
         # about entries where nothing at all could be done.
         path = tmp_path / "urpmi.cfg"
@@ -606,8 +606,8 @@ class TestAMediumOnTheFilesystem:
 
     def test_a_path_that_is_not_there_is_named_and_kept(self, tmp_path):
         # The disc may simply not be in the drive.  Marking it
-        # ``ignore`` would turn « insert the disc » into « edit the
-        # configuration », so it is named and left on.
+        # ``ignore`` would turn "insert the disc" into "edit the
+        # configuration", so it is named and left on.
         path = tmp_path / "urpmi.cfg"
         path.write_text(
             f"DVD_Core {tmp_path}/9/x86_64/media/core {{\n}}\n",
@@ -683,8 +683,8 @@ class TestTheReportSeparatesItsLists:
         assert "disabled" not in text
 
     def test_an_absent_local_medium_has_its_own_heading(self):
-        # It was moved and left on, which is neither « left alone » nor
-        # « disabled » : the operator has a gesture to make, not an edit.
+        # It was moved and left on, which is neither "left alone" nor
+        # "disabled" : the operator has a gesture to make, not an edit.
         text = self._rendered(SyncReport(
             path=Path("/etc/urpmi/urpmi.cfg"), source_release="9",
             target_release="10", rewritten=1, absent=["DVD_Core"]))
@@ -834,8 +834,8 @@ class TestRulesNarrowThemselves:
         assert hook.matches(outcome)
 
     def test_a_caller_that_says_nothing_matches_every_rule(self):
-        # An empty operation is « not distinguished », never « none of
-        # them »: a caller not yet naming its operation must not
+        # An empty operation is "not distinguished", never "none of
+        # them": a caller not yet naming its operation must not
         # silently switch rules off.
         hook = Hook("sync", "urpmi", on=frozenset({Operation.DISTUPGRADE}))
         outcome = OperationOutcome(provides={"urpmi": frozenset()})
@@ -878,7 +878,7 @@ class TestReadingTheOnKey:
 
         report = load_hooks(vendor, admin)
 
-        # Widening to « every operation », which is what an empty ``on``
+        # Widening to "every operation", which is what an empty ``on``
         # means, is the one outcome a typo must not produce.
         assert report.hooks == []
         assert report.rejected

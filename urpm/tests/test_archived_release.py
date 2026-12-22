@@ -1,18 +1,17 @@
-"""Un média dont la release a quitté la distribution.
+"""A medium whose release has left the distribution.
 
-Quand Mageia archive une release, son arbre sort du réseau de miroirs
-et les miroirs la purgent.  Rien ne le dit à une machine : le média
-garde un ``relative_path`` correct et une liste de serveurs qui ne le
-servent plus, donc chaque synchro répond 404 partout et le média reste
-cassé jusqu'à ce que quelqu'un le reconfigure à la main.  C'est ce
-qu'un ``urpm image update`` d'une image Mageia 9 a rencontré, deux
-releases après la fabrication de l'image.
+When Mageia archives a release, its tree leaves the mirror network and
+the mirrors prune it.  Nothing tells a machine: the medium keeps a
+correct ``relative_path`` and a list of servers that no longer serve
+it, so every sync answers 404 everywhere and the medium stays broken
+until somebody reconfigures it by hand.  That is what an ``urpm image
+update`` of a Mageia 9 image ran into, two releases after the image was
+built.
 
-Ce qui est épinglé ici : la question est posée une seule fois, elle
-n'est posée que devant le bon symptôme, et ses deux réponses mènent
-chacune à la bonne réparation.  Un refus de tous les serveurs est le
-symptôme ; un délai dépassé ou un certificat invalide n'en est pas un,
-et ne doit rien déclencher.
+What is pinned here: the question is asked once, it is asked only in
+front of the right symptom, and each of its two answers leads to the
+right repair.  A refusal from every server is the symptom; a timeout or
+an invalid certificate is not one, and must trigger nothing.
 """
 
 from __future__ import annotations
@@ -48,14 +47,14 @@ def _media(**over):
 
 
 class _Mirror:
-    """Ce que l'API rend, réduit à ce que la relocalisation lit."""
+    """What the API returns, cut down to what relocation reads."""
 
     def __init__(self, url):
         self.url = url
 
 
 class _FakeDB:
-    """Les serveurs et le média, et rien d'autre."""
+    """The servers and the medium, and nothing else."""
 
     def __init__(self, servers=()):
         self.servers = [dict(s) for s in servers]
@@ -66,7 +65,7 @@ class _FakeDB:
         self.sync_info = []
         self._next_id = 100
 
-    # -- serveurs ---------------------------------------------------
+    # -- servers ----------------------------------------------------
     def get_server_by_location(self, protocol, host, base_path=''):
         for s in self.servers:
             if s['host'] == host and s.get('base_path', '') == base_path:
@@ -99,7 +98,7 @@ class _FakeDB:
     def unlink_server_media(self, server_id, media_id):
         self.links = [l for l in self.links if l != (server_id, media_id)]
 
-    # -- le verdict d'un sondage ------------------------------------
+    # -- a probe's verdict -------------------------------------------
     def record_release_absent(self, server_id, release, arch,
                               http_code=None):
         self.absences[(server_id, release, arch)] = http_code
@@ -126,7 +125,7 @@ class _FakeDB:
             })
         return rows
 
-    # -- média ------------------------------------------------------
+    # -- medium -----------------------------------------------------
     def get_media(self, name):
         return _media()
 
@@ -136,7 +135,7 @@ class _FakeDB:
     def list_media(self):
         return [_media()]
 
-    # -- bruit ------------------------------------------------------
+    # -- noise ------------------------------------------------------
     def import_packages(self, packages, media_id=None, source=None,
                         progress_callback=None):
         self.imported.append(list(packages))
@@ -149,7 +148,7 @@ class _FakeDB:
                             bandwidth_kbps=None):
         pass
 
-    # -- ce que le média voit, après relocalisation ------------------
+    # -- what the medium sees, after relocation ----------------------
     def get_servers_for_media(self, media_id, enabled_only=True):
         return self.servers_of(media_id)
 
@@ -161,7 +160,7 @@ class _FakeDB:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Ce que le média dit de lui-même
+#  What the medium says about itself
 # ──────────────────────────────────────────────────────────────────────
 
 class TestReleaseAndArch:
@@ -170,15 +169,15 @@ class TestReleaseAndArch:
         assert release_and_arch(_media()) == ('9', 'x86_64')
 
     @pytest.mark.parametrize("path", [
-        'mageia10/free/noarch',   # un dépôt tiers, sa propre forme
-        '10/x86_64',              # tronqué
+        'mageia10/free/noarch',   # a third-party repo, its own shape
+        '10/x86_64',              # truncated
         '',
     ])
     def test_anything_else_is_left_alone(self, path):
-        """On ne raisonne que sur la forme qu'on connaît.
+        """We only reason about the shape we know.
 
-        Pour un dépôt tiers c'est deux fois la bonne réponse : sa
-        release n'a pas bougé, et nous ne savons rien de son arbre.
+        For a third-party repository that is twice the right answer: its
+        release has not moved, and we know nothing of its tree.
         """
         assert release_and_arch(_media(relative_path=path)) == (None, None)
 
@@ -190,23 +189,23 @@ class TestArchiveRoots:
         assert any(ARCHIVE_HOST in root for root in ARCHIVE_ROOTS)
 
     def test_the_operator_list_replaces_them(self, monkeypatch):
-        """Rien ne publie les archives, donc elles se nomment.
+        """Nothing publishes the archives, so they are named.
 
-        Un opérateur qui sert sa propre copie d'une release archivée
-        la nomme, et sa liste remplace la nôtre au lieu de s'y ajouter.
+        An operator serving their own copy of an archived release names
+        it, and their list replaces ours instead of adding to it.
         """
         class _Settings:
             class server:
-                archive_roots = ["https://miroir.exemple/archives/distrib"]
+                archive_roots = ["https://mirror.example/archives/distrib"]
 
         monkeypatch.setattr("urpm.core.settings.get_settings",
                             lambda: _Settings)
 
-        assert archive_roots() == ("https://miroir.exemple/archives/distrib",)
+        assert archive_roots() == ("https://mirror.example/archives/distrib",)
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  La question, et ses deux réponses
+#  The question, and its two answers
 # ──────────────────────────────────────────────────────────────────────
 
 class TestRelocateMedia:
@@ -219,29 +218,29 @@ class TestRelocateMedia:
         assert moved.kind == "archived"
         assert moved.release == "9"
         assert ARCHIVE_HOST in moved.servers
-        # Et le média les voit vraiment, en tête de liste.
+        # And the medium really sees them, at the head of the list.
         assert db.servers_of(7)[0]['host'] in moved.servers
         assert db.servers_of(7)[0]['priority'] == archive_mod.RELOCATED_PRIORITY
 
     def test_a_full_answer_means_our_list_had_aged(self):
-        """La release est toujours distribuée, c'est notre copie qui vieillit.
+        """The release is still distributed, our copy is what aged.
 
-        Même symptôme, autre cause, autre réparation : on repart des
-        miroirs que l'API donne maintenant.
+        Same symptom, other cause, other repair: we start again from the
+        mirrors the API gives now.
         """
         db = _FakeDB()
-        listed = [_Mirror("https://neuf.example/mageia/distrib/9/x86_64"),
-                  _Mirror("https://autre.example/pub/mageia/distrib/9/x86_64")]
+        listed = [_Mirror("https://fresh.example/mageia/distrib/9/x86_64"),
+                  _Mirror("https://other.example/pub/mageia/distrib/9/x86_64")]
 
         moved = relocate_media(db, _media(), fetch=lambda *_a: listed)
 
         assert moved.kind == "refreshed"
-        assert moved.servers == ["neuf.example", "autre.example"]
+        assert moved.servers == ["fresh.example", "other.example"]
         added = {s['host']: s for s in db.servers}
-        assert added["neuf.example"]['base_path'] == "/mageia/distrib"
+        assert added["fresh.example"]['base_path'] == "/mageia/distrib"
 
     def test_an_unreachable_api_is_not_an_archived_release(self):
-        """Ne pas savoir n'est pas savoir que non."""
+        """Not knowing is not knowing that it is not."""
         def refuse(*_a):
             raise OSError("network is down")
 
@@ -255,12 +254,11 @@ class TestRelocateMedia:
         assert db.links == []
 
     def test_two_media_relocating_at_once_both_get_their_server(self):
-        """``media update`` synchronise quatre médias à la fois.
+        """``media update`` syncs four media at a time.
 
-        Tous les médias d'une release basculent vers la même racine,
-        donc le perdant de la course voit son insertion refusée par la
-        clé unique.  Il doit alors trouver la ligne qu'il voulait
-        écrire, pas abandonner le média.
+        Every medium of a release moves to the same root, so the loser
+        of the race has its insert refused by the unique key.  It must
+        then find the row it meant to write, not give up on the medium.
         """
         db = _FakeDB()
         inserted = {}
@@ -282,15 +280,15 @@ class TestRelocateMedia:
         assert db.servers_of(8)
 
     def test_a_root_already_known_is_relinked_not_duplicated(self):
-        """La clé unique est ``(host, base_path)``.
+        """The unique key is ``(host, base_path)``.
 
-        Et sa priorité monte sans jamais redescendre : une valeur plus
-        haute est un choix d'opérateur.
+        And its priority goes up and never back down: a higher value is
+        an operator's choice.
         """
         root = ARCHIVE_ROOTS[0]
         host = root.split("//", 1)[1].split("/", 1)[0]
         base = "/" + root.split("//", 1)[1].split("/", 1)[1]
-        db = _FakeDB([{'id': 3, 'name': 'déjà là', 'host': host,
+        db = _FakeDB([{'id': 3, 'name': 'already there', 'host': host,
                        'base_path': base, 'priority': 90, 'protocol': 'https',
                        'enabled': 1}])
 
@@ -298,20 +296,20 @@ class TestRelocateMedia:
 
         assert moved is not None
         assert len([s for s in db.servers if s['host'] == host]) == 1
-        assert db.priorities == {}  # 90 > 60, on n'y touche pas
+        assert db.priorities == {}  # 90 > 60, we leave it alone
         assert (3, 7) in db.links
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  La synchro entière
+#  The whole sync
 # ──────────────────────────────────────────────────────────────────────
 
 @pytest.fixture
 def staged(monkeypatch, tmp_path):
-    """Un média que plus personne ne sert, et une archive qui le sert.
+    """A medium nobody serves any more, and an archive that does.
 
-    ``bodies`` dit ce que chaque hôte sert pour la synthesis, et un
-    hôte absent de la table répond comme la table ``codes`` le dit.
+    ``bodies`` says what each host serves for the synthesis, and a host
+    missing from that table answers as the ``codes`` table says.
     """
     state = {'bodies': {}, 'codes': {}, 'tried': [], 'asked': [],
              'probed': [], 'root': str(tmp_path), 'listed': []}
@@ -360,10 +358,10 @@ def staged(monkeypatch, tmp_path):
     monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors", fetch)
 
     def status_of(url, timeout=10):
-        """Le sondage lit le même parc que le téléchargement.
+        """The probe reads the same field as the download.
 
-        Un hôte qui sert la synthesis sert la release ; les autres
-        répondent ce que ``codes`` dit, 404 par défaut.
+        A host that serves the synthesis serves the release; the others
+        answer what ``codes`` says, 404 by default.
         """
         host = urlparse(url).hostname
         state['probed'].append(host)
@@ -384,11 +382,11 @@ def _sync(staged):
 class TestTheSyncRepairsItself:
 
     def test_a_release_that_moved_is_found_again(self, staged):
-        """Le scénario du rapport, en un test.
+        """The reported scenario, in one test.
 
-        Tous les miroirs refusent, l'API ne connaît plus la release,
-        le média bascule sur l'archive et la synchro aboutit dans la
-        même exécution.
+        Every mirror refuses, the API no longer knows the release, the
+        medium moves to the archive and the sync completes within the
+        same run.
         """
         staged['bodies'] = {ARCHIVE_HOST: SYNTHESIS}
 
@@ -402,7 +400,7 @@ class TestTheSyncRepairsItself:
         assert staged['tried'][0] == 'ftp.fi.muni.cz'
 
     def test_the_question_is_asked_once(self, staged):
-        """Même quand l'archive refuse aussi, on ne boucle pas."""
+        """Even when the archive refuses too, we do not loop."""
         staged['bodies'] = {}
 
         result = _sync(staged)
@@ -411,10 +409,10 @@ class TestTheSyncRepairsItself:
         assert len(staged['asked']) == 1
 
     def test_a_timeout_relocates_nothing(self, staged):
-        """Un miroir qui ne répond pas est son propre problème.
+        """A mirror that does not answer is its own problem.
 
-        Rien ne dit que l'arbre a bougé, et repointer un média
-        là-dessus serait agir sur du bruit.
+        Nothing says the tree has moved, and repointing a medium on
+        that would be acting on noise.
         """
         staged['codes'] = {'ftp.fi.muni.cz': None}
         staged['bodies'] = {ARCHIVE_HOST: SYNTHESIS}
@@ -427,12 +425,12 @@ class TestTheSyncRepairsItself:
 
     def test_a_medium_whose_servers_were_all_set_aside_is_not_lost(self,
                                                                    staged):
-        """Le sondage ne doit pas être sans appel.
+        """The probe must not be the final word.
 
-        Un miroir pris en plein rsync répond 404 une seconde ; s'il est
-        le dernier du média, celui-ci se retrouve sans serveur et le
-        sync s'arrêtait là, définitivement.  Il redemande, et le miroir
-        qui répond à nouveau est repris.
+        A mirror caught mid-rsync answers 404 for a second; if it is the
+        medium's last one, the medium ends up with no server and the
+        sync stopped there, for good.  It asks again, and the mirror
+        that answers once more is taken back.
         """
         db = staged['db']
         db.links.clear()
@@ -444,7 +442,7 @@ class TestTheSyncRepairsItself:
         assert result.success is True
         assert db.links == [(1, 7)]
         assert db.absences == {}
-        assert staged['asked'] == [], "rien n'avait bougé, l'API n'a rien à dire"
+        assert staged['asked'] == [], "nothing had moved, the API has nothing to say"
 
     def test_an_ordinary_sync_asks_nobody(self, staged):
         staged['bodies'] = {'ftp.fi.muni.cz': SYNTHESIS}
@@ -457,28 +455,27 @@ class TestTheSyncRepairsItself:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Les paquets, une couche sous la synthesis
+#  The packages, one layer below the synthesis
 # ──────────────────────────────────────────────────────────────────────
 
 class TestThePackagesFollowToo:
-    """Les deux couches ne tombent pas ensemble.
+    """The two layers do not fall together.
 
-    La synthesis est cherchée sur *un* serveur et s'arrête au premier
-    qui répond ; les paquets sont étalés sur tout le parc pour la bande
-    passante.  Un build Mageia 9 a donc trouvé ses métadonnées sur le
-    seul miroir qui porte encore la release, puis perdu deux paquets
-    sur trente et un sur des miroirs qui l'ont purgée, sans que rien
-    entre les deux ne remarque que la majorité du parc ne peut pas
-    servir cette release.
+    The synthesis is fetched from *one* server and stops at the first
+    that answers; the packages are spread over the whole field for
+    bandwidth.  A Mageia 9 build therefore found its metadata on the
+    only mirror still carrying the release, then lost two packages out
+    of thirty-one on mirrors that had pruned it, with nothing in
+    between noticing that most of the field cannot serve that release.
     """
 
     @pytest.fixture
     def downloader(self, monkeypatch):
-        """Le parc d'avant : un miroir qui a purgé, et rien d'autre.
+        """The field as it was: one mirror that pruned, and nothing else.
 
-        Le sondage le constate, le délie, et c'est la relocalisation
-        qui amène l'archive.  Mettre l'archive en place d'emblée
-        testerait l'état d'après, où il n'y a plus rien à réparer.
+        The probe sees it, unlinks it, and relocation is what brings
+        the archive in.  Putting the archive there from the start would
+        test the state afterwards, where nothing is left to repair.
         """
         from urpm.core.download import Downloader
 
@@ -537,8 +534,8 @@ class TestThePackagesFollowToo:
 
     def test_anything_but_a_refusal_is_left_alone(self, downloader,
                                                  monkeypatch):
-        """Un délai, un certificat ou un corps qui n'est pas un RPM ne
-        disent rien sur l'endroit où est l'arbre."""
+        """A timeout, a certificate or a body that is not an RPM say
+        nothing about where the tree is."""
         asked = []
         monkeypatch.setattr("urpm.core.mirrorlist.fetch_mirrors",
                             lambda *a, **kw: asked.append(1) or [])
@@ -564,7 +561,7 @@ class TestThePackagesFollowToo:
 
     def test_nothing_is_retried_when_the_media_could_not_move(
             self, downloader, monkeypatch):
-        """L'API ne répond pas : ne pas savoir n'est pas savoir que non."""
+        """The API does not answer: not knowing is not knowing not."""
         def refuse(*_a, **_kw):
             raise OSError("network is down")
 
@@ -579,16 +576,16 @@ class TestThePackagesFollowToo:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  L'autorité unique
+#  The single authority
 # ──────────────────────────────────────────────────────────────────────
 
 class TestWhereTheTreeIs:
-    """« Où est servi l'arbre de cette release », une seule réponse.
+    """"Where is this release's tree served", one single answer.
 
-    Deux lecteurs du même fait qui le dérivent chacun de son côté, c'est
-    ainsi qu'une image fabriquée en octobre depuis des miroirs vivants
-    et une exécution de décembre qui résout vers l'archive ont pu toutes
-    deux s'appeler « api » et se croire identiques.
+    Two readers of the same fact each deriving it on their own side is
+    how an image built in October from live mirrors and a December run
+    resolving to the archive could both call themselves "api" and
+    believe they were identical.
     """
 
     def _where(self, **over):
@@ -618,7 +615,7 @@ class TestWhereTheTreeIs:
         assert self._where(fetch=lambda *_a: []).kind == TREE_NOWHERE
 
     def test_an_operator_who_names_a_tree_answers_the_question(self):
-        """Et alors rien n'est demandé à personne."""
+        """And then nothing is asked of anybody."""
         from urpm.core.archive import TREE_NAMED
 
         asked = []

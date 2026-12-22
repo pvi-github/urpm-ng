@@ -1,20 +1,19 @@
-"""Ce qui tourne après le commit doit déjà être en mémoire avant lui.
+"""What runs after the commit must already be in memory before it.
 
-Une mise à jour d'urpm-ng par urpm-ng remplace ses propres fichiers
-pendant la transaction. Un import différé placé après le commit lit
-alors le code **neuf** sur le disque et l'appelle sur les objets
-**anciens** restés en mémoire. C'est ce qui s'est produit en 0.9.13
-vers 0.9.14 :
+An upgrade of urpm-ng by urpm-ng replaces its own files during the
+transaction.  A deferred import placed after the commit then reads the
+**new** code from disk and calls it on the **old** objects left in
+memory.  That is what happened going from 0.9.13 to 0.9.14:
 
     PackageOperations.hooks_triggered_by() takes 2 positional
     arguments but 3 were given
 
-La transaction était pourtant réussie et enregistrée. L'exception a
-remonté jusqu'au gestionnaire générique, le code de retour a dit faux,
-et la fin de la queue post-commit a sauté, dont le marquage des
-dépendances.
+The transaction had succeeded and been recorded all the same.  The
+exception travelled up to the generic handler, the exit code said
+otherwise, and the end of the post-commit tail was skipped, dependency
+marking included.
 
-Trois invariants sont épinglés ici, un par geste de la correction.
+Three invariants are pinned here, one per step of the fix.
 """
 
 from __future__ import annotations
@@ -26,16 +25,16 @@ import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
-#: Les deux fonctions qui exécutent une transaction puis en traitent
-#: les suites.  ``stages_4_5`` n'y est pas : il ne commit rien, il
-#: rapporte, et son appel est déjà protégé.
+#: The two functions that run a transaction and then handle what
+#: follows.  ``stages_4_5`` is not here: it commits nothing, it
+#: reports, and its call is already protected.
 SITES = {
     "urpm/cli/commands/_install_pipeline.py": "run_install_transaction",
     "urpm/core/distupgrade/phase_a.py": "run_phase_a_upgrade",
 }
 
-#: Ce que la queue post-commit appelle, et qui doit donc être chargé
-#: avant la transaction.
+#: What the post-commit tail calls, and which must therefore be loaded
+#: before the transaction.
 POST_COMMIT_NAMES = {"run_post_operation_hooks", "Operation"}
 
 
@@ -56,22 +55,22 @@ def _function(tree, name):
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef) and node.name == name:
             return node
-    raise AssertionError(f"fonction {name} introuvable")
+    raise AssertionError(f"function {name} not found")
 
 
 @pytest.mark.parametrize("relpath,func", sorted(SITES.items()))
 def test_the_post_commit_names_are_imported_at_module_load(relpath, func):
-    """Premier geste : les imports remontés avant la transaction."""
+    """First step: the imports lifted above the transaction."""
     tree = _tree(relpath)
 
     assert POST_COMMIT_NAMES <= _module_level_imports(tree), (
-        f"{relpath} doit importer {sorted(POST_COMMIT_NAMES)} au "
-        f"chargement du module, pas dans {func}")
+        f"{relpath} must import {sorted(POST_COMMIT_NAMES)} at module "
+        f"load, not inside {func}")
 
 
 @pytest.mark.parametrize("relpath,func", sorted(SITES.items()))
 def test_nothing_post_commit_is_imported_inside_the_function(relpath, func):
-    """Le même geste, vu par l'autre bout : plus d'import local."""
+    """The same step, seen from the other end: no local import left."""
     body = _function(_tree(relpath), func)
     local = {alias.asname or alias.name.split(".")[0]
              for node in ast.walk(body)
@@ -79,17 +78,17 @@ def test_nothing_post_commit_is_imported_inside_the_function(relpath, func):
              for alias in node.names}
 
     assert not (POST_COMMIT_NAMES & local), (
-        f"{relpath}:{func} réimporte {sorted(POST_COMMIT_NAMES & local)} "
-        "en local ; ce code tourne après le commit et doit être chargé "
-        "avant lui")
+        f"{relpath}:{func} re-imports {sorted(POST_COMMIT_NAMES & local)} "
+        "locally; this code runs after the commit and must be loaded "
+        "before it")
 
 
 def test_the_dependency_marking_precedes_the_rules():
-    """Deuxième geste : enregistrer d'abord, évaluer les règles ensuite.
+    """Second step: record first, evaluate the rules afterwards.
 
-    Le marquage fait partie de ce qu'on enregistre de la transaction.
-    Il ne doit pas dépendre du bon déroulement des règles, qui, elles,
-    peuvent faire appel à n'importe quoi.
+    The marking is part of what we record about the transaction.  It
+    must not depend on the rules going well, since those may call into
+    anything at all.
     """
     body = _function(_tree("urpm/cli/commands/_install_pipeline.py"),
                      "run_install_transaction")
@@ -101,32 +100,31 @@ def test_the_dependency_marking_precedes_the_rules():
             label = getattr(func, "attr", None) or getattr(func, "id", None)
             if label == name:
                 return call.lineno
-        raise AssertionError(f"appel à {name} introuvable")
+        raise AssertionError(f"call to {name} not found")
 
     assert line_of("mark_dependencies") < line_of("run_post_operation_hooks")
 
 
 def test_no_part_of_the_tail_can_fail_a_committed_operation():
-    """Quatrième geste : la protection couvre toute la queue.
+    """Fourth step: the guard covers the whole tail.
 
-    Le troisième geste ne protégeait que les règles.  Tout le reste de
-    la queue, le crochet de l'appelant, l'affichage des scriptlets, le
-    marquage des dépendances, la bannière de blacklist, les
-    vérifications demandées, vivait encore dans le ``try`` dont le
-    gestionnaire appelle ``abort_transaction`` puis relance.  Une
-    exception là-dedans réécrivait en « abandonnée » une transaction
-    enregistrée comme complète une poignée de lignes plus haut, et la
-    commande rendait un échec pour des paquets posés sur le disque.
+    The third step only protected the rules.  All the rest of the tail,
+    the caller's hook, the scriptlet output, the dependency marking,
+    the blacklist banner, the requested checks, still lived inside the
+    ``try`` whose handler calls ``abort_transaction`` and re-raises.
+    An exception in there rewrote as "aborted" a transaction recorded
+    as complete a handful of lines above, and the command returned a
+    failure for packages that were on the disk.
 
-    Le drapeau est ce qui sépare les deux moitiés, et ce test épingle
-    les trois endroits où il se lit et s'écrit.
+    The flag is what separates the two halves, and this test pins the
+    three places where it is read and written.
     """
     body = _function(_tree("urpm/cli/commands/_install_pipeline.py"),
                      "run_install_transaction")
 
-    # Les gestionnaires d'exception qui abandonnent la transaction, et
-    # eux seuls : le corps du ``try`` abandonne aussi, sur ses propres
-    # branches d'échec, où la transaction n'est pas encore validée.
+    # The exception handlers that abort the transaction, and only
+    # those: the body of the ``try`` aborts as well, on its own failure
+    # branches, where the transaction is not committed yet.
     aborting = [ast.unparse(handler)
                 for node in ast.walk(body) if isinstance(node, ast.Try)
                 for handler in node.handlers
@@ -134,18 +132,18 @@ def test_no_part_of_the_tail_can_fail_a_committed_operation():
                        and getattr(c.func, "attr", None)
                        == "abort_transaction"
                        for c in ast.walk(handler))]
-    assert aborting, "plus personne n'abandonne la transaction en échec"
+    assert aborting, "nobody aborts the failed transaction any more"
 
     for source in aborting:
         assert "committed" in source, (
-            "le gestionnaire abandonne la transaction sans regarder si "
-            "elle est déjà validée")
+            "the handler aborts the transaction without looking at "
+            "whether it is already committed")
         assert source.index("committed") < source.index(
             "abort_transaction"), (
-            "le drapeau doit être testé avant l'abandon")
+            "the flag must be tested before the abort")
 
-    # Et il est bien levé au commit, sinon le test ci-dessus garde une
-    # branche morte.
+    # And it is indeed raised at the commit, or the test above keeps a
+    # dead branch.
     statements = ast.unparse(body)
     assert "committed[0] = True" in statements
     assert statements.index("complete_transaction") < statements.index(
@@ -154,13 +152,12 @@ def test_no_part_of_the_tail_can_fail_a_committed_operation():
 
 @pytest.mark.parametrize("relpath,func", sorted(SITES.items()))
 def test_the_rule_evaluation_cannot_fail_a_committed_operation(relpath, func):
-    """Troisième geste : l'évaluation des règles est protégée.
+    """Third step: the rule evaluation is protected.
 
-    Le chemin D-Bus le dit dans ses propres mots, « never fail a done
-    operation ».  Les deux chemins qui commitent doivent en faire
-    autant : les paquets sont posés, l'historique est écrit, une règle
-    qui se passe mal se rapporte, elle ne transforme pas un succès en
-    échec.
+    The D-Bus path says it in its own words, "never fail a done
+    operation".  Both paths that commit must do as much: the packages
+    are down, the history is written, a rule that goes wrong reports
+    itself, it does not turn a success into a failure.
     """
     body = _function(_tree(relpath), func)
     def wraps_the_call(node):
@@ -170,8 +167,8 @@ def test_the_rule_evaluation_cannot_fail_a_committed_operation(relpath, func):
             for c in ast.walk(node))
 
     def catches_everything(node):
-        # ``except Exception`` ou plus large.  Un ``except`` étroit ne
-        # protège de rien : le défaut d'origine était une TypeError.
+        # ``except Exception`` or wider.  A narrow ``except`` protects
+        # nothing: the original defect was a TypeError.
         for handler in node.handlers:
             if handler.type is None:
                 return True
@@ -183,15 +180,15 @@ def test_the_rule_evaluation_cannot_fail_a_committed_operation(relpath, func):
     wrapping = [node for node in ast.walk(body)
                 if isinstance(node, ast.Try) and wraps_the_call(node)]
     assert wrapping, (
-        f"{relpath}:{func} appelle run_post_operation_hooks sans filet")
+        f"{relpath}:{func} calls run_post_operation_hooks with no net")
 
-    # Le plus petit : la fonction entière est déjà dans un try qui
-    # annule la transaction et relance.  C'est justement celui-là qui
-    # a marqué « abandonnée » une transaction réussie, donc il ne
-    # compte pas comme filet.
+    # The smallest one: the whole function already sits in a try that
+    # aborts the transaction and re-raises.  That is precisely the one
+    # which marked a successful transaction "aborted", so it does not
+    # count as a net.
     innermost = min(wrapping, key=lambda n: n.end_lineno - n.lineno)
 
     assert catches_everything(innermost), (
-        f"{relpath}:{func} : le filet autour de run_post_operation_hooks "
-        "n'attrape pas Exception, donc il ne protège pas du défaut qui "
-        "a motivé ce test (une TypeError)")
+        f"{relpath}:{func}: the net around run_post_operation_hooks "
+        "does not catch Exception, so it does not protect against the "
+        "defect that motivated this test (a TypeError)")

@@ -182,7 +182,7 @@ class TestRunStage3TxA:
 
         ops.begin_transaction.assert_called_once()
         ops.execute_install.assert_called_once()
-        # Force + nodeps applied per §4.3 étape 5.
+        # Force + nodeps applied per section 4.3 step 5.
         _, kwargs = ops.execute_install.call_args
         options = kwargs["options"]
         assert options.force is True

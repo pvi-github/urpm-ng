@@ -39,18 +39,18 @@ def _queue_installing_then_erasing(erased):
     return queue, queue.operations[0]
 
 
-class TestLeRefusSurvitAuFiltre:
+class TestTheRefusalSurvivesTheFilter:
 
-    def test_un_balayage_d_orphelins_ne_couvre_pas_le_refus(self):
-        """La disposition exacte de ``urpm upgrade`` avec nettoyage."""
-        queue, install = _queue_installing_then_erasing(["vieille-lib"])
+    def test_an_orphan_sweep_does_not_cover_the_refusal(self):
+        """The exact shape of ``urpm upgrade`` with a cleanup."""
+        queue, install = _queue_installing_then_erasing(["old-lib"])
 
         residual = queue._filter_problems(
             [REFUSAL], install, {"requires_preun"})
 
         assert residual == [REFUSAL]
 
-    def test_sans_aucune_suppression_le_refus_passe(self):
+    def test_with_no_erase_at_all_the_refusal_stands(self):
         queue, install = _queue_installing_then_erasing([])
 
         residual = queue._filter_problems(
@@ -58,11 +58,11 @@ class TestLeRefusSurvitAuFiltre:
 
         assert residual == [REFUSAL]
 
-    def test_sans_demandeur_connu_rien_n_est_exempté(self):
-        """``--force`` et ``--nodeps`` sautent la vérification.
+    def test_with_no_known_asker_nothing_is_exempted(self):
+        """``--force`` and ``--nodeps`` skip the check.
 
-        Le filtre n'a alors personne à nommer, et le côté sûr est de ne
-        rien exempter plutôt que de supposer.
+        The filter then has nobody to name, and the safe side is to
+        exempt nothing rather than to assume.
         """
         queue, install = _queue_installing_then_erasing(["requires_preun"])
 
@@ -71,10 +71,10 @@ class TestLeRefusSurvitAuFiltre:
         assert residual == [REFUSAL]
 
 
-class TestUneVraieCoupureEstBienExemptée:
+class TestARealSplitIsExemptedAsIntended:
 
-    def test_le_demandeur_part_plus_loin_dans_la_file(self):
-        """Là, et seulement là, la phrase est un artefact de découpage."""
+    def test_the_asker_leaves_further_down_the_queue(self):
+        """There, and only there, the sentence is a split artefact."""
         queue, install = _queue_installing_then_erasing(["requires_preun"])
 
         residual = queue._filter_problems(
@@ -82,27 +82,27 @@ class TestUneVraieCoupureEstBienExemptée:
 
         assert residual == []
 
-    def test_un_demandeur_sur_deux_ne_suffit_pas(self):
-        """rpm refuse la transaction entière, pas la moitié qui part."""
+    def test_one_asker_out_of_two_is_not_enough(self):
+        """rpm refuses the whole transaction, not the half that leaves."""
         queue, install = _queue_installing_then_erasing(["requires_preun"])
 
         residual = queue._filter_problems(
-            [REFUSAL], install, {"requires_preun", "un-survivant"})
+            [REFUSAL], install, {"requires_preun", "a-survivor"})
 
         assert residual == [REFUSAL]
 
 
-class TestLesAutresProblèmesGardentLeurSort:
+class TestOtherProblemsKeepTheirFate:
 
-    def test_déjà_installé_reste_bénin_pour_une_montée(self):
+    def test_already_installed_stays_benign_for_an_upgrade(self):
         queue, install = _queue_installing_then_erasing([])
         already = ("package a-2-1.x86_64 is already installed",
                    (rpm.RPMPROB_PKG_INSTALLED, None, 0))
 
         assert queue._filter_problems([already], install, set()) == []
 
-    def test_un_problème_d_un_autre_type_n_est_jamais_filtré(self):
-        """Même phrase, autre numéro : le numéro fait foi."""
+    def test_a_problem_of_another_type_is_never_filtered(self):
+        """Same sentence, other number: the number is what counts."""
         queue, install = _queue_installing_then_erasing(["requires_preun"])
         other = ("/bin/a is needed by (installed) requires_preun-1-1.x86_64",
                  (rpm.RPMPROB_CONFLICT, None, 0))

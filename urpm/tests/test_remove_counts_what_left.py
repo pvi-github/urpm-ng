@@ -36,16 +36,16 @@ from urpm.core.resolver import (
 )
 
 
-class TestLeCompteDesSuppressions:
-    """``ActionOutcomes.erased``, le symétrique de ``installed``."""
+class TestTheRemovalCount:
+    """``ActionOutcomes.erased``, the counterpart of ``installed``."""
 
-    def test_une_suppression_effective_est_comptée(self):
+    def test_a_removal_that_happened_is_counted(self):
         outcomes = ActionOutcomes(
             done=(("nginx-1.2-3.mga10.x86_64", "remove"),), judged=True)
 
         assert outcomes.erased == 1
 
-    def test_une_suppression_refusée_ne_l_est_pas(self):
+    def test_a_refused_removal_is_not(self):
         outcomes = ActionOutcomes(
             failed=(("nginx-1.2-3.mga10.x86_64", "remove", "preun"),),
             judged=True)
@@ -53,12 +53,11 @@ class TestLeCompteDesSuppressions:
         assert outcomes.erased == 0
         assert outcomes.incomplete
 
-    def test_une_installation_ne_compte_pas_comme_un_départ(self):
-        """Les deux propriétés partagent ``done`` et se répartissent.
+    def test_an_install_does_not_count_as_a_departure(self):
+        """Both properties share ``done`` and split it between them.
 
-        Une mise à jour y pose deux lignes, la nouvelle version et celle
-        qu'elle remplace ; aucune des deux propriétés ne doit compter
-        les deux.
+        An upgrade writes two lines there, the new version and the one
+        it replaces; neither property may count both.
         """
         outcomes = ActionOutcomes(
             done=(("apache-2-1.mga10.x86_64", "install"),
@@ -202,9 +201,9 @@ def _erase(db, outcomes: ActionOutcomes, *names, reported_count=None):
         return cmd_erase(_args(*names), db), ops
 
 
-class TestLaCommandeDitCeQuiEstParti:
+class TestTheCommandSaysWhatLeft:
 
-    def test_une_suppression_qui_a_eu_lieu(self, db, capsys):
+    def test_a_removal_that_took_place(self, db, capsys):
         rc, ops = _erase(db, ActionOutcomes(
             done=(("nginx-1-1.mga10.x86_64", "remove"),), judged=True),
             "nginx")
@@ -213,8 +212,8 @@ class TestLaCommandeDitCeQuiEstParti:
         assert "1 package erased" in capsys.readouterr().out
         assert ops.completed
 
-    def test_un_preun_qui_échoue_n_est_pas_un_succès(self, db, capsys):
-        """rpm garde le paquet : le compte est nul et le code de sortie 2."""
+    def test_a_failing_preun_is_not_a_success(self, db, capsys):
+        """rpm keeps the package: the count is zero and the exit code 2."""
         rc, _ops = _erase(db, ActionOutcomes(
             failed=(("nginx-1-1.mga10.x86_64", "remove",
                      "started-without-finishing"),), judged=True),
@@ -226,11 +225,11 @@ class TestLaCommandeDitCeQuiEstParti:
         assert "nginx-1-1.mga10.x86_64" in captured.err
         assert "started-without-finishing" in captured.err
 
-    def test_la_transaction_reste_validée(self, db):
-        """Un paquet refusé n'annule pas ce que les autres ont fait.
+    def test_the_transaction_stays_committed(self, db):
+        """A refused package does not undo what the others did.
 
-        Le code 2 décrit une transaction partielle, pas une transaction
-        avortée : l'historique doit garder ce qui est réellement arrivé.
+        Exit code 2 describes a partial transaction, not an aborted
+        one: the history must keep what really happened.
         """
         _rc, ops = _erase(db, ActionOutcomes(
             failed=(("nginx-1-1.mga10.x86_64", "remove", "preun"),),
@@ -238,7 +237,7 @@ class TestLaCommandeDitCeQuiEstParti:
 
         assert ops.completed
 
-    def test_un_paquet_sur_deux(self, db, capsys):
+    def test_one_package_out_of_two(self, db, capsys):
         rc, _ops = _erase(db, ActionOutcomes(
             done=(("apache-1-1.mga10.x86_64", "remove"),),
             failed=(("nginx-1-1.mga10.x86_64", "remove", "preun"),),
@@ -250,12 +249,11 @@ class TestLaCommandeDitCeQuiEstParti:
         assert "nginx-1-1.mga10.x86_64" in captured.err
         assert "apache-1-1.mga10.x86_64" not in captured.err
 
-    def test_ce_que_rpm_n_a_jamais_commencé_est_signalé_aussi(self, db,
-                                                              capsys):
-        """``skipped`` compte autant que ``failed`` pour l'opérateur.
+    def test_what_rpm_never_started_is_reported_too(self, db, capsys):
+        """``skipped`` counts as much as ``failed`` for the operator.
 
-        La distinction sert l'historique ; du point de vue de celui qui
-        enchaîne une commande derrière, le paquet est toujours là.
+        The distinction serves the history; from the point of view of
+        whoever chains a command behind, the package is still there.
         """
         rc, _ops = _erase(db, ActionOutcomes(
             skipped=(("nginx-1-1.mga10.x86_64", "remove",
@@ -264,11 +262,11 @@ class TestLaCommandeDitCeQuiEstParti:
         assert rc == 2
         assert "never-started" in capsys.readouterr().err
 
-    def test_sans_verdict_l_ancien_compte_subsiste(self, db, capsys):
-        """Une transaction non jugée garde le compte du fils.
+    def test_without_a_verdict_the_old_count_stands(self, db, capsys):
+        """An unjudged transaction keeps the child's count.
 
-        C'est ce à quoi ressemble, vu d'ici, un fils qui n'a rien tenté.
-        Le dire zéro serait aussi faux que de le dire réussi.
+        That is what a child which tried nothing looks like from here.
+        Calling it zero would be as wrong as calling it a success.
         """
         rc, _ops = _erase(db, ActionOutcomes(), "nginx", reported_count=1)
 

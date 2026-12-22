@@ -192,7 +192,7 @@ class TestTheErasePath:
         # and only that one: the 3.0 one keeps a live consumer.
         #
         # This is where the old rule cost a package: both typelibs were
-        # candidates, so « is there another provider left? » answered no
+        # candidates, so "is there another provider left?" answered no
         # for the 4.0 one as well, and it was kept for a consumer that
         # never wanted it.
         headers = [

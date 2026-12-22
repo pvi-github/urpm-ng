@@ -1,11 +1,11 @@
-"""Le côté médias doit répondre comme le côté rpmdb.
+"""The media side must answer like the rpmdb side.
 
-La synthesis range une dépendance dans une seule chaîne, contrainte
-comprise, ``typelib(GnomeDesktop)[== 4.0]``. L'égalité sur le nom nu ne
-tombait donc jamais sur une entrée versionnée, soit 22,7 % des lignes
-de ``requires`` sur une installation complète. Mesuré sur la base réelle
-avant correction : ``typelib(GnomeDesktop)`` rendait zéro consommateur
-là où six existaient.
+The synthesis keeps a dependency in a single string, constraint
+included, ``typelib(GnomeDesktop)[== 4.0]``.  Equality on the bare name
+therefore never landed on a versioned entry, that is 22.7% of the
+``requires`` rows on a full install.  Measured on the real database
+before the fix: ``typelib(GnomeDesktop)`` returned zero consumers where
+six existed.
 """
 
 from __future__ import annotations
@@ -45,9 +45,9 @@ def _package(db, name, requires=()):
     return pkg_id
 
 
-class TestLaContrainteEstHonorée:
+class TestTheConstraintIsHonoured:
 
-    def test_le_consommateur_de_la_bonne_version_est_rendu(self, db):
+    def test_the_consumer_of_the_right_version_is_returned(self, db):
         _package(db, "gnome-shell", ["typelib(GnomeDesktop)[== 4.0]"])
         _package(db, "lutris", ["typelib(GnomeDesktop)[== 3.0]"])
 
@@ -56,14 +56,14 @@ class TestLaContrainteEstHonorée:
 
         assert found == {"gnome-shell"}
 
-    def test_celui_de_l_autre_version_ne_l_est_pas(self, db):
+    def test_the_one_of_the_other_version_is_not(self, db):
         _package(db, "gnome-shell", ["typelib(GnomeDesktop)[== 4.0]"])
 
         assert db.whatrequires("typelib(GnomeDesktop)", "3.0") == []
 
-    def test_un_require_sans_contrainte_accepte_n_importe_quelle_version(self, db):
-        # Règle de rpm : une dépendance sans contrainte est satisfaite
-        # par n'importe quel fournisseur du nom.
+    def test_an_unconstrained_require_takes_any_version(self, db):
+        # rpm's rule: an unconstrained dependency is satisfied by any
+        # provider of the name.
         _package(db, "gjs", ["typelib(GnomeDesktop)"])
 
         found = {r["name"] for r in
@@ -71,9 +71,9 @@ class TestLaContrainteEstHonorée:
 
         assert found == {"gjs"}
 
-    def test_sans_version_connue_seul_le_nom_compte(self, db):
-        # Le passage D-Bus n'a pas de paquet en main : il demande par
-        # nom et reçoit tout, ce qui est le comportement d'avant.
+    def test_with_no_known_version_only_the_name_counts(self, db):
+        # The D-Bus path has no package in hand: it asks by name and
+        # gets everything, which is the earlier behaviour.
         _package(db, "gnome-shell", ["typelib(GnomeDesktop)[== 4.0]"])
         _package(db, "lutris", ["typelib(GnomeDesktop)[== 3.0]"])
 
@@ -82,12 +82,12 @@ class TestLaContrainteEstHonorée:
         assert found == {"gnome-shell", "lutris"}
 
 
-class TestLesPiègesDuPréfixe:
+class TestThePrefixTraps:
 
-    def test_un_nom_qui_contient_des_crochets_n_est_pas_confondu(self, db):
-        # ``python3.13dist(coverage[toml])`` est un nom entier, pas un
-        # nom suivi d'une contrainte.  Le balayage par préfixe le
-        # ramène, c'est au parseur de trancher.
+    def test_a_name_holding_brackets_is_not_mistaken(self, db):
+        # ``python3.13dist(coverage[toml])`` is one whole name, not a
+        # name followed by a constraint.  The prefix scan brings it
+        # back, and it is the parser's job to decide.
         _package(db, "tox", ["python3.13dist(coverage[toml])"])
 
         assert db.whatrequires("python3.13dist(coverage") == []
@@ -95,16 +95,16 @@ class TestLesPiègesDuPréfixe:
                  db.whatrequires("python3.13dist(coverage[toml])")}
         assert found == {"tox"}
 
-    def test_la_limite_s_applique_après_le_filtre(self, db):
-        """Le piège de cette correction.
+    def test_the_limit_applies_after_the_filter(self, db):
+        """The trap in this fix.
 
-        Appliquée en SQL, la limite tronque avant que la version soit
-        regardée : on garderait des lignes que le filtre allait jeter,
-        et on perdrait celles qu'il allait garder.
+        Applied in SQL, the limit truncates before the version is
+        looked at: we would keep rows the filter was about to drop, and
+        lose the ones it was about to keep.
         """
-        # Les lignes qui ne satisfont pas trient AVANT celles qui
-        # satisfont : sans ça, une limite appliquée en SQL rendrait la
-        # bonne réponse par accident et le test ne prouverait rien.
+        # The rows that do not satisfy sort BEFORE the ones that do:
+        # without that, a limit applied in SQL would give the right
+        # answer by accident and the test would prove nothing.
         for i in range(5):
             _package(db, f"aaa{i}", ["typelib(X)[== 1.0]"])
         for i in range(3):
@@ -116,14 +116,14 @@ class TestLesPiègesDuPréfixe:
         assert found == {"zzz0", "zzz1", "zzz2"}
 
 
-class TestLesTroisVerbes:
+class TestTheThreeVerbs:
 
     @pytest.mark.parametrize("table,method", [
         ("recommends", "whatrecommends"),
         ("suggests", "whatsuggests"),
     ])
-    def test_les_sœurs_suivent_la_même_règle(self, db, table, method):
-        pkg_id = _package(db, "consommateur")
+    def test_the_sisters_follow_the_same_rule(self, db, table, method):
+        pkg_id = _package(db, "consumer")
         conn = db._get_connection()
         conn.execute(f"INSERT INTO {table} (pkg_id, capability) VALUES (?,?)",
                      (pkg_id, "typelib(X)[== 2.0]"))
@@ -133,14 +133,15 @@ class TestLesTroisVerbes:
         assert getattr(db, method)("typelib(X)", "1.0") == []
 
 
-class TestLesAppelantsTransmettentLaVersion:
-    """La correction ne vaut que si l'appelant donne la version.
+class TestTheCallersPassTheVersion:
+    """The fix is worth nothing unless the caller gives the version.
 
-    Le socle a beau savoir filtrer, un site d'appel qui interroge par
-    nom seul reçoit tout, et le défaut est intact de son point de vue.
+    The layer below may well know how to filter, a call site that asks
+    by name alone gets everything, and from where it stands the defect
+    is untouched.
     """
 
-    def test_depends_passe_la_version_partout(self):
+    def test_depends_passes_the_version_everywhere(self):
         import ast
 
         src = (pathlib.Path(__file__).resolve().parents[2]
@@ -154,5 +155,5 @@ class TestLesAppelantsTransmettentLaVersion:
         ]
 
         assert not bare, (
-            f"depends.py interroge la base par nom seul aux lignes "
-            f"{bare} ; il faut passer la version du provide")
+            f"depends.py queries the database by name alone at lines "
+            f"{bare}; the provide's version must be passed")

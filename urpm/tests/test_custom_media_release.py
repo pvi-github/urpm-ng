@@ -1,29 +1,27 @@
-"""Un média personnalisé sans version dans son URL tombe dans le bon seau.
+"""A custom medium with no version in its URL lands in the right bucket.
 
-``urpm build --image mga11-64 spec1 spec2`` s'est arrêté sur ::
+``urpm build --image mga11-64 spec1 spec2`` stopped on ::
 
-    Erreur : Ambiguous media configuration: both 11 and cauldron media
+    Error: Ambiguous media configuration: both 11 and cauldron media
     are enabled. Use 'urpm config version-mode <system|cauldron>' to
     choose.
 
-Une chaîne de builds crée un média local pour y déposer ses paquets, et
-ce média était étiqueté avec le *numéro* de la release de la machine.
-Dans une image cauldron, les médias officiels sont étiquetés
-``cauldron`` et la machine s'annonce ``11`` : le média local arrivait
-donc seul de son côté, la configuration devenait ambiguë, et plus rien
-ne se résolvait.  Les deux specs ont échoué sur l'installation de leurs
-BuildRequires, sans que rien ne nomme le média fautif.
+A build chain creates a local medium to drop its packages into, and
+that medium was tagged with the machine's release *number*.  In a
+cauldron image the official media are tagged ``cauldron`` and the
+machine announces ``11``: the local medium therefore arrived alone on
+its own side, the configuration became ambiguous, and nothing resolved
+any more.  Both specs failed on installing their BuildRequires, with
+nothing naming the medium at fault.
 
-Le numéro était faux pour une deuxième raison : sur une racine
-étrangère, la release de cette machine-ci ne dit rien de l'arbre qu'on
-configure.
+The number was wrong for a second reason: on a foreign root, this
+machine's release says nothing about the tree being configured.
 
-Donc les médias déjà là répondent les premiers : ce sont eux que la
-résolution comparera à cette ligne, et une release sur laquelle ils
-s'accordent est le seau où elle va.  Ce sont aussi les seuls à pouvoir
-répondre dans un chroot qui n'a pas encore de fichier de release, ce
-qui est le cas de tout chroot tant que ``mageia-release-common`` n'y
-est pas installé.
+So the media already there answer first: they are what the resolution
+will compare this row against, and a release they agree on is the
+bucket it goes into.  They are also the only ones able to answer in a
+chroot that has no release file yet, which is every chroot until
+``mageia-release-common`` is installed in it.
 """
 
 from __future__ import annotations
@@ -34,7 +32,7 @@ from urpm.cli.commands.media import _release_of_this_database
 
 
 class _DB:
-    """Juste ce que la fonction lit."""
+    """Just what the function reads."""
 
     def __init__(self, media=(), urpm_root=None):
         self._media = list(media)
@@ -51,7 +49,7 @@ def _medium(version, enabled=1, name="m"):
 class TestTheMediaAlreadyThereAnswerFirst:
 
     def test_a_cauldron_database_tags_cauldron(self):
-        """Le cas du rapport, en un test."""
+        """The reported case, in one test."""
         db = _DB([_medium('cauldron', name='Core Release'),
                   _medium('cauldron', name='Core Updates')])
 
@@ -63,10 +61,10 @@ class TestTheMediaAlreadyThereAnswerFirst:
         assert _release_of_this_database(db) == '9'
 
     def test_a_disabled_medium_does_not_vote(self):
-        """Seuls les médias activés comptent, comme pour la résolution.
+        """Only enabled media count, as for the resolution.
 
-        Une image cauldron porte cinquante-huit médias désactivés et
-        deux activés ; ce sont les deux qui décident.
+        A cauldron image carries fifty-eight disabled media and two
+        enabled ones; the two are what decide.
         """
         db = _DB([_medium('cauldron', enabled=1),
                   _medium('10', enabled=0),
@@ -75,17 +73,17 @@ class TestTheMediaAlreadyThereAnswerFirst:
         assert _release_of_this_database(db) == 'cauldron'
 
     def test_a_placeholder_does_not_vote(self):
-        """``unknown`` est ce qu'écrit la migration d'un média illisible."""
+        """``unknown`` is what the migration writes for an unreadable medium."""
         db = _DB([_medium('cauldron'), _medium('unknown')])
 
         assert _release_of_this_database(db) == 'cauldron'
 
     @pytest.mark.parametrize("media", [
-        (),                                  # une base toute neuve
-        (_medium('9'), _medium('cauldron')),  # deux seaux, aucun accord
+        (),                                  # a brand new database
+        (_medium('9'), _medium('cauldron')),  # two buckets, no agreement
     ])
     def test_without_an_agreement_the_system_answers(self, media, monkeypatch):
-        """Et son identité, jamais son numéro."""
+        """And its identity, never its number."""
         from urpm.cli.commands import media as media_mod
 
         monkeypatch.setattr("urpm.core.config.get_system_identity",
@@ -94,7 +92,7 @@ class TestTheMediaAlreadyThereAnswerFirst:
         assert _release_of_this_database(_DB(media)) == 'cauldron'
 
     def test_the_root_is_asked_before_this_machine(self, monkeypatch):
-        """Une racine étrangère ne se tague pas avec la release d'ici."""
+        """A foreign root is not tagged with the release from here."""
         asked = []
 
         def identity(root=None):
@@ -108,7 +106,7 @@ class TestTheMediaAlreadyThereAnswerFirst:
         assert asked[0] == '/mnt/chroot'
 
     def test_a_chroot_that_cannot_say_falls_back_here(self, monkeypatch):
-        """Un chroot sans fichier de release, ce qu'est tout chroot neuf."""
+        """A chroot with no release file, which every fresh chroot is."""
         monkeypatch.setattr(
             "urpm.core.config.get_system_identity",
             lambda root=None: None if root else '10')
@@ -116,7 +114,7 @@ class TestTheMediaAlreadyThereAnswerFirst:
         assert _release_of_this_database(_DB(urpm_root='/mnt/fresh')) == '10'
 
     def test_nothing_anywhere_is_an_empty_string(self, monkeypatch):
-        """Et pas ``None``, que le générateur de noms prendrait mal."""
+        """And not ``None``, which the name generator would take badly."""
         monkeypatch.setattr("urpm.core.config.get_system_identity",
                             lambda root=None: None)
 

@@ -1,25 +1,23 @@
-"""Où ``urpm image`` va chercher urpm-ng-core, et pourquoi.
+"""Where ``urpm image`` goes looking for urpm-ng-core, and why.
 
-``urpm image update mga9-32`` s'arrêtait sur « no urpm-ng to install:
-no local build matches this target, and no configured media covers
-it », alors que le média MageiaBiz Urpm-NG de l'image portait
-``urpm-ng-core-0.9.14-35.mga9`` et venait d'être synchronisé trois
-lignes plus haut.
+``urpm image update mga9-32`` stopped on "no urpm-ng to install: no
+local build matches this target, and no configured media covers it",
+while the image's MageiaBiz Urpm-NG medium carried
+``urpm-ng-core-0.9.14-35.mga9`` and had been synchronised three lines
+above.
 
-Deux défauts se cumulaient, et aucun test ne couvrait l'arbre de
-décision lui-même.
+Two defects added up, and no test covered the decision tree itself.
 
-La sonde qui dit si un média de la cible fournit le paquet demandait
-``urpm q --qf '%{V}-%{R}' urpm-ng-core``.  ``q`` est l'alias de
-``search``, qui n'a pas de ``--qf`` : la commande sortait en 2 sur
-toutes les images jamais construites, et la réponse était toujours
-« aucun média ne le fournit ».
+The probe that says whether a medium of the target provides the package
+asked ``urpm q --qf '%{V}-%{R}' urpm-ng-core``.  ``q`` is the alias of
+``search``, which has no ``--qf``: the command exited 2 on every image
+ever built, and the answer was always "no medium provides it".
 
-Et l'arbre ne consultait le média de la cible que dans la branche « il
-y a un build local ».  Sans build local il sautait directement au
-média de l'hôte, dont la détection ne regardait que le premier serveur
-du média et abandonnait si celui-là n'avait pas de nom d'hôte, ce qui
-est le cas d'un miroir local en ``file://``.
+And the tree only consulted the target's medium in the "there is a
+local build" branch.  With no local build it jumped straight to the
+host's medium, whose detection looked at the medium's first server
+only and gave up if that one had no host name, which is the case of a
+local ``file://`` mirror.
 """
 
 from __future__ import annotations
@@ -59,18 +57,18 @@ def a_local_build(monkeypatch):
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  L'arbre de décision
+#  The decision tree
 # ──────────────────────────────────────────────────────────────────────
 
 class TestTheRuleTree:
 
     def test_a_standalone_target_takes_the_local_build(self, a_local_build):
-        """Règle 1 : rien ne fournit le paquet là-bas, le build entre."""
+        """Rule 1: nothing provides the package over there, the build goes in."""
         assert _decide(local_rpm=a_local_build) == SOURCE_LOCAL
 
     def test_a_target_with_media_keeps_them_without_a_tty(self,
                                                           a_local_build):
-        """Règle 2, en non interactif : le média de la cible gagne."""
+        """Rule 2, non-interactive: the target's medium wins."""
         assert _decide(local_rpm=a_local_build,
                        target_has_media=True) == "keep_media"
 
@@ -92,7 +90,7 @@ class TestTheRuleTree:
 
     def test_an_older_local_build_is_not_even_proposed(self, a_local_build,
                                                        monkeypatch):
-        """Une version connue et plus récente côté média clôt la question."""
+        """A known, newer version on the medium side settles it."""
         asked = []
         monkeypatch.setattr(mod, "_confirm_local_over_media",
                             lambda *_a: asked.append(True) or True)
@@ -103,11 +101,11 @@ class TestTheRuleTree:
         assert asked == []
 
     def test_no_local_build_and_the_target_has_media(self):
-        """Règle 3, le défaut : l'image sait se servir elle-même.
+        """Rule 3, the default: the image can serve itself.
 
-        C'est le cas du rapport.  La mise à jour qui suit installe le
-        paquet depuis le média de l'image, et il n'y a rien de
-        spécifique à faire ici.
+        That is the reported case.  The upgrade that follows installs
+        the package from the image's medium, and there is nothing
+        specific to do here.
         """
         assert _decide(target_has_media=True) == "keep_media"
 
@@ -116,7 +114,7 @@ class TestTheRuleTree:
             _decide()
 
     def test_the_host_media_is_the_last_resort(self, monkeypatch):
-        """Règle 4 : rien en local, rien dans la cible, mais l'hôte sert."""
+        """Rule 4: nothing local, nothing in the target, but the host serves."""
         monkeypatch.setattr(mod, "_target_media_reachable",
                             lambda *_a: True)
 
@@ -125,7 +123,7 @@ class TestTheRuleTree:
 
     def test_a_host_media_that_does_not_cover_the_target_is_refused(
             self, monkeypatch):
-        """Un dépôt peut publier 10/x86_64 et rien pour 9/aarch64."""
+        """A repository may publish 10/x86_64 and nothing for 9/aarch64."""
         monkeypatch.setattr(mod, "_target_media_reachable",
                             lambda *_a: False)
 
@@ -134,20 +132,20 @@ class TestTheRuleTree:
 
 
 class TestTheForcedArms:
-    """``--urpm-ng-source`` court-circuite l'arbre."""
+    """``--urpm-ng-source`` short-circuits the tree."""
 
     def test_local_forced_without_a_local_build_is_refused(self):
         with pytest.raises(mod._NoLocalMatchError):
             _decide(requested=SOURCE_LOCAL)
 
     def test_media_forced_wins_over_the_target_own_media(self):
-        """L'opérateur a demandé celui de l'hôte, il l'obtient."""
+        """The operator asked for the host's, they get it."""
         assert _decide(requested=SOURCE_MEDIA, target_has_media=True,
                        host_media={"name": "x"}) == SOURCE_MEDIA
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  La sonde posée au conteneur
+#  The probe put to the container
 # ──────────────────────────────────────────────────────────────────────
 
 class _Exec:
@@ -183,11 +181,11 @@ class TestTheContainerProbe:
             _FakeContainer(returncode=1), "cid") is False
 
     def test_the_command_is_one_urpm_really_accepts(self):
-        """Le défaut d'origine, épinglé là où il est né.
+        """The original defect, pinned where it was born.
 
-        ``urpm q --qf …`` sortait en 2 depuis toujours parce que
-        ``search`` n'a pas de ``--qf``.  Une commande fabriquée pour un
-        conteneur doit passer le vrai analyseur d'arguments.
+        ``urpm q --qf ...`` had always exited 2 because ``search`` has
+        no ``--qf``.  A command built for a container must go through
+        the real argument parser.
         """
         import contextlib
         import io
@@ -196,7 +194,7 @@ class TestTheContainerProbe:
 
         container = _FakeContainer()
         mod._container_media_provides_urpm_ng(container, "cid")
-        argv = container.commands[0][1:]  # sans « urpm »
+        argv = container.commands[0][1:]  # without "urpm"
 
         buffer = io.StringIO()
         with contextlib.redirect_stderr(buffer), \
@@ -205,11 +203,11 @@ class TestTheContainerProbe:
 
 
 # ──────────────────────────────────────────────────────────────────────
-#  Le média de l'hôte, et le serveur qui est derrière
+#  The host's medium, and the server behind it
 # ──────────────────────────────────────────────────────────────────────
 
 class _FakeDB:
-    """Les médias portant urpm-ng-core, et leurs serveurs."""
+    """The media carrying urpm-ng-core, and their servers."""
 
     def __init__(self, carrying, servers):
         self._carrying = carrying
@@ -239,13 +237,13 @@ def _mirror():
 class TestDetectHostSource:
 
     def test_a_media_served_only_from_a_local_tree_is_passed_over(self):
-        """Le défaut exact du rapport.
+        """The exact defect from the report.
 
-        Le ``urpm-ng-core`` le plus récent de l'hôte était dans un
-        média dont l'unique serveur est un répertoire local, sans nom
-        d'hôte : la détection prenait ce serveur-là, voyait un hôte
-        vide et rendait « aucun média pour cette cible », alors qu'un
-        autre média avec un miroir portait le paquet.
+        The host's newest ``urpm-ng-core`` sat in a medium whose only
+        server is a local directory, with no host name: the detection
+        took that server, saw an empty host and answered "no medium for
+        this target", while another medium with a mirror carried the
+        package.
         """
         db = _FakeDB(carrying=[49, 46],
                      servers={49: [_file_server()], 46: [_mirror()]})
@@ -275,23 +273,22 @@ class TestDetectHostSource:
 
 
 class TestTheHostRepositoryComesFirst:
-    """Et pas les médias de la cible, ce qui a coûté deux tours.
+    """And not the target's media, which cost two rounds.
 
-    Mettre les médias de la cible devant paraissait juste pour une
-    image qu'on met à jour : ils ont été choisis pour elle, et l'un
-    d'eux vient d'être synchronisé.  C'est faux, et silencieusement.
-    Les médias officiels de Mageia portent urpm-ng aussi, dans une
-    version plus ancienne, donc « un média le fournit » est vrai pour
-    presque toutes les images : la réponse devenait « garder les
-    médias », la mise à jour qui suit ne trouvait rien de plus récent,
-    et ``urpm image update`` annonçait une image rafraîchie qui n'avait
-    pas bougé.  Mesuré sur la mga9 : les médias officiels offrent la
-    ``0.9.14-1`` quand le dépôt de l'opérateur publie la ``0.9.14-35``.
+    Putting the target's media first looked right for an image being
+    updated: they were chosen for it, and one of them has just been
+    synchronised.  It is wrong, and silently so.  Mageia's official
+    media carry urpm-ng too, in an older version, so "a medium provides
+    it" is true for almost every image: the answer became "keep the
+    media", the upgrade that followed found nothing newer, and ``urpm
+    image update`` announced a refreshed image that had not moved.
+    Measured on mga9: the official media offer ``0.9.14-1`` while the
+    operator's repository publishes ``0.9.14-35``.
     """
 
     def test_the_repository_wins_over_the_media_of_the_target(self,
                                                               monkeypatch):
-        """Le cas qui annonçait une mise à jour sans en faire une."""
+        """The case that announced an update without making one."""
         monkeypatch.setattr(mod, "_target_media_reachable", lambda *_a: True)
 
         assert _decide(target_has_media=True,
@@ -300,10 +297,10 @@ class TestTheHostRepositoryComesFirst:
 
     def test_the_media_of_the_target_answer_when_no_repository_covers_it(
             self, monkeypatch):
-        """Un dépôt peut publier 10/x86_64 et rien pour cette release.
+        """A repository may publish 10/x86_64 and nothing for this release.
 
-        Alors les médias de la cible sont tout ce qu'il y a, et c'est
-        mieux que de ne pas toucher l'image.
+        Then the target's media are all there is, and that beats not
+        touching the image at all.
         """
         monkeypatch.setattr(mod, "_target_media_reachable", lambda *_a: False)
 
@@ -318,11 +315,10 @@ class TestTheHostRepositoryComesFirst:
             _decide(target_has_media=False)
 
     def test_the_two_entry_points_walk_the_same_order(self):
-        """Épinglé sur le code : plus de paramètre d'ordre à passer.
+        """Pinned on the code: no ordering parameter left to pass.
 
-        Deux ordres, c'étaient deux comportements qu'aucune sortie
-        visible ne distinguait, seulement la version de urpm-ng qui
-        finissait dans l'image.
+        Two orders meant two behaviours that no visible output told
+        apart, only the version of urpm-ng that ended up in the image.
         """
         import inspect as _inspect
 
@@ -332,16 +328,16 @@ class TestTheHostRepositoryComesFirst:
 
 
 class TestWhatTheContainerSaysItIs:
-    """Un conteneur nomme sa release, et c'est l'identité qui compte.
+    """A container names its release, and the identity is what counts.
 
-    ``/etc/os-release`` d'une cauldron annonce la version qu'elle est en
-    train de *devenir*, ``VERSION_ID=11``, pendant que ``/etc/version``
-    dit ``11 0.0.5 cauldron`` et que tous les miroirs servent l'arbre
-    sous ``cauldron/``.  La sonde lisait le premier fichier : le dépôt
-    de l'opérateur était donc cherché sous ``/11/x86_64/``, un 404,
-    alors qu'il avait `urpm-ng-core-0.9.14-40.mga11` sous
-    ``/cauldron/x86_64/``.  L'image n'était jamais rafraîchie et la
-    commande disait l'avoir fait.
+    A cauldron's ``/etc/os-release`` announces the version it is in the
+    process of *becoming*, ``VERSION_ID=11``, while ``/etc/version``
+    says ``11 0.0.5 cauldron`` and every mirror serves the tree under
+    ``cauldron/``.  The probe read the first file: the operator's
+    repository was therefore looked for under ``/11/x86_64/``, a 404,
+    while it had `urpm-ng-core-0.9.14-40.mga11` under
+    ``/cauldron/x86_64/``.  The image was never refreshed and the
+    command said it had been.
     """
 
     class _Container:
@@ -384,10 +380,10 @@ class TestWhatTheContainerSaysItIs:
         assert mod._container_identity(self._Container({}), "cid") is None
 
     def test_the_authority_is_the_one_that_decides(self):
-        """Les trois fichiers lui sont remis, l'ordre est le sien.
+        """The three files are handed to it, the order is its own.
 
-        Cette sonde était le sixième site à répondre seul à cette
-        question, et le troisième à se tromper sur une cauldron.
+        This probe was the sixth site answering that question on its
+        own, and the third to get a cauldron wrong.
         """
         container = self._Container({"version": "11 0.0.5 cauldron\n"})
 

@@ -1,15 +1,14 @@
-"""Les enfants que le parent n'attend pas doivent finir par être ramassés.
+"""Children the parent does not wait for must end up reaped.
 
-La synchronisation intelligente rend la main au parent dès la fin de
-l'extraction, pendant que l'enfant poursuit les triggers. Ne pas
-l'attendre est volontaire, c'est ce qui rend deux minutes à
-l'utilisateur. Mais personne ne le ramasse ensuite : sans effet pour la
-CLI, dont le parent se termine et dont init adopte l'orphelin, et une
-entrée de table de processus perdue par transaction dans un service qui
-vit des jours.
+Smart sync hands control back to the parent as soon as extraction ends,
+while the child goes on running the triggers.  Not waiting for it is
+deliberate, it is what gives the user two minutes back.  But nobody
+reaps it afterwards: harmless for the CLI, whose parent exits and whose
+orphan init adopts, and one lost process table entry per transaction in
+a service that lives for days.
 
-Constaté sur la machine de développement : PID 2931114, état ``ZNs``,
-père le service D-Bus lui-même, né pendant une réinstallation.
+Seen on the development machine: PID 2931114, state ``ZNs``, parent the
+D-Bus service itself, born during a reinstall.
 """
 
 from __future__ import annotations
@@ -29,7 +28,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    """Le registre est au niveau du module : on le rend aux tests vide."""
+    """The registry is module level: hand it to the tests empty."""
     with tq._UNREAPED_LOCK:
         tq._UNREAPED_CHILDREN.clear()
     yield
@@ -38,22 +37,22 @@ def _clean_registry():
 
 
 def _spawn(exit_after: float = 0.0) -> int:
-    """Un vrai enfant, pour ne pas prouver le ramassage sur une maquette."""
+    """A real child, so the reaping is not proven on a mock-up."""
     pid = os.fork()
-    if pid == 0:                                  # pragma: no cover - enfant
+    if pid == 0:                                  # pragma: no cover - child
         if exit_after:
             time.sleep(exit_after)
         os._exit(0)
     return pid
 
 
-class TestLeRamassage:
+class TestTheReaping:
 
-    def test_un_enfant_terminé_est_ramassé(self):
+    def test_a_finished_child_is_reaped(self):
         pid = _spawn()
         with tq._UNREAPED_LOCK:
             tq._UNREAPED_CHILDREN.add(pid)
-        # Laisser le temps à l'enfant de mourir avant de le ramasser.
+        # Give the child time to die before reaping it.
         for _ in range(200):
             if os.path.exists(f"/proc/{pid}"):
                 with open(f"/proc/{pid}/stat") as fh:
@@ -64,7 +63,7 @@ class TestLeRamassage:
         assert tq.reap_finished_children() == 1
         assert pid not in tq._UNREAPED_CHILDREN
 
-    def test_un_enfant_vivant_est_laissé_pour_la_fois_d_après(self):
+    def test_a_live_child_is_left_for_the_next_sweep(self):
         pid = _spawn(exit_after=30)
         with tq._UNREAPED_LOCK:
             tq._UNREAPED_CHILDREN.add(pid)
@@ -75,25 +74,25 @@ class TestLeRamassage:
             os.kill(pid, 9)
             os.waitpid(pid, 0)
 
-    def test_un_pid_qui_n_est_pas_le_nôtre_sort_du_registre(self):
-        # Le père de ce processus n'est pas son enfant : waitpid rend
-        # ChildProcessError, et on ne garde pas une entrée morte.
+    def test_a_pid_that_is_not_ours_leaves_the_registry(self):
+        # This process's parent is not its child: waitpid raises
+        # ChildProcessError, and we keep no dead entry.
         with tq._UNREAPED_LOCK:
             tq._UNREAPED_CHILDREN.add(os.getppid())
 
         assert tq.reap_finished_children() == 1
         assert not tq._UNREAPED_CHILDREN
 
-    def test_le_statut_des_sous_processus_voisins_n_est_pas_volé(self):
-        """Le balayage n'attend jamais sur ``-1``.
+    def test_a_sibling_subprocess_status_is_not_stolen(self):
+        """The sweep never waits on ``-1``.
 
-        Le même processus lance rpm et podman par ``subprocess``.  Un
-        ``waitpid(-1)`` ramasserait leur statut au passage et leur
-        ``wait`` lèverait ou mentirait.
+        The same process runs rpm and podman through ``subprocess``.  A
+        ``waitpid(-1)`` would collect their status on the way and their
+        own ``wait`` would raise or lie.
         """
-        # ``/bin/false`` et pas ``/bin/true`` : quand on lui vole son
-        # statut, CPython encaisse l'ECHILD et rend 0.  Seul un code de
-        # retour non nul distingue le vol de l'attente normale.
+        # ``/bin/false`` and not ``/bin/true``: when its status is
+        # stolen, CPython swallows the ECHILD and returns 0.  Only a
+        # non-zero exit code tells theft from a normal wait.
         proc = subprocess.Popen(["/bin/false"])
         pid = _spawn()
         with tq._UNREAPED_LOCK:
@@ -105,10 +104,10 @@ class TestLeRamassage:
         assert proc.wait(timeout=5) == 1
 
 
-class TestLeCâblage:
-    """Les deux points d'appel, épinglés sur la source."""
+class TestTheWiring:
+    """The two call sites, pinned on the source."""
 
-    def test_le_fork_balaie_avant_de_se_dédoubler(self):
+    def test_the_fork_sweeps_before_splitting_in_two(self):
         src = (REPO / "urpm/core/transaction_queue.py").read_text()
         tree = ast.parse(src)
         fork_line = next(
@@ -121,21 +120,21 @@ class TestLeCâblage:
             and getattr(node.func, "id", None) == "reap_finished_children"]
 
         assert any(line < fork_line for line in sweep_lines), (
-            "le balayage doit précéder le fork, sinon l'enfant précédent "
-            "attend la transaction d'après la prochaine")
+            "the sweep must come before the fork, or the previous child "
+            "waits for the transaction after the next one")
 
-    def test_la_branche_sans_attente_inscrit_l_enfant(self):
+    def test_the_branch_that_does_not_wait_registers_the_child(self):
         src = (REPO / "urpm/core/transaction_queue.py").read_text()
 
         assert "_UNREAPED_CHILDREN.add(child_pid)" in src, (
-            "la branche smart sync doit inscrire l'enfant qu'elle "
-            "renonce à attendre")
+            "the smart sync branch must register the child it gives up "
+            "waiting for")
 
     @pytest.mark.parametrize("relpath", [
         "urpm/daemon/scheduler.py",
         "urpm/dbus/service.py",
     ])
-    def test_les_processus_qui_durent_balaient_au_repos(self, relpath):
+    def test_long_lived_processes_sweep_when_idle(self, relpath):
         tree = ast.parse((REPO / relpath).read_text())
         called = any(
             isinstance(node, ast.Call)
@@ -143,5 +142,5 @@ class TestLeCâblage:
             for node in ast.walk(tree))
 
         assert called, (
-            f"{relpath} vit des jours : il doit appeler "
-            "reap_finished_children, pas seulement l'importer")
+            f"{relpath} lives for days: it must call "
+            "reap_finished_children, not merely import it")

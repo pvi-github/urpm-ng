@@ -118,10 +118,10 @@ def test_download_progress_samples_and_speed(monkeypatch):
     print()
 
 def test_download_progress_display():
-    # Initialisation du display
+    # Display set-up
     display = DownloadProgressDisplay(num_workers=4, bar_width=20, name_width=20)
 
-    # Création de faux objets DownloadProgress pour simuler des téléchargements
+    # Fake DownloadProgress objects, to stand in for real downloads
     class MockProgress:
         def __init__(self, name, bytes_done, bytes_total, speed):
             self.name = name
@@ -133,14 +133,14 @@ def test_download_progress_display():
         def get_speed(self):
             return self.speed
 
-    # Test 1: Affichage initial avec aucun téléchargement
-    print("Test 1: Aucun téléchargement")
+    # Test 1: initial display with no download at all
+    print("Test 1: no download")
     slots_status = [(0, None), (1, None), (2, None), (3, None)]
     result = display.render(0, 4, 0, 1000000, slots_status)
     print(result)
 
-    # Test 2: Affichage avec des téléchargements en cours
-    print("Test 2: Téléchargements en cours")
+    # Test 2: display with downloads under way
+    print("Test 2: downloads under way")
     progress1 = MockProgress("neovim-data", 123456, 4321000, 12345.6)
     progress2 = MockProgress("blablabla", 456789, 4321000, 45678.9)
     progress3 = MockProgress("prout", 1000000, 1600000, 100000.0)
@@ -158,8 +158,8 @@ def test_download_progress_display():
     assert("prout" in result)
     print(result)
 
-    # Test 3: Affichage avec des noms longs (troncature)
-    print("Test 3: Noms longs (troncature)")
+    # Test 3: display with long names (truncation)
+    print("Test 3: long names (truncation)")
     long_name = "very-long-package-name-that-exceeds-the-name-width"
     progress4 = MockProgress(long_name, 500000, 1000000, 50000.0)
     slots_status = [(0, progress4)]
@@ -167,8 +167,8 @@ def test_download_progress_display():
     assert("very-long-package-n…" in result)
     assert("[██████████░░░░░░░░░░]" in result)
 
-    # Test 4: Affichage avec des vitesses différentes
-    print("Test 4: Vitesses différentes")
+    # Test 4: display with differing speeds
+    print("Test 4: differing speeds")
     fast_progress = MockProgress("fast-pkg", 100000, 1000000, 1000000.0)
     slow_progress = MockProgress("slow-pkg", 10000, 1000000, 1000.0)
     slots_status = [(0, fast_progress), (2, slow_progress)]
@@ -177,8 +177,8 @@ def test_download_progress_display():
     assert("9.8KB/976.6KB (fr2.rpmfind.net)" in result)
     print(result)
 
-    # Test 5: Affichage avec des tailles différentes
-    print("Test 5: Tailles différentes")
+    # Test 5: display with differing sizes
+    print("Test 5: differing sizes")
     small_progress = MockProgress("small", 50000, 100000, 5000.0)
     large_progress = MockProgress("large", 50000000, 100000000, 5000000.0)
     slots_status = [(0, small_progress), (1, large_progress)]

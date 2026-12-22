@@ -1,15 +1,14 @@
-"""``--json`` rend du JSON, et rien d'autre.
+"""``--json`` returns JSON, and nothing else.
 
-Le drapeau existe depuis longtemps sur trente-trois commandes et
-n'était honoré par aucune : ``urpm show urpm-ng-core --json``
-imprimait le bloc humain, codes ANSI compris, même dans un tube.  Un
-drapeau qui ment est pire que pas de drapeau, parce qu'on écrit du code
-par-dessus.
+The flag has existed for a long time on thirty-three commands and was
+honoured by none of them: ``urpm show urpm-ng-core --json`` printed the
+human block, ANSI codes included, even into a pipe.  A flag that lies
+is worse than no flag, because code gets written on top of it.
 
-Deux commandes le tiennent maintenant, ``search`` et ``show``, et ce
-fichier épingle ce qu'elles promettent : un seul document sur la sortie
-standard, les clés publiées et elles seules, et le code de retour qui
-distingue « rien trouvé » de « ça s'est mal passé ».
+Two commands now keep it, ``search`` and ``show``, and this file pins
+what they promise: one single document on standard output, the
+published keys and only those, and the exit code that tells "nothing
+found" from "something went wrong".
 """
 
 from __future__ import annotations
@@ -38,8 +37,8 @@ ROW = {
     "media_name": "URPM Testing",
 }
 
-#: Une fiche complète, telle que ``get_package_info`` la rend : les
-#: champs publiables et, mêlés dedans, les nôtres.
+#: A complete record, as ``get_package_info`` returns it: the
+#: publishable fields and, mixed in with them, our own.
 INFO = dict(ROW, **{
     "epoch": 0,
     "description": "The resolver, the CLI and the database.",
@@ -58,15 +57,15 @@ INFO = dict(ROW, **{
     "conflicts": [],
 })
 
-#: Ce que la base porte pour elle-même et qui ne doit jamais sortir :
-#: une clé publiée est un contrat, et celles-ci sont des détails
-#: d'implémentation.
+#: What the database carries for itself and must never leave: a
+#: published key is a contract, and these are implementation
+#: details.
 OURS = ("id", "media_id", "name_lower", "pkg_hash", "added_timestamp",
         "server_last_modified", "source", "filesize")
 
 
 class _Ops:
-    """``PackageOperations`` réduit à ce que les deux commandes lisent."""
+    """``PackageOperations`` cut down to what the two commands read."""
 
     def __init__(self, _db=None):
         self.rows = [dict(ROW)]
@@ -144,7 +143,7 @@ class TestShow:
 
         assert document["requires"] == INFO["requires"]
         assert document["provides"] == INFO["provides"]
-        # An empty array says « none », and is left out rather than
+        # An empty array says "none", and is left out rather than
         # published as a fact.
         assert "conflicts" not in document
 

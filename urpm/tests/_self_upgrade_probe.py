@@ -1,27 +1,26 @@
-"""Rejoue une auto-mise à jour d'urpm-ng, dans un interpréteur à part.
+"""Replays an urpm-ng self-upgrade, in a separate interpreter.
 
-Appelé par ``test_calling_replaced_code.py``, qui lui donne deux
-arbres : celui d'avant et celui d'après.  Le scénario est celui du
-rapport de terrain, et il ne peut pas se jouer dans le processus de
-pytest, où ``urpm`` est déjà importé depuis l'arbre courant.
+Called by ``test_calling_replaced_code.py``, which hands it two trees:
+the one from before and the one from after.  The scenario is the one
+from the field report, and it cannot be played inside the pytest
+process, where ``urpm`` is already imported from the current tree.
 
-Le nom commence par un tiret bas pour que pytest ne le collecte pas :
-c'est un programme, pas un fichier de tests.
+The name starts with an underscore so pytest does not collect it: this
+is a program, not a test file.
 
-    python3 -I _self_upgrade_probe.py <arbre-ancien> <arbre-neuf>
+    python3 -I _self_upgrade_probe.py <old-tree> <new-tree>
 
-Déroulé, dans l'ordre où un vrai processus le vit :
+The sequence, in the order a real process lives it:
 
-1. l'arbre ancien est recopié dans un répertoire de travail ;
-2. on importe ce qu'un processus a en mémoire avant le commit ;
-3. les fichiers sont écrasés par l'arbre neuf, ce que fait rpm ;
-4. on importe ce que la queue post-commit importe paresseusement,
-   lu sur le disque neuf, dans un processus dont ``urpm.core.hooks``
-   reste l'ancien ;
-5. on appelle.
+1. the old tree is copied into a working directory;
+2. we import what a process holds in memory before the commit;
+3. the files are overwritten by the new tree, which is what rpm does;
+4. we import what the post-commit tail imports lazily, read from the
+   new disk, in a process whose ``urpm.core.hooks`` stays the old one;
+5. we call.
 
-Chaque étape franchie s'annonce sur la sortie standard par une ligne
-``PROBE <clé>=<valeur>``, que le test lit.
+Every step reached announces itself on standard output with a
+``PROBE <key>=<value>`` line, which the test reads.
 """
 
 from __future__ import annotations
@@ -41,7 +40,7 @@ def main(old_tree: Path, new_tree: Path, workdir: Path) -> int:
     shutil.copytree(old_tree, staged)
     sys.path.insert(0, str(workdir))
 
-    # ── Avant le commit : ce que le processus porte en mémoire ──
+    # -- Before the commit: what the process holds in memory --
     import urpm.core.hooks as hooks_then
     import urpm.core.init_system as init_then
 
@@ -54,7 +53,7 @@ def main(old_tree: Path, new_tree: Path, workdir: Path) -> int:
     entries = [hooks_then.TriggeredHook(restart, frozenset({"urpm-dbus"}))]
 
     class OpsOfThen:
-        """La signature d'alors, à un seul paramètre."""
+        """The signature of the day, with a single parameter."""
 
         def __init__(self):
             self.acted = None
@@ -78,7 +77,7 @@ def main(old_tree: Path, new_tree: Path, workdir: Path) -> int:
                     f"{new_tree}/", f"{staged}/"], check=True)
     say("replaced", "ok")
 
-    # ── Après le commit : importé maintenant, donc lu sur le neuf ──
+    # -- After the commit: imported now, so read from the new tree --
     try:
         from urpm.cli.helpers import hook_report
     except Exception as exc:  # noqa: BLE001 - c'est ce qu'on mesure

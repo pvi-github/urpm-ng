@@ -96,9 +96,9 @@ def _installed(monkeypatch, *evrs, name="a", arch="x86_64"):
                         lambda n, root="/": packages if n == name else [])
 
 
-class TestLaCommandeLeDit:
+class TestTheCommandSaysSo:
 
-    def test_un_paquet_retenu_n_est_pas_un_succès(self, db, capsys,
+    def test_a_held_back_package_is_not_a_success(self, db, capsys,
                                                   monkeypatch):
         _seed(db, version="2", release="1")
         _empty_plan(monkeypatch)
@@ -112,8 +112,8 @@ class TestLaCommandeLeDit:
         assert "1-1" in out
         assert "2-1" in out
 
-    def test_un_vrai_no_op_garde_son_message(self, db, capsys, monkeypatch):
-        """Installé à la version que le média propose : rien à faire."""
+    def test_a_real_no_op_keeps_its_message(self, db, capsys, monkeypatch):
+        """Installed at the version the medium offers: nothing to do."""
         _seed(db, version="2", release="1")
         _empty_plan(monkeypatch)
         _installed(monkeypatch, "2-1")
@@ -123,9 +123,9 @@ class TestLaCommandeLeDit:
         assert "Nothing to do" in capsys.readouterr().out
         assert rc == 0
 
-    def test_un_paquet_absent_de_la_machine_garde_son_message(
+    def test_a_package_absent_from_the_machine_keeps_its_message(
             self, db, capsys, monkeypatch):
-        """Pas installé du tout : ce n'est pas une rétention."""
+        """Not installed at all: that is not a hold back."""
         _seed(db, version="2", release="1")
         _empty_plan(monkeypatch)
         _installed(monkeypatch)
@@ -136,51 +136,51 @@ class TestLaCommandeLeDit:
         assert rc == 0
 
 
-class TestLaComparaisonSuitRpm:
+class TestTheComparisonFollowsRpm:
 
     @staticmethod
     def _candidate(version, release="1"):
         return {"name": "a", "version": version, "release": release,
                 "epoch": 0, "arch": "x86_64"}
 
-    def test_dix_est_au_dessus_de_neuf(self, monkeypatch):
-        """Le piège classique : en ordre de chaînes, 1.10 passe sous 1.9."""
+    def test_ten_is_above_nine(self, monkeypatch):
+        """The classic trap: in string order, 1.10 sorts below 1.9."""
         _installed(monkeypatch, "1.9-1")
 
         assert _newer_in_media_than_installed(
             self._candidate("1.10"), "/") == ("1.9-1", "1.10-1")
 
-    def test_neuf_n_est_pas_au_dessus_de_dix(self, monkeypatch):
+    def test_nine_is_not_above_ten(self, monkeypatch):
         _installed(monkeypatch, "1.10-1")
 
         assert _newer_in_media_than_installed(
             self._candidate("1.9"), "/") is None
 
-    def test_la_copie_la_plus_haute_fait_foi(self, monkeypatch):
-        """Installé deux fois, dont une vieille : ce n'est pas une rétention.
+    def test_the_highest_copy_is_what_counts(self, monkeypatch):
+        """Installed twice, one of them old: that is no hold back.
 
-        Un paquet présent pour deux architectures ne doit pas paraître
-        retenu parce que l'une des deux est en retard.
+        A package present for two architectures must not look held
+        back because one of the two lags behind.
         """
         _installed(monkeypatch, "1-1", "2-1")
 
         assert _newer_in_media_than_installed(
             self._candidate("2"), "/") is None
 
-    def test_un_epoch_l_emporte_sur_la_version(self, monkeypatch):
+    def test_an_epoch_wins_over_the_version(self, monkeypatch):
         _installed(monkeypatch, "1:3-1")
 
         assert _newer_in_media_than_installed(
             self._candidate("9"), "/") is None
 
 
-class _MediaDbSansFichiers:
-    """Ce que répond une base de médias : la synthesis ne liste pas un chemin.
+class _MediaDbWithoutFiles:
+    """What a media database answers: the synthesis lists no path.
 
-    Un index de média ne déclare un fichier en provide que si quelque
-    chose l'a requis, donc la question « qui fournit /bin/a » y revient
-    vide même quand le fichier est bien présent sur la machine.  C'est
-    le pool, qui lit le contenu réel des paquets, qui tranche.
+    A media index declares a file as a provide only when something
+    required it, so the question "who provides /bin/a" comes back empty
+    there even when the file is on the machine.  It is the pool, which
+    reads what the packages really hold, that decides.
     """
 
     def whatprovides(self, capability):
@@ -191,7 +191,7 @@ class _MediaDbSansFichiers:
 
 
 def _fixture_pool():
-    """``a-1`` et ``requires_preun-1`` installés, ``a-2`` seul au média."""
+    """``a-1`` and ``requires_preun-1`` installed, ``a-2`` alone in the medium."""
     pool = solv.Pool()
     pool.setdisttype(solv.Pool.DISTTYPE_RPM)
     pool.setarch("x86_64")
@@ -207,8 +207,8 @@ def _fixture_pool():
     return pool
 
 
-class TestLeSolveurEstRappeléÀLOrdre:
-    """Le diagnostic doit nommer le paquet qui bloque, pas s'excuser."""
+class TestTheSolverIsCalledToAccount:
+    """The diagnosis must name the blocking package, not apologise."""
 
     @staticmethod
     def _resolver(pool):
@@ -216,11 +216,11 @@ class TestLeSolveurEstRappeléÀLOrdre:
 
         resolver = Resolver.__new__(Resolver)
         resolver.pool = pool
-        resolver.db = _MediaDbSansFichiers()
+        resolver.db = _MediaDbWithoutFiles()
         resolver.install_recommends = False
         return resolver
 
-    def test_la_raison_nomme_le_demandeur_et_la_capacité(self):
+    def test_the_reason_names_the_asker_and_the_capability(self):
         reasons = self._resolver(_fixture_pool()).explain_held_back(
             "a", arch="x86_64")
 
@@ -228,20 +228,20 @@ class TestLeSolveurEstRappeléÀLOrdre:
         assert "requires_preun-1-1.x86_64" in reasons[0]
         assert "/bin/a" in reasons[0]
         assert "would remove" in reasons[0], (
-            "la capacité est encore fournie, par un paquet qui part : ce "
-            "n'est pas « aucun média ne la porte »")
+            "the capability is still provided, by a package that leaves: "
+            "this is not 'no medium carries it'")
 
-    def test_sans_candidat_au_média_il_n_y_a_rien_à_expliquer(self):
+    def test_with_no_candidate_in_the_medium_there_is_nothing_to_explain(self):
         pool = _fixture_pool()
-        reasons = self._resolver(pool).explain_held_back("inexistant")
+        reasons = self._resolver(pool).explain_held_back("nonexistent")
 
         assert reasons == []
 
 
-class TestLaCommandeRelaieLaRaison:
+class TestTheCommandRelaysTheReason:
 
-    def test_la_phrase_du_solveur_est_affichée(self, db, capsys,
-                                               monkeypatch):
+    def test_the_solvers_sentence_is_printed(self, db, capsys,
+                                             monkeypatch):
         _seed(db, version="2", release="1")
         _empty_plan(monkeypatch)
         _installed(monkeypatch, "1-1")
@@ -258,10 +258,10 @@ class TestLaCommandeRelaieLaRaison:
         assert "b-1-1.x86_64" in out
         assert "/bin/a" in out
         assert "No plan reaches it" not in out, (
-            "la phrase générique est un repli, pas un doublon")
+            "the generic sentence is a fallback, not a duplicate")
 
-    def test_sans_raison_la_phrase_générique_reste(self, db, capsys,
-                                                   monkeypatch):
+    def test_without_a_reason_the_generic_sentence_stays(self, db, capsys,
+                                                         monkeypatch):
         _seed(db, version="2", release="1")
         _empty_plan(monkeypatch)
         _installed(monkeypatch, "1-1")

@@ -1,21 +1,21 @@
-"""Les médias cibles doivent hériter du choix de l'utilisateur.
+"""Target media must inherit the user's own choice.
 
-Sur la machine d'un testeur, un distupgrade 9 vers 10 a créé soixante
-médias cibles, en a activé zéro, synchronisé « 0/0 », et accusé le
-résolveur :
+On a tester's machine, a 9 to 10 distupgrade created sixty target
+media, enabled none of them, synchronised "0/0", and blamed the
+resolver:
 
-    distupgrade solve returned ZERO actions — every candidate was held
+    distupgrade solve returned ZERO actions - every candidate was held
     by libsolv.  ... this is a resolver anomaly.  Please report
 
-Le résolveur n'y était pour rien, on lui avait donné un pool vide.
-L'héritage d'activation reposait sur le ``short_name``, que seul notre
-catalogue produit : ses médias venaient de la configuration d'urpmi et
-portaient autre chose, donc aucune correspondance, donc tout
-désactivé. Et un ensemble de correspondances vide était pris pour
-« l'utilisateur n'avait rien d'actif ».
+The resolver had nothing to do with it, it had been handed an empty
+pool.  Enable inheritance keyed on ``short_name``, which only our own
+catalogue produces: those media came from urpmi's configuration and
+carried something else, so nothing matched, so everything was
+disabled.  And an empty match set was read as "the user had nothing
+enabled".
 
-Le catalogue est servi en ``file://`` : pas de réseau, mais la vraie
-fonction, la vraie primitive d'upsert et la vraie base.
+The catalogue is served over ``file://``: no network, but the real
+function, the real upsert primitive and the real database.
 """
 
 from __future__ import annotations
@@ -46,10 +46,10 @@ media_type=official:release
 noauto=1
 """
 
-#: Le catalogue 32 bits de la cible, tel que le miroir le sert.  Il est
-#: déposé sous ``10/i586/`` et se déclare ``arch=i686`` : c'est l'alias
-#: réel de Mageia 10, mesuré sur miroir, et c'est ce que l'ancien nom
-#: d'arbre doit traverser pour retrouver ses médias.
+#: The target's 32-bit catalogue, as the mirror serves it.  It sits
+#: under ``10/i586/`` and declares ``arch=i686``: that is Mageia 10's
+#: real alias, measured on a mirror, and it is what the old tree name
+#: must cross to find its media again.
 MEDIA_CFG_32 = """[media_info]
 version=10
 arch=i686
@@ -62,7 +62,7 @@ media_type=official:release
 
 @pytest.fixture
 def world():
-    """Une base neuve et les catalogues cibles sur disque."""
+    """A fresh database and the target catalogues on disk."""
     root = pathlib.Path(tempfile.mkdtemp())
     cfg = root / "10/x86_64/media/media_info"
     cfg.mkdir(parents=True)
@@ -94,10 +94,10 @@ def _source_media(conn, name, short_name, section="core/release",
 
 
 def _stage1_with_32bit(db, sections=None):
-    """La même séquence, en suivant aussi l'arbre étranger.
+    """The same sequence, following the foreign tree as well.
 
-    L'ordre de la vraie fonction : les deux collectes lisent
-    ``enabled``, donc elles passent avant la désactivation.
+    The real function's order: both collections read ``enabled``, so
+    they come before the disabling.
     """
     if sections is None:
         sections = _collect_source_enabled_sections(db, "9")
@@ -110,12 +110,13 @@ def _stage1_with_32bit(db, sections=None):
 
 
 def _stage1(db, sections=None):
-    """La séquence réelle : collecter, désactiver, insérer.
+    """The real sequence: collect, disable, insert.
 
-    L'ordre compte : la collecte précède la désactivation, qui suffixe
-    les noms source en ``[dg:9]`` et libère ainsi le nom canonique
-    pour le média cible.  Sauter cette étape fait échouer l'insertion
-    sur la contrainte d'unicité, ce qui n'est pas le sujet ici.
+    The order matters: the collection comes before the disabling, which
+    suffixes the source names with ``[dg:9]`` and so frees the
+    canonical name for the target medium.  Skipping that step makes the
+    insert fail on the uniqueness constraint, which is not the subject
+    here.
     """
     if sections is None:
         sections = _collect_source_enabled_sections(db, "9")
@@ -130,41 +131,40 @@ def _enabled(conn):
         "SELECT short_name, enabled FROM media WHERE mageia_version='10'")}
 
 
-class TestLaCléDHéritage:
+class TestTheInheritanceKey:
 
-    def test_la_version_ne_fait_pas_partie_de_la_clé(self):
+    def test_the_version_is_no_part_of_the_key(self):
         assert (_section_key("9/x86_64/media/core/release", "x86_64")
                 == _section_key("10/x86_64/media/core/release", "x86_64"))
 
-    def test_l_architecture_en_fait_partie(self):
+    def test_the_architecture_is_part_of_it(self):
         assert (_section_key("10/i686/media/core/release", "i686")
                 != _section_key("10/x86_64/media/core/release", "x86_64"))
 
-    def test_un_chemin_sans_segment_media_n_a_pas_de_clé(self):
-        # Forme d'un dépôt tiers : traité ailleurs, pas par l'héritage.
+    def test_a_path_without_a_media_segment_has_no_key(self):
+        # A third-party repository's shape: handled elsewhere, not by
+        # inheritance.
         assert _section_key("rpms/x86_64", "x86_64") is None
 
-    def test_les_deux_noms_de_l_arbre_32_bits_sont_la_même_place(self):
-        """Le défaut remonté du terrain, réduit à une ligne.
+    def test_both_names_of_the_32bit_tree_are_the_same_place(self):
+        """The defect reported from the field, cut down to one line.
 
-        La 9 publie ``i586``, la 10 publie ``i686`` : comparées
-        littéralement, les deux ne se rencontrent jamais et les médias
-        32 bits de l'utilisateur ressortent éteints de la mise à
-        niveau.
+        9 publishes ``i586``, 10 publishes ``i686``: compared
+        literally, the two never meet and the user's 32-bit media come
+        out of the upgrade switched off.
         """
         assert (_section_key("9/i586/media/core/release", "i586")
                 == _section_key("10/i686/media/core/release", "i686"))
 
 
-class TestQuelsArbresÉtrangersSuivre:
-    """Le catalogue x86_64 ne mentionne aucun média 32 bits.
+class TestWhichForeignTreesToFollow:
+    """The x86_64 catalogue mentions no 32-bit medium at all.
 
-    Mesuré : soixante et une sections, aucune en cross-arch.  Les
-    médias 32 bits viennent d'un second catalogue, que Stage 1 n'allait
-    pas chercher.
+    Measured: sixty-one sections, none of them cross-arch.  The 32-bit
+    media come from a second catalogue, which Stage 1 never went for.
     """
 
-    def test_un_média_32_bits_actif_donne_son_arbre(self, world):
+    def test_an_enabled_32bit_medium_gives_its_tree(self, world):
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
         _source_media(conn, "Core 32bit Release", "core_release_i586",
@@ -172,40 +172,40 @@ class TestQuelsArbresÉtrangersSuivre:
 
         assert _cross_arch_trees(db, "9", "x86_64") == ["i586"]
 
-    def test_l_architecture_de_la_machine_n_est_pas_étrangère(self, world):
+    def test_the_machines_own_architecture_is_not_foreign(self, world):
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
 
         assert _cross_arch_trees(db, "9", "x86_64") == []
 
-    def test_ce_qui_était_éteint_n_est_pas_suivi(self, world):
-        # On ne va chercher que ce que l'utilisateur avait activé.
+    def test_what_was_switched_off_is_not_followed(self, world):
+        # We only go looking for what the user had enabled.
         db, conn = world
         _source_media(conn, "Core 32bit Release", "core_release_i586",
                       arch="i586", enabled=0)
 
         assert _cross_arch_trees(db, "9", "x86_64") == []
 
-    def test_noarch_n_est_pas_un_arbre(self, world):
-        # ``noarch`` est un contenu, pas un arbre de miroir.
+    def test_noarch_is_not_a_tree(self, world):
+        # ``noarch`` is content, not a mirror tree.
         db, conn = world
         _source_media(conn, "Noarch", "noarch_release", arch="noarch")
 
         assert _cross_arch_trees(db, "9", "x86_64") == []
 
-    def test_une_machine_32_bits_ne_se_suit_pas_elle_même(self, world):
-        # i586 et i686 sont la même place : sur une machine 32 bits,
-        # l'arbre natif ne doit pas être redemandé comme étranger.
+    def test_a_32bit_machine_does_not_follow_itself(self, world):
+        # i586 and i686 are the same place: on a 32-bit machine the
+        # native tree must not be asked for again as a foreign one.
         db, conn = world
         _source_media(conn, "Core Release", "core_release", arch="i586")
 
         assert _cross_arch_trees(db, "9", "i686") == []
 
 
-class TestL_ArbreÉtrangerEstSuivi:
-    """Bout en bout, avec le renommage réel de l'arbre 32 bits."""
+class TestTheForeignTreeIsFollowed:
+    """End to end, with the 32-bit tree's real renaming."""
 
-    def test_les_médias_32_bits_cibles_sont_créés_et_actifs(self, world):
+    def test_the_target_32bit_media_are_created_and_enabled(self, world):
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
         _source_media(conn, "Core 32bit Release", "core_release_i586",
@@ -215,26 +215,26 @@ class TestL_ArbreÉtrangerEstSuivi:
 
         assert skipped == []
         assert cross == []
-        # Le média 32 bits cible existe, sous le nom d'arbre de la
-        # cible, et il hérite du choix de l'utilisateur.  La paire
-        # (short_name, architecture) est ce qui identifie un média :
-        # un même nom court vit sur deux architectures.
+        # The target 32-bit medium exists, under the target's tree
+        # name, and it inherits the user's choice.  The pair
+        # (short_name, architecture) is what identifies a medium: one
+        # short name lives on two architectures.
         rows = {(r["short_name"], r["architecture"]): r for r in conn.execute(
             "SELECT short_name, architecture, relative_path, enabled, name"
             " FROM media WHERE mageia_version='10'")}
         medium = rows[("core_release", "i686")]
         assert medium["relative_path"] == "10/i686/media/core/release"
         assert medium["enabled"] == 1
-        # Et son nom d'affichage porte l'architecture, sans quoi deux
-        # « Core Release » se présenteraient à l'identique.
+        # And its display name carries the architecture, without which
+        # two "Core Release" would look identical.
         assert "i686" in medium["name"]
 
-    def test_le_serveur_reste_celui_de_l_arbre_natif(self, world):
-        """L'alias ne doit pas créer un second serveur dégénéré.
+    def test_the_server_stays_the_native_trees_own(self, world):
+        """The alias must not create a second, degenerate server.
 
-        Entrer par ``10/i586/`` alors que le catalogue se déclare
-        ``i686`` empêcherait le découpage ``<version>/<arch>/media``,
-        et le média atterrirait sur un serveur au chemin de base vide.
+        Entering through ``10/i586/`` while the catalogue declares
+        ``i686`` would break the ``<version>/<arch>/media`` split, and
+        the medium would land on a server with an empty base path.
         """
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
@@ -248,19 +248,18 @@ class TestL_ArbreÉtrangerEstSuivi:
         assert len(servers) == 1
         assert servers[0]["base_path"]
 
-    def test_un_seul_miroir_en_retard_ne_fait_pas_un_arbre_perdu(self,
-                                                                 world):
-        """Il suffit d'un serveur qui porte l'arbre, comme pour le natif.
+    def test_one_lagging_mirror_does_not_make_a_lost_tree(self, world):
+        """One server carrying the tree is enough, as for the native one.
 
-        Signaler chaque miroir qui ne l'a pas donnerait six lignes pour
-        un arbre pourtant retrouvé, et l'opérateur apprendrait à ne
-        plus lire ces lignes.
+        Reporting every mirror that lacks it would print six lines
+        about a tree that was found anyway, and the operator would
+        learn to stop reading those lines.
         """
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
         _source_media(conn, "Core 32bit Release", "core_release_i586",
                       arch="i586")
-        # Un second miroir qui ne sert que l'arbre natif.
+        # A second mirror that serves the native tree only.
         bare = pathlib.Path(tempfile.mkdtemp())
         cfg = bare / "10/x86_64/media/media_info"
         cfg.mkdir(parents=True)
@@ -268,7 +267,7 @@ class TestL_ArbreÉtrangerEstSuivi:
         conn.execute(
             "INSERT INTO server (name, protocol, host, base_path,"
             " is_official, enabled, priority, added_timestamp)"
-            " VALUES ('autre','file','',?,1,1,50,0)", (str(bare),))
+            " VALUES ('other','file','',?,1,1,50,0)", (str(bare),))
         conn.commit()
 
         created, failed, _skipped, cross = _stage1_with_32bit(db)
@@ -277,12 +276,12 @@ class TestL_ArbreÉtrangerEstSuivi:
         assert failed == []
         assert cross == []
 
-    def test_un_arbre_absent_est_nommé_et_non_fatal(self, world):
-        """Un miroir sans l'arbre étranger ne doit pas arrêter l'étape.
+    def test_a_missing_tree_is_named_and_not_fatal(self, world):
+        """A mirror without the foreign tree must not stop the stage.
 
-        Sans le catalogue natif il n'y a rien vers quoi monter, et
-        l'étape s'arrête ; sans l'arbre étranger l'utilisateur perd des
-        médias, ce qui se dit.
+        Without the native catalogue there is nothing to upgrade to and
+        the stage stops; without the foreign tree the user loses media,
+        which is worth saying.
         """
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
@@ -291,16 +290,16 @@ class TestL_ArbreÉtrangerEstSuivi:
 
         created, failed, skipped, cross = _stage1_with_32bit(db)
 
-        assert created  # l'arbre natif, lui, est passé
+        assert created  # the native tree did go through
         assert failed == []
         assert skipped == []
         assert [what for what, _reason in cross] == ["armv7hl tree"]
 
 
-class TestLHéritage:
+class TestTheInheritance:
 
-    def test_le_choix_de_l_utilisateur_est_repris(self, world):
-        """Témoin : des médias source issus de notre catalogue."""
+    def test_the_users_choice_is_carried_over(self, world):
+        """Control: source media produced by our own catalogue."""
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
         _source_media(conn, "Nonfree Release", "nonfree_release",
@@ -308,12 +307,12 @@ class TestLHéritage:
 
         _stage1(db)
 
-        # Nonfree est en noauto au catalogue, mais l'utilisateur
-        # l'avait activé : son choix prime.
+        # Nonfree is noauto in the catalogue, but the user had enabled
+        # it: their choice wins.
         assert _enabled(conn) == {"core_release": 1, "nonfree_release": 1}
 
-    def test_une_base_venue_d_urpmi_hérite_quand_même(self, world):
-        """Le cas du testeur, celui qui a tout déclenché."""
+    def test_a_database_coming_from_urpmi_inherits_too(self, world):
+        """The tester's case, the one that started all this."""
         db, conn = world
         _source_media(conn, "Core Release (HDnoire1)", "core_release_hdnoire1")
 
@@ -321,7 +320,7 @@ class TestLHéritage:
 
         assert _enabled(conn)["core_release"] == 1
 
-    def test_ce_qui_n_était_pas_actif_ne_le_devient_pas(self, world):
+    def test_what_was_not_enabled_does_not_become_so(self, world):
         db, conn = world
         _source_media(conn, "Core Release", "core_release")
         _source_media(conn, "Nonfree Release", "nonfree_release",
@@ -331,29 +330,28 @@ class TestLHéritage:
 
         assert _enabled(conn) == {"core_release": 1, "nonfree_release": 0}
 
-    def test_sans_correspondance_on_retombe_sur_la_règle_du_catalogue(
-            self, world):
-        """Un ensemble vide ne veut pas dire « rien n'était actif ».
+    def test_without_a_match_we_fall_back_on_the_catalogues_rule(self, world):
+        """An empty set does not mean "nothing was enabled".
 
-        C'est l'autre moitié du défaut : pris au pied de la lettre, il
-        désactivait les soixante médias cibles sans un mot.
+        That is the other half of the defect: taken literally, it
+        disabled the sixty target media without a word.
         """
         db, conn = world
 
         _stage1(db, set())
 
-        # noauto honoré, et rien d'autre : core oui, nonfree non.
+        # noauto honoured, and nothing else: core yes, nonfree no.
         assert _enabled(conn) == {"core_release": 1, "nonfree_release": 0}
 
 
-class TestCeQuiNePeutPasÊtreCréé:
+class TestWhatCannotBeCreated:
 
-    def test_un_média_ignoré_est_nommé_et_remonté(self, world):
-        """La primitive donne le motif, Stage 1 le jetait.
+    def test_a_skipped_medium_is_named_and_reported(self, world):
+        """The primitive gives the reason, Stage 1 threw it away.
 
-        Un média source non officiel garde son nom d'affichage, que la
-        contrainte d'unicité du schéma réserve alors au détriment du
-        média cible homonyme.
+        An unofficial source medium keeps its display name, which the
+        schema's uniqueness constraint then reserves at the expense of
+        the target medium of the same name.
         """
         db, conn = world
         _source_media(conn, "Core Release", "core_release", is_official=0)
@@ -364,16 +362,16 @@ class TestCeQuiNePeutPasÊtreCréé:
         assert "already taken" in skipped[0][1]
 
 
-class TestOnNeRésoutPasSurUnPoolVide:
-    """Le dernier maillon : ne pas accuser le résolveur.
+class TestWeDoNotSolveOnAnEmptyPool:
+    """The last link: do not blame the resolver.
 
-    Quand aucun média cible n'a pu être synchronisé, la résolution n'a
-    rien à résoudre et rend zéro action.  Le message qui suivait
-    envoyait l'utilisateur signaler une anomalie de résolveur pour une
-    cause située deux étapes plus haut.
+    When no target medium could be synchronised, the resolution has
+    nothing to resolve and returns zero actions.  The message that
+    followed sent the user to report a resolver anomaly for a cause two
+    steps further up.
     """
 
-    def test_la_garde_précède_la_résolution(self):
+    def test_the_guard_comes_before_the_resolution(self):
         import ast
 
         src = (pathlib.Path(__file__).resolve().parents[2]
@@ -386,12 +384,12 @@ class TestOnNeRésoutPasSurUnPoolVide:
                         and isinstance(node.value, str)
                         and fragment in node.value):
                     return node.lineno
-            raise AssertionError(f"{fragment!r} introuvable")
+            raise AssertionError(f"{fragment!r} not found")
 
         synced = line_of("synced {n_ok}/{n_total} media")
         guard = line_of("No target-release medium could be synchronised")
         resolving = line_of("Resolving the target-release package plan")
 
         assert synced < guard < resolving, (
-            "la garde doit se placer entre le compte-rendu de "
-            "synchronisation et la résolution")
+            "the guard must sit between the synchronisation report and "
+            "the resolution")

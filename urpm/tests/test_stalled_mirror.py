@@ -1,12 +1,11 @@
-"""Un miroir qui cale ne doit pas tenir toute la chaîne en otage.
+"""A mirror that stalls must not hold the whole chain hostage.
 
-Sur une mga9, release archivée, les miroirs vivants ont purgé l'arbre.
-Ceux qui répondent 404 le disent ; ceux qui acceptent la connexion et
-n'envoient rien ne disent rien du tout, trente secondes durant.
+On a mga9, an archived release, the live mirrors have pruned the tree.
+Those answering 404 say so; those that accept the connection and send
+nothing say nothing at all, for thirty seconds.
 
-Quatre défauts se composaient pour donner le symptôme observé : des
-téléchargements poussifs, un journal plein d'échecs, et aucune mention
-du passage à l'archive.
+Four defects combined into the symptom seen: sluggish downloads, a log
+full of failures, and no mention of the move to the archive.
 """
 
 from __future__ import annotations
@@ -28,10 +27,11 @@ def _err(kind, message="boom", http_code=None):
 
 
 def _calls_in_download(name: str) -> int:
-    """Combien de fois ``download.py`` appelle *name*.
+    """How many times ``download.py`` calls *name*.
 
-    Une mise de côté ou une écriture de réputation ne produit ni sortie
-    ni échec quand elle manque : seul le source dit si l'appel est là.
+    Setting a server aside or writing a reputation produces neither
+    output nor failure when it is missing: only the source says whether
+    the call is there.
     """
     import ast
     import pathlib
@@ -46,35 +46,35 @@ def _calls_in_download(name: str) -> int:
     )
 
 
-class TestLeVoteSurLOuEstLArbre:
-    """``all_refused`` décide si on part chercher l'archive."""
+class TestTheVoteOnWhereTheTreeIs:
+    """``all_refused`` decides whether we go looking for the archive."""
 
-    def test_un_refus_vote_oui(self):
+    def test_a_refusal_votes_yes(self):
         assert _votes_on_the_tree(
             _err(DownloadErrorKind.HARD_HTTP, "HTTP 404", 404)) is True
 
-    def test_un_délai_s_abstient(self):
-        """Le défaut : il votait « non », et un seul suffisait."""
+    def test_a_timeout_abstains(self):
+        """The defect: it voted "no", and one was enough."""
         assert _votes_on_the_tree(
             _err(DownloadErrorKind.TRANSIENT_NETWORK, "timeout")) is None
 
-    def test_un_certificat_s_abstient_aussi(self):
-        """Il parle de l'hôte, pas de ce que l'hôte porte."""
+    def test_a_certificate_abstains_too(self):
+        """It speaks of the host, not of what the host carries."""
         assert _votes_on_the_tree(
             _err(DownloadErrorKind.PERMANENT_HOST, "cert")) is None
 
-    def test_un_disque_plein_ne_parle_pas_des_miroirs(self):
+    def test_a_full_disk_says_nothing_about_the_mirrors(self):
         assert _votes_on_the_tree(
             _err(DownloadErrorKind.LOCAL_IO, "no space")) is None
 
-    def test_sans_erreur_il_n_y_a_pas_de_voix(self):
+    def test_without_an_error_there_is_no_vote(self):
         assert _votes_on_the_tree(None) is None
 
-    def test_un_parc_de_délais_ne_fait_pas_un_refus_unanime(self):
-        """Ce que calcule la boucle, reconstitué sur trois serveurs.
+    def test_a_field_of_timeouts_is_no_unanimous_refusal(self):
+        """What the loop computes, rebuilt over three servers.
 
-        Un 404 et deux silences : avant, ça donnait « pas tous
-        refusé » et on ne regardait jamais l'archive.
+        One 404 and two silences: before, that read as "not all
+        refused" and the archive was never looked at.
         """
         votes = [v for v in (
             _votes_on_the_tree(_err(DownloadErrorKind.HARD_HTTP, "404", 404)),
@@ -86,7 +86,7 @@ class TestLeVoteSurLOuEstLArbre:
 
 
 class _DB:
-    """Base minimale qui note ce qu'on lui écrit."""
+    """A minimal database that notes what is written to it."""
 
     def __init__(self):
         self.stats = []
@@ -101,7 +101,7 @@ class _DB:
 
 @pytest.fixture
 def downloader():
-    """Un téléchargeur dont seul le tri des serveurs nous intéresse."""
+    """A downloader whose server sorting is all we care about."""
     import threading
 
     instance = Downloader.__new__(Downloader)
@@ -112,28 +112,27 @@ def downloader():
     return instance
 
 
-class TestLeMiroirQuiCaleSortDuParc:
+class TestTheStalledMirrorLeavesTheField:
 
     @staticmethod
     def _servers():
         return [{'id': 1, 'name': 'fr2', 'host': 'fr2.rpmfind.net'},
-                {'id': 2, 'name': 'autre', 'host': 'autre.example'}]
+                {'id': 2, 'name': 'other', 'host': 'other.example'}]
 
-    def test_il_est_écarté_pour_le_reste_du_run(self, downloader):
+    def test_it_is_set_aside_for_the_rest_of_the_run(self, downloader):
         downloader._stop_using(self._servers()[0], "no answer")
 
         assert downloader._unusable_servers == {1}
         assert [s['id'] for s in downloader._usable(self._servers())] == [2]
 
-    def test_l_écarter_ne_vide_jamais_le_parc(self, downloader):
-        """Sinon le médium remonte « aucun serveur configuré »."""
+    def test_setting_aside_never_empties_the_field(self, downloader):
+        """Or the medium reports "no server configured"."""
         for server in self._servers():
             downloader._stop_using(server, "no answer")
 
         assert len(downloader._usable(self._servers())) == 2
 
-    def test_c_est_dit_une_fois_pas_une_fois_par_fichier(self, downloader,
-                                                         caplog):
+    def test_it_is_said_once_not_once_per_file(self, downloader, caplog):
         import logging
 
         with caplog.at_level(logging.WARNING, logger="urpm.core.download"):
@@ -144,33 +143,33 @@ class TestLeMiroirQuiCaleSortDuParc:
                 if "rest of this run" in r.getMessage()]
         assert len(said) == 1
 
-    def test_un_serveur_sans_identité_est_ignoré(self, downloader):
-        downloader._stop_using({'name': 'inconnu'}, "no answer")
+    def test_a_server_without_an_identity_is_ignored(self, downloader):
+        downloader._stop_using({'name': 'unknown'}, "no answer")
 
         assert downloader._unusable_servers == set()
 
-    def test_la_boucle_l_écarte_quand_les_essais_sont_épuisés(self):
-        """Le câblage, lu dans le source.
+    def test_the_loop_sets_it_aside_when_the_tries_run_out(self):
+        """The wiring, read in the source.
 
-        La méthode existait déjà pour les certificats ; ce qui manquait
-        était l'appel depuis la branche « plus d'essais ».
+        The method already existed for certificates; what was missing
+        was the call from the "no tries left" branch.
         """
         assert _calls_in_download("_stop_using") >= 2
 
 
-class TestLaRéputationEnregistreEnfinLeRéseau:
-    """La catégorie existait, pesait 5, et n'avait aucun appelant."""
+class TestTheReputationFinallyRecordsTheNetwork:
+    """The category existed, weighed 5, and had no caller at all."""
 
-    def test_la_catégorie_réseau_a_un_poids(self):
+    def test_the_network_category_has_a_weight(self):
         from urpm.core.db.server import REPUTATION_WEIGHTS
 
         assert REPUTATION_WEIGHTS["network"] > 0
 
-    def test_la_boucle_de_téléchargement_l_écrit(self):
-        """Lue dans le source : seule façon de constater un appelant.
+    def test_the_download_loop_writes_it(self):
+        """Read in the source: the only way to see a caller.
 
-        Faire tourner la boucle demanderait un faux libcurl ; ce qui
-        manquait n'était pas le comportement mais l'appel lui-même.
+        Running the loop would need a fake libcurl; what was missing was
+        not the behaviour but the call itself.
         """
         import ast
         import pathlib
@@ -190,11 +189,11 @@ class TestLaRéputationEnregistreEnfinLeRéseau:
         assert "network" in categories
 
 
-class TestLaBasculeVersLArchiveSeDit:
+class TestTheMoveToTheArchiveIsAnnounced:
 
-    def test_le_téléchargeur_retient_ce_qu_il_a_déplacé(self, downloader,
-                                                        monkeypatch):
-        """``_retry_what_moved_away`` jetait la réponse de relocate_media."""
+    def test_the_downloader_keeps_what_it_moved(self, downloader,
+                                                monkeypatch):
+        """``_retry_what_moved_away`` threw relocate_media's answer away."""
         from urpm.core.archive import RELOCATION_ARCHIVED, Relocation
 
         moved = Relocation(kind=RELOCATION_ARCHIVED, release="9",
@@ -213,7 +212,7 @@ class TestLaBasculeVersLArchiveSeDit:
 
         assert downloader.relocations == [moved]
 
-    def test_la_phrase_nomme_la_release_et_le_nouvel_hôte(self):
+    def test_the_sentence_names_the_release_and_the_new_host(self):
         from urpm.cli.helpers.relocation import relocation_lines
         from urpm.core.archive import RELOCATION_ARCHIVED, Relocation
 
@@ -224,13 +223,13 @@ class TestLaBasculeVersLArchiveSeDit:
         assert len(lines) == 1
         assert "9" in lines[0] and "umu.se" in lines[0]
 
-    def test_sans_déplacement_il_n_y_a_rien_à_dire(self):
+    def test_without_a_move_there_is_nothing_to_say(self):
         from urpm.cli.helpers.relocation import relocation_lines
 
         assert relocation_lines(None) == []
 
-    def test_les_deux_chemins_partagent_la_formulation(self):
-        """`media update` et le téléchargement doivent dire pareil."""
+    def test_both_paths_share_the_wording(self):
+        """`media update` and the download must say the same thing."""
         from urpm.cli.commands import media
         from urpm.cli.helpers import relocation
 

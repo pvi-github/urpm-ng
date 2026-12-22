@@ -45,7 +45,7 @@ from urpm.core.sync import SYNTHESIS_PATH, servers_for_media
 
 #: Verbatim from ``x86_64/media/media_info/media.cfg`` on a Mageia 10
 #: x86_64 pressing.  Note what it does *not* declare: no media_type,
-#: no updates media, and names that carry an « (Installer) » suffix.
+#: no updates media, and names that carry an "(Installer)" suffix.
 DISC_MEDIA_CFG = """[media_info]
 mediacfg_version=2
 version=10
@@ -231,13 +231,13 @@ def test_reading_a_real_catalogue_yields_mirror_identities(disc):
     assert by_section["nonfree/release"].short_name == "nonfree_release"
     assert by_section["nonfree/release"].name == "Nonfree Release"
 
-    # The disc's own « (Installer) » labels must not survive: a media
+    # The disc's own "(Installer)" labels must not survive: a media
     # named after one source misleads as soon as another attaches.
     assert all("Installer" not in m.name for m in catalogue.media)
 
     # A pressing of the distribution is official, even though its
     # catalogue carries no media_type to infer it from.  Inferring
-    # « not official » from a missing field would let unsigned
+    # "not official" from a missing field would let unsigned
     # packages through on the one source whose provenance is least in
     # doubt.
     assert all(m.is_official for m in catalogue.media)

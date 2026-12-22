@@ -112,7 +112,7 @@ class TestPostbootMarker:
     def test_empty_payload_still_writes_file(self, tmp_path):
         p = tmp_path / "postboot.pending"
         write_postboot_marker([], path=p)
-        assert p.exists()  # signal « Stage 5 due »
+        assert p.exists()  # signal "Stage 5 due"
         assert read_postboot_marker(path=p) == []
 
 
@@ -180,7 +180,7 @@ class TestRunStage4:
         from urpm.core.distupgrade.state import read_state
         # Stage 4 clears .state on success so the distupgrade mesh
         # reopens between Stage 4 and reboot ; the postboot marker
-        # file alone signals « Stage 5 pending ».
+        # file alone signals "Stage 5 pending".
         assert read_state(state_db) is None
 
     def test_state_without_tx_ids_returns_empty(self, state_db,
