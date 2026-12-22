@@ -543,7 +543,7 @@ def _phase2_container_promote(
             # display name and the short name are options.  Passing
             # them positionally — as this did — leaves argparse with
             # three positionals for one and the whole build stops at
-            # « unrecognized arguments ».
+            # "unrecognized arguments".
             add_cmd = media_add_command(url, name, import_key)
             ret = container.exec_stream(cid, add_cmd)
             if ret != 0:
@@ -746,7 +746,7 @@ def _phase1_bootstrap_chroot(
         # chroot's media are declared, and it is the phase that cannot
         # use ``--addmedia``: a release the mirror API no longer lists
         # left the operator with nothing to say here, and the bootstrap
-        # died on « no server could be added » before phase 2 had a
+        # died on "no server could be added" before phase 2 had a
         # chance to add anything.
         init_args = argparse.Namespace(
             urpm_root=tmpdir, release=release, arch=arch,

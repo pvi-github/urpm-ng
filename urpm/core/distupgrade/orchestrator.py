@@ -106,7 +106,7 @@ def run_stage0(
         raise Stage0Error(str(exc)) from exc
 
     # 1.5 Pending reboot — refuse if a load-bearing package was
-    # installed since the last boot. The classic « machine fichue »
+    # installed since the last boot. The classic "machine fichue"
     # scenario : operator did a bulk ``urpmi`` that pulled a newer
     # glibc / systemd, skipped the reboot, and now launches
     # distupgrade against a system whose in-memory copies of libc /

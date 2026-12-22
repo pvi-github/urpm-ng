@@ -66,8 +66,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-#: HTTP codes that say « this is not here », as opposed to « I cannot
-#: answer right now ».  A refusal is a fact about the tree; a timeout, a
+#: HTTP codes that say "this is not here", as opposed to "I cannot
+#: answer right now".  A refusal is a fact about the tree; a timeout, a
 #: certificate or a 500 is the host's own trouble and says nothing about
 #: where the release is.  Re-exported by :mod:`urpm.core.sync`, which
 #: reads them off the synthesis download.
@@ -196,7 +196,7 @@ def _remembered(key: Tuple[str, str]) -> Optional[Survey]:
     return survey
 
 
-#: The four answers to « where is this release's tree served from ».
+#: The four answers to "where is this release's tree served from".
 #: ``NOWHERE`` is a release that is published neither by the API nor by
 #: an archive, which is what one not yet released looks like.
 TREE_API = "api"

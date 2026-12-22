@@ -198,8 +198,8 @@ def check_needs_restart_from_actions(
     # rather than crashing on ``NoneType.select``.  Legit case :
     # ``rpm -ivh``-style installs where the caller has already
     # decided the exact set and doesn't want the resolver in the
-    # loop ; they get the classic « install then remember to
-    # restart if you touched something core » behaviour, same as
+    # loop ; they get the classic "install then remember to
+    # restart if you touched something core" behaviour, same as
     # bare ``rpm``.
     if resolver.pool is None:
         return {}

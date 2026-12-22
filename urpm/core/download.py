@@ -2516,8 +2516,8 @@ class Downloader:
             'from_upstream': stats.get('from_upstream', 0),
             'failed_peers': stats.get('failed_peers', []),
             # Whether peer discovery was allowed to run at all, so the
-            # report can tell « no peer had anything » (a zero worth
-            # printing) from « peers were switched off » (a zero that
+            # report can tell "no peer had anything" (a zero worth
+            # printing) from "peers were switched off" (a zero that
             # would only be noise).
             'peers_used': self.use_peers,
         }

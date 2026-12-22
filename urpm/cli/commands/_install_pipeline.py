@@ -312,9 +312,9 @@ def run_install_transaction(
             ).format(count=installed_count)))
 
         # ── Packages the transaction dropped on the way ──
-        # The man page has documented exit code 2 as « completed
+        # The man page has documented exit code 2 as "completed
         # successfully, but at least one package was dropped, listed on
-        # stderr with their reason » since before this check existed.
+        # stderr with their reason" since before this check existed.
         # The verdicts make it true: a failed pre-install scriptlet, or
         # a payload that did not extract, now reaches the operator and
         # the exit code instead of ending in the history unread.

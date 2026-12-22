@@ -108,7 +108,7 @@ class Check(Protocol):
 
 _REGISTRY: Dict[str, Check] = {}
 
-#: Selector meaning « every registered check ».  Accepted anywhere a
+#: Selector meaning "every registered check".  Accepted anywhere a
 #: check name is, including inside a comma-separated list.
 ALL = "all"
 

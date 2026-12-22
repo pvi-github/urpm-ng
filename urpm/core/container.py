@@ -84,8 +84,8 @@ class Container:
     def __init__(self, runtime: ContainerRuntime):
         # Rootless userns preflight — fail at construction rather than
         # let a downstream ``podman run`` / ``podman unshare`` hit the
-        # « single-uid mapping » fallback and die mid-cpio with a
-        # confusing « chown failed » error.  Root and rootful docker
+        # "single-uid mapping" fallback and die mid-cpio with a
+        # confusing "chown failed" error.  Root and rootful docker
         # skip the check via ``UserNamespaceCapability.usable``.
         # See :mod:`urpm.core.userns` for the full rationale.
         if runtime.name == 'podman' and os.geteuid() != 0:

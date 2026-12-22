@@ -238,7 +238,7 @@ def cmd_mirror_sync(args, db: 'PackageDatabase') -> int:
     require_privileges(action_id="org.mageia.urpm.media-manage")
 
     # The root the command was given.  The download below already
-    # writes into it; the « is this package already here? » check used
+    # writes into it; the "is this package already here?" check used
     # to look at this system's cache instead, so a sync into another
     # root counted the host's packages as cached and never fetched
     # them.

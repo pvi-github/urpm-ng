@@ -177,7 +177,7 @@ def run_stage4(
     # ``run_stage5_if_pending`` picks it up on next ``urpm`` startup
     # and needs no persisted state.  Clear ``.state`` here so the
     # distupgrade mesh reopens between Stage 4 and reboot — the
-    # marker file alone signals « Stage 5 pending ».
+    # marker file alone signals "Stage 5 pending".
     # Post-operation rules, before the state goes: the urpmi-config
     # action reads the release pair from it, and ``delete_state`` is
     # two lines away.

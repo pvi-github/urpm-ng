@@ -162,7 +162,7 @@ def run_phase_a_upgrade(
         return 0
 
     # Announce the plan upfront so the user knows what's coming — the
-    # CLI turns this into « Phase A : N updates pending... » before
+    # CLI turns this into "Phase A : N updates pending..." before
     # the download bar shows up.
     action_count = len(result.actions)
     total_dl = sum(

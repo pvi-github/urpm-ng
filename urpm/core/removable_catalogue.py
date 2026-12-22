@@ -257,7 +257,7 @@ def _canonicalise(
             media_type=media.media_type,
             # A pressing of the distribution is official.  The
             # catalogue on a disc carries no ``media_type=`` to infer
-            # it from, and inferring « not official » from a missing
+            # it from, and inferring "not official" from a missing
             # field would let unsigned packages through on the one
             # source whose provenance is least in doubt: the disc's
             # own pubkey is the Mageia packages key.

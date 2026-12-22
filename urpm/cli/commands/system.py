@@ -220,7 +220,7 @@ def _apply_media(db, diff: sp.SectionDiff) -> int:
 
         # Re-establish the server_media links so ``urpm media update``
         # has a server to pull the metadata from.  Without this the
-        # media row is orphan and sync fails with « No server available ».
+        # media row is orphan and sync fails with "No server available".
         for server_name in m.get("server_links") or []:
             srv = db.get_server(server_name)
             if srv is None:
@@ -813,7 +813,7 @@ def cmd_system_import(args, db: 'PackageDatabase') -> int:
             # Default is yes, so the question is whether the operator
             # refused — not whether they agreed.  The previous form
             # tested for an English or French yes in the clear, which
-            # read « j » from a German operator as a refusal and took
+            # read "j" from a German operator as a refusal and took
             # their drivers with it; it read a typo the same way.
             preserve = not confirm_no(resp)
         if preserve:
@@ -854,7 +854,7 @@ def cmd_system_import(args, db: 'PackageDatabase') -> int:
     # Re-filter against live rpmdb : the install phase may have
     # obsoleted rows we planned to erase (pipewire-media-session →
     # pipewire-session-manager is the textbook case).  Handing those
-    # to libsolv triggers a « Package not installed » that refuses
+    # to libsolv triggers a "Package not installed" that refuses
     # the whole atomic erase.  Names that vanished between the two
     # filters are attributed to install-phase obsoletes and folded
     # into applied — target state reached, delta stays explicable.
@@ -866,7 +866,7 @@ def cmd_system_import(args, db: 'PackageDatabase') -> int:
     # rpmdb commit + triggers) in background.  Our re-filter that
     # follows MUST see the settled rpmdb — otherwise it hands
     # libsolv a name RPM already removed and the erase transaction
-    # is refused with « Package not installed ».
+    # is refused with "Package not installed".
     #
     # ``InstallLock`` is the serialisation primitive urpm-ng uses
     # across install / undo / history / cleanup ; acquire it blocking

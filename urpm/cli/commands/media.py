@@ -1836,8 +1836,8 @@ def cmd_media_import(args, db: 'PackageDatabase') -> int:
     # else the system's own identity; --arch flag, else the machine's.
     #
     # The identity, never the number.  This line used to read
-    # /etc/mageia-release itself and keep « 11 » out of « Mageia release
-    # 11 (Cauldron) », which stamped every imported medium with
+    # /etc/mageia-release itself and keep "11" out of "Mageia release
+    # 11 (Cauldron)", which stamped every imported medium with
     # 11/x86_64/… — a tree no mirror serves.  The server probe then
     # answered 404 for all forty-five and not one link was created, so a
     # fresh cauldron install ended up with every medium listed as having

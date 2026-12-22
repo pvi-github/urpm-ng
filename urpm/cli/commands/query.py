@@ -159,8 +159,8 @@ def cmd_search(args, db: 'PackageDatabase') -> int:
     # ``--json`` answers before anything is phrased for a human: one
     # document on standard output and nothing else, so a caller can
     # read it without filtering.  An empty search is an empty list and
-    # the same exit code as before, which is how a script tells « none »
-    # from « it went wrong ».
+    # the same exit code as before, which is how a script tells "none"
+    # from "it went wrong".
     from .. import display
     if display.get_mode() is display.DisplayMode.JSON:
         display.print_json([_json_package(p) for p in results])

@@ -200,7 +200,7 @@ def detect_target_release(
         target = parse_release_arg(user_supplied)
         # §591 : refuse hard if target ≤ current (numeric comparison
         # when both sides are numeric — cauldron is treated as
-        # « strictly above every numeric release » so
+        # "strictly above every numeric release" so
         # ``cauldron`` > ``11`` holds).  No ``--force`` bypasses.
         if current is not None:
             if target.identity == current:

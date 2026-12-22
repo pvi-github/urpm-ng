@@ -644,8 +644,8 @@ def write_files_xml(
         # No whitespace between ``media_info``'s element children : the
         # legacy urpmi parser walks them expecting an ``fn`` attribute
         # on each, and a newline between two of them is a ``#text``
-        # node it then rejects with « missing attribute "fn" in tag
-        # "#text" ».  Whitespace *inside* an element is content and
+        # node it then rejects with "missing attribute "fn" in tag
+        # "#text"".  Whitespace *inside* an element is content and
         # stays — genhdlist2 emits it too.
         f.write('<media_info>')
         for pkg in packages:

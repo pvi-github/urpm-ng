@@ -1041,7 +1041,7 @@ def run_stage1(
     # to noauto=1.
     source_enabled = _collect_source_enabled_sections(
         db, source_identity)
-    # Same « before the disable pass » constraint, same reason : both
+    # Same "before the disable pass" constraint, same reason : both
     # read ``enabled``, which is about to be flipped.
     cross_arches = _cross_arch_trees(db, source_identity, arch)
     if cross_arches:

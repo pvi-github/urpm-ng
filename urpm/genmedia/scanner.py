@@ -86,7 +86,7 @@ class RpmScanner:
                         # create hdlist entry
                         yield self.rpm_data(rpm_header, rpm_file)
                 except (rpm.error, OSError) as exc:
-                    # ``rpm.error`` says « error reading package header »
+                    # ``rpm.error`` says "error reading package header"
                     # and nothing else : not which file, not why.  On a
                     # directory of three hundred packages that leaves
                     # the maintainer to find it by hand, so the file is

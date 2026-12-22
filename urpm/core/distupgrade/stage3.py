@@ -468,9 +468,9 @@ def _run_one_side(
         # yielded None and printed the placeholder, discarding the real
         # message.  A tester hit this twice on one machine : the
         # original ENOSPC and then, on ``--resume``, a
-        # « No such file or directory » naming the purged .rpm.  Both
+        # "No such file or directory" naming the purged .rpm.  Both
         # were available in ``overall_error`` ; both were thrown away,
-        # and « queue reported failure » is what drove them to
+        # and "queue reported failure" is what drove them to
         # ``--abort``.
         errs = "; ".join(
             queue_result.collect_errors() if queue_result is not None else []

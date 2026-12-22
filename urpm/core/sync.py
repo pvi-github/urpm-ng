@@ -60,8 +60,8 @@ MEDIA_INFO_MODES = {
     APPSTREAM_PATH.rsplit('/', 1)[-1]: MEDIA_FILE_MODE,
 }
 
-# ``MOVED_AWAY`` : the statuses that say « this file is not here and
-# asking again will not change that ».  All of a medium's servers
+# ``MOVED_AWAY`` : the statuses that say "this file is not here and
+# asking again will not change that".  All of a medium's servers
 # answering one of these is the shape of a release whose tree has moved,
 # and the only case where :mod:`urpm.core.archive` is asked about it.
 # Defined there, since the survey reads the same codes off the release
@@ -979,7 +979,7 @@ def sync_media(db: PackageDatabase, media_name: str,
     # previous one.  We imported the previous one, stored the hash of
     # what we received as the medium's state, and the medium stayed
     # short of several hundred packages with ``media update`` answering
-    # « up to date ».
+    # "up to date".
     advertised_md5 = None
     first_server, first_url = server_candidates[0]
     if not force:

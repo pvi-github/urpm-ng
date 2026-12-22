@@ -1858,7 +1858,7 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
             # production pool fills ``@System`` with libsolv's own
             # ``add_rpmdb()``, which populates SOLVABLE_INSTALLSIZE and
             # nothing else.  Reading the map here reported every erase
-            # as weighing zero — « urpm erase libreoffice » announced a
+            # as weighing zero — "urpm erase libreoffice" announced a
             # few kB for 323 MB.
             if action == TransactionType.REMOVE:
                 size = installed_size_of(s, self._solvable_to_pkg)
@@ -2550,7 +2550,7 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
             # production pool fills ``@System`` with libsolv's own
             # ``add_rpmdb()``, which populates SOLVABLE_INSTALLSIZE and
             # nothing else.  Reading the map here reported every erase
-            # as weighing zero — « urpm erase libreoffice » announced a
+            # as weighing zero — "urpm erase libreoffice" announced a
             # few kB for 323 MB.
             if action == TransactionType.REMOVE:
                 size = installed_size_of(s, self._solvable_to_pkg)
@@ -2833,7 +2833,7 @@ class Resolver(PoolMixin, QueriesMixin, AlternativesMixin, OrphansMixin):
             # production pool fills ``@System`` with libsolv's own
             # ``add_rpmdb()``, which populates SOLVABLE_INSTALLSIZE and
             # nothing else.  Reading the map here reported every erase
-            # as weighing zero — « urpm erase libreoffice » announced a
+            # as weighing zero — "urpm erase libreoffice" announced a
             # few kB for 323 MB.
             if action == TransactionType.REMOVE:
                 size = installed_size_of(s, self._solvable_to_pkg)

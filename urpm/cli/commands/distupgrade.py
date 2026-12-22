@@ -1090,8 +1090,8 @@ def _cmd_run_to(args, db, *, to_arg: str, dry_run: bool,
         # How much of the plan is already in the payload directory.
         # Stage 2 builds the same items again once the answer is yes;
         # doing it here too costs one extra pass over the actions, and
-        # buys the operator the difference between « 4.3 GB to fetch »
-        # and « 4.3 GB, of which 3.9 already downloaded » — which on a
+        # buys the operator the difference between "4.3 GB to fetch"
+        # and "4.3 GB, of which 3.9 already downloaded" — which on a
         # resumed distupgrade is the whole question.
         cached_bytes = 0
         try:
@@ -1715,7 +1715,7 @@ def _prompt_drop_transposed(db, transposed_media, *, auto: bool) -> None:
         return
     if auto:
         # --yes / --auto : auto-drop, don't prompt.  Matches the
-        # « yes to every confirmation » semantic the user expects
+        # "yes to every confirmation" semantic the user expects
         # when they explicitly asked for non-interactive.
         print(colors.dim(_(
             "  --yes / --auto : dropping the {n} old repositories "

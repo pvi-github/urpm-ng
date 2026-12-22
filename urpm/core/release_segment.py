@@ -55,8 +55,8 @@ BUILD_ARCHES = frozenset({
 #: like media the machine never had.
 BIT32_ARCHES = frozenset({"i586", "i686"})
 
-#: What the 32-bit tree is called when the question is « which medium
-#: is this », not « which directory ».  The catalogue and the CLI
+#: What the 32-bit tree is called when the question is "which medium
+#: is this", not "which directory".  The catalogue and the CLI
 #: already use this word (``urpm media discover --with 32bit``).
 BIT32_SLOT = "32bit"
 

@@ -35,7 +35,7 @@ def cmd_cache_clean(args, db: 'PackageDatabase') -> int:
     # ``get_base_dir()``, i.e. /var/lib/urpm/medias.  This used to be
     # ``Path.home()/".cache"/"urpm"/"medias"``, which does not exist:
     # the only thing under ``~/.cache/urpm`` is the mkimage chroots.
-    # So the command reported « no RPM cache found » and did nothing,
+    # So the command reported "no RPM cache found" and did nothing,
     # on a machine holding several gigabytes of orphan payloads.
     from ...core.cache import CacheManager
     from ...core.config import get_base_dir

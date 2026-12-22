@@ -68,7 +68,7 @@ CGROUP_ROOT = Path("/sys/fs/cgroup")
 CGROUP_NAME = "urpm-transaction"
 
 #: ``io.weight`` and ``cpu.weight`` both default to 100 on a 1..10000
-#: scale.  10 reads as « yield widely » without starving ourselves to
+#: scale.  10 reads as "yield widely" without starving ourselves to
 #: a halt.  No setting exposed yet: a first figure to adjust against
 #: real-world experience, not a knob to tune blind.
 IO_WEIGHT = 10

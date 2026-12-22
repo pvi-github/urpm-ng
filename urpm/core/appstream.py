@@ -542,7 +542,7 @@ class AppStreamManager:
                 logger.warning(f"HTTP error fetching AppStream for {media_name}: {e}")
         except URLError as e:
             # Demoted to debug : we fall back to generating AppStream
-            # from synthesis just below, so this is a « heads-up »
+            # from synthesis just below, so this is a "heads-up"
             # not a user-actionable warning.  Typical case is a
             # file:// media whose overlay simply has no appstream
             # blob (FileNotFoundError wrapped in URLError).

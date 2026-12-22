@@ -151,7 +151,7 @@ logger = logging.getLogger(__name__)
 #:
 #: It is a recommendation, not a requirement, and it is kept out of the
 #: estimated need for that reason.  Folded in, it turned a measurement
-#: into a verdict — « 6.15 GB needed, 5.98 GB available » on a machine
+#: into a verdict — "6.15 GB needed, 5.98 GB available" on a machine
 #: whose real peak was 5.33, which no operator would take a two-hour
 #: migration on.  Removing the veto from the code and leaving it in the
 #: figure would have refused just the same, only without saying so.

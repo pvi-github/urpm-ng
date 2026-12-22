@@ -222,8 +222,8 @@ def download_plan(
     )
     summary["downloaded"] = downloaded
     summary["already_present"] = cached
-    # Provenance split so the CLI can render « X from peers, Y from the
-    # disc, Z from mirrors » like ``urpm i``/``urpm u`` do.  Key names
+    # Provenance split so the CLI can render "X from peers, Y from the
+    # disc, Z from mirrors" like ``urpm i``/``urpm u`` do.  Key names
     # are the downloader's, so the summary feeds
     # ``display.format_download_sources`` as it stands.
     peer_stats = peer_stats or {}

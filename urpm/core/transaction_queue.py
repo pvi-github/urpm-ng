@@ -526,7 +526,7 @@ class QueueProgressMessage:
     # itself is not here: rpm fires INST_STOP even when extraction
     # failed, so only the rpmdb can say what landed, and only the
     # parent reads it.  ``callback_reasons`` maps a NEVRA to why rpm
-    # looks unhappy about it, which turns a bare « absent » into
+    # looks unhappy about it, which turns a bare "absent" into
     # something an operator can act on.
     attempted: List[str] = field(default_factory=list)
     attempted_erases: List[str] = field(default_factory=list)
@@ -1986,7 +1986,7 @@ class TransactionQueue:
         for p in problems:
             msg = str(p) if isinstance(p, str) else (
                 p[0] if isinstance(p, tuple) else str(p))
-            # The type says « an unmet requirement », the sentence says
+            # The type says "an unmet requirement", the sentence says
             # whose: rpm marks an *installed* requester that way and
             # exposes it nowhere else, so the number and the words each
             # answer the half they can.
@@ -2225,7 +2225,7 @@ class TransactionQueue:
         # Payload extraction failures do NOT show up in the ``problems``
         # list returned by ts.run() — that list stays EMPTY for them.  They
         # only surface through the callback, via ``UNPACK_ERROR`` (what
-        # rpm 4.20 fires for « unpacking of archive failed on file X ») or
+        # rpm 4.20 fires for "unpacking of archive failed on file X") or
         # ``CPIO_ERROR``.  The list tracks *which* packages failed so the
         # returned error is actionable.  Checked right after ts.run(); an
         # empty list still means "no extraction problems".
@@ -2386,7 +2386,7 @@ class TransactionQueue:
             # ── Payload extraction error ──
             # Both constants must be handled.  Modern rpm (4.20) reports a
             # failed payload extraction through ``UNPACK_ERROR`` — the
-            # « unpacking of archive failed on file X » message — and only
+            # "unpacking of archive failed on file X" message — and only
             # falls back to ``CPIO_ERROR`` for older/other failure classes.
             # Listening to ``CPIO_ERROR`` alone left the common case
             # (a directory/symlink type conflict, e.g. ``filesystem``'s
@@ -2562,7 +2562,7 @@ class TransactionQueue:
         # parent to attach to a history row.  This is not the verdict:
         # rpm fires INST_STOP even when the payload failed to extract,
         # so only the rpmdb can say what landed.  It is the reason that
-        # turns a bare « absent » into something actionable, and the
+        # turns a bare "absent" into something actionable, and the
         # order below is from most to least specific.
         self._callback_reasons = {}
         for phase, reason in (("inst_start", "never-started"),

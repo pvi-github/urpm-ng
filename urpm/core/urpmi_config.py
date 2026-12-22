@@ -92,7 +92,7 @@ class SyncReport:
     #: Media we moved whose new path is not on the filesystem right
     #: now.  Named, never switched off: a disc that is not in the
     #: drive is absent without being gone, and marking it ``ignore``
-    #: would turn « insert the disc » into « edit the configuration ».
+    #: would turn "insert the disc" into "edit the configuration".
     absent: List[str] = field(default_factory=list)
 
     @property
