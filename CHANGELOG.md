@@ -15,6 +15,453 @@ For an active backlog of what is in progress or planned, see
 
 ---
 
+## [0.9.15] — 2026-12-24
+
+A release about what has to survive something.  A hold has to survive
+a dependency solve that would otherwise move the package anyway.  A
+rule has to survive the process that asked for it, since the one thing
+it may need to do is read the code that has just replaced its own.  A
+medium has to survive the archiving of its release, which Mageia
+announces nowhere.  And a transaction has to survive urpm-ng upgrading
+itself underneath it.
+
+All four now hold.  Along the way the operator gains `urpm skip`, a
+disc in the drive as a source for the media it carries, a release
+surveyed before its mirrors are trusted, and a machine that stays
+usable while several gigabytes are written to it.
+
+### Major Features
+
+- **A hold holds.**  One `SOLVER_LOCK` per installed hold, so an
+  upgrade that could only happen by moving a held package is set aside
+  and reported, naming the hold libsolv itself pointed at.  A hold had
+  until now meant "do not ask to upgrade this", the job being left out
+  while nothing stopped libsolv from moving the package as somebody
+  else's dependency.  `urpm hold` gains `add/remove/list`, `unhold`
+  stays as an alias and says the grammar changed.  A spec is resolved
+  to the installed build it names before anything is written, so
+  `urpm hold add $(rpm -q firefox)` freezes that build instead of
+  recording a string the rpmdb does not know, and what was frozen is
+  kept in a new `held_evr` column.  Naming a held package overrides
+  its hold, after a confirmation that replays the recorded reason; no
+  terminal and no `-y` refuses.
+
+- **`urpm skip add/remove/list` masks candidates from the media**,
+  kept in `/etc/urpmi/skip.list` so urpmi and urpm-ng read one list.
+  The mask was applied by the SQLite loader alone, which runs as a
+  fallback when a synthesis is missing or fails to parse, so on a
+  normal machine it never applied: a tester had four packages in
+  `skip.list`, urpmi left them out of its upgrade and we offered all
+  four.  `add_mdk` has already created the solvables by the time the
+  mask is known and the binding cannot remove one from a repo, so the
+  masked ids leave libsolv's considered set instead.  An empty
+  `skip.list`, which is the shipped file, costs nothing.
+
+- **A rule can act once urpm is gone.**  What defines this mechanism
+  is the moment it acts, so the moment is what the vocabulary gained:
+  `on-completion`, the existing one, and `after-exit`.  Two things
+  escape the first by construction, and both are about the process
+  rather than the action: it cannot see the code that has just
+  replaced its own, having imported its modules before rpm wrote them,
+  and it cannot let go of the database it holds for the length of the
+  operation.  The deferred half forks, then replaces itself at once
+  with a fresh interpreter, which is the one that reads the installed
+  code and does the waiting; waiting before the exec held the
+  database, its WAL and its shared memory open for the length of the
+  wait.  It waits on `os.pidfd_open`, because under smart sync the
+  process holding the database is a sibling that neither `waitpid` nor
+  `PR_SET_PDEATHSIG` can see.  `migrate-db` joins the verbs, declared
+  as existing at the deferred moment only.
+
+- **A waiting line in the history for every deferred action.**  An
+  action carried out once urpm is gone happens with nobody watching,
+  so the parent writes the line before it goes and whoever acts
+  completes it.  `history_actions` carries the rule that asked, the
+  verb, its subject and what came of it, which on a failure is the
+  only account anyone will ever get.
+
+- **A release that has been archived is followed.**  Mageia publishes
+  nothing about its archives: an archived release simply leaves the
+  mirror API, so a medium configured before the move kept pointing at
+  mirrors that had purged it and only a hand edit could repair it.
+  The archive roots are held as data, overridable with
+  `[server] archive_roots`, and the API is asked once when every
+  server of an official medium has refused the file outright.  That
+  decision is taken on the HTTP status and never on a sentence written
+  for a human, so a timeout or a certificate error repoints nothing.
+  `urpm init --release 9` asks the archive rather than sending the
+  operator to find a URL we already know, and `--distrib URL` accepts
+  a distribution tree named outright, for which no list is fetched and
+  no geographic filter applies.
+
+- **A release is surveyed before its mirrors are trusted.**  The mesh
+  rests on every official mirror carrying the whole tree, and that
+  stops being true the day a release is archived: mirrors purge it one
+  by one, some one architecture only.  Such a server answered every
+  connection, served nothing, and was re-linked at the next media
+  update.  Schema 41 records the absence as a fact, with the refusal
+  that established it and the date, and the mesh linker leaves that
+  one hole alone since it is the only one known false rather than
+  unverified.  `urpm server test` asks for the survey and
+  `urpm server list` shows the verdict.
+
+- **A mounted disc is a source for the media it carries.**  A pressing
+  is not a medium of its own: measured on a Mageia 10 x86_64 disc, its
+  4488 core packages all match the mirror's Core Release at identical
+  NEVRA.  So a disc is a `cdrom` server row linked to media we already
+  know, with its own layout per pair, and it stores an identity rather
+  than a mount point: every operation finds the disc now by reading
+  the mount table and testing that the medium's own synthesis is
+  readable underneath, as urpmi does.  Metadata keeps preferring a
+  mirror, since a pressing is a subset and letting it win shrank a
+  medium to 33 packages, while files prefer the disc: it is local and
+  spares the shared mirrors.  The download plan takes a local source
+  out of the bandwidth arithmetic entirely, where it had been entering
+  at the 1 KB/s fallback and serving 359 packages of 2748 while
+  carrying 70% of them.
+
+- **The machine stays usable during a long operation.**  A tester's
+  mga9 to mga10 upgrade froze the whole desktop for minutes, down to a
+  D-Bus reply timing out, with swap untouched and 1.5 GB free: the
+  device was saturated and the session starved behind it.  `ionice`
+  could not prevent it, an I/O priority covering the reads and
+  synchronous writes a process issues and never the gigabytes of dirty
+  pages the kernel flushes later on its behalf.  Only per-cgroup
+  accounting follows those, so the transaction and the download now
+  run in a cgroup v2 of their own, through sysfs alone.  `io` without
+  `memory` is refused rather than accepted as a fix, since it would
+  govern reads only.  The weight is relative by design: urpm-ng runs
+  on a 2 GB laptop and a 128 GB workstation and cannot know which.
+
+- **One capability grammar, on both halves of the catalogue.**  0.9.14
+  fixed the libsolv half and named what it left open.  The synthesis
+  stores a dependency as one string, constraint included, and
+  `whatrequires` compared the bare name for equality, so it never
+  matched a versioned entry: 116 995 of the 516 011 requires rows on a
+  full install, 22.7%.  The media-side verbs now bring their
+  candidates with the prefix scan the capability index already serves
+  and keep those the provider satisfies, with rpm's own rules.  On the
+  parsing side, a capability name was stopped at its first `[`, which
+  a PEP 508 extra puts inside the name: 400 provided capabilities and
+  55 required ones are in that shape in mga10, and
+  `python3dist(setuptools-scm[toml])` went in as something nothing can
+  ask for.  A boolean dependency now goes to `pool.parserpmrichdep`,
+  no `pool.select` flag evaluating one, not even `SELECTION_REL`.
+
+- **`--json` is answered by `search` and `show`.**  The flag comes from
+  the shared display parent, so thirty-three parsers accept it, and
+  these two are the first to honour it.  Both answer before anything is
+  phrased for a human, with a deliberate list of fields rather than the
+  database row as it stands, which carries a primary key, a hash and
+  timestamps of ours that would become a contract the day a script read
+  them.  The thirty-one others accept the flag and ignore it, as
+  before.
+
+- **`[display] show_all` decides whether long lists come out whole**,
+  for the install plan, the skip reasons, the dependencies of a
+  history entry, the files of `urpm find` and the distupgrade plan.
+  One key, since they are the same question asked by different
+  commands, written by `urpm config show-all yes|no`, with
+  `--show-all` and `--no-show-all` as a pair overriding it for a run.
+
+- **A pasted package spec is arbitrated rather than cut.**  Mageia
+  ships Names shaped exactly like a name-version-release,
+  `kernel-desktop-devel-6.18.22-1.mga10` among them, so no syntactic
+  rule tells those from a versioned spelling, and both sides were
+  deciding by regular expression.  The media side asks the catalogue:
+  among the token and every prefix of it ending before a hyphen, the
+  longest one the media carry wins, in one indexed query.  The
+  installed side asks rpm's own `RPMDBI_LABEL` index, the one `rpm -q`
+  looks through, so `urpm mark auto $(rpm -qa | grep firefox)` stops
+  reporting every one of them as not installed.
+
+### Bug Fixes
+
+- **A committed transaction was failed by its own tail.**  Upgrading
+  urpm-ng with urpm replaces its own files mid-transaction, so from
+  the commit onwards the process holds two generations: the modules it
+  had already imported, and the ones it imports afterwards, read from
+  the new files.  The new tail called an in-memory object with an
+  argument its class did not have yet, and a committed, recorded
+  transaction ended on a `TypeError` and exit code 1.  Nothing in the
+  old version could prevent it, the call being written in the new one.
+  `urpm/core/mixed_code.py` owns the four shapes this takes, and a
+  probe replays a real 0.9.13 upgrade in a child interpreter, which
+  found three of them.  The tail can no longer fail a committed
+  operation, nor can a second Ctrl+C unmake one.
+
+- **The per-package verdicts reach the parent under smart sync.**
+  There the parent returns to its caller as soon as the extractions
+  are over, so it never reads the message that ends the operation and
+  the list of what rpm was asked to do has to reach it earlier.  That
+  message was only sent when it had a README to deliver, so a
+  transaction without one left every package row on the `planned`
+  status it was opened with: 24 rows out of 1912 on a live machine had
+  reached `done`.  Since every post-operation rule matches on `done`,
+  the rules 0.9.14 brought to life could still not fire here.  The
+  D-Bus path, the one an upgrade from Discover takes, now writes its
+  history too, and answers its `GetUpdates` before stepping aside:
+  packagekitd addresses us by our unique connection name, its call
+  arrived five milliseconds before our own `ReleaseName`, and Discover
+  reported a disconnection for an operation that had succeeded.
+
+- **A deferred action handed over by the D-Bus service was killed
+  before it could act**, every time, while the same action from the
+  command line completed every time.  A process forked from a systemd
+  unit stays in that unit's cgroup, `setsid` detaching the session and
+  changing no cgroup, and `urpm-dbus.service` has the default
+  `KillMode=control-group`: what the watcher waits for is that service
+  going away, so it was signalled at the exact instant it was meant to
+  act.  It now leaves for a cgroup of its own first, a sibling of the
+  transaction's rather than the same one, so a deferred action is not
+  throttled like bulk I/O.
+
+- **urpmd stranded two descriptors per request.**  Reported from a beta
+  tester: a core at 100% and a log filling with "Too many open files"
+  on `/proc/loadavg`, on its own lock file and on the database.
+  Closing the connections is not the fix, and measuring says so:
+  SQLite's unix VFS defers closing the main database file while the
+  process holds another connection to the same inode, because that
+  close would drop every POSIX lock it holds.  A finished thread's
+  connection is reused instead, after a rollback in case it was left
+  mid-transaction, and 1000 sequential requests settle at 5
+  descriptors where they used to need 2000.  The 100% CPU was the
+  consequence: on `EMFILE`, socketserver swallows the accept error and
+  selects again on a socket that stays readable.
+
+- **A mirror in the middle of its rsync was imported as the truth.**
+  `MD5SUM` sorts before `synthesis.hdlist.cz`, so such a mirror
+  publishes the new checksums while still serving the previous
+  synthesis.  Both files were downloaded in the same sync, the hash of
+  the body was computed, the advertised hash was read, and the two
+  were never compared: the medium went into the database short of
+  several hundred packages and the freshness shortcut then answered
+  "up to date" for good.  A packager hit it as a BuildRequires no
+  package in the medium could satisfy.
+
+- **A stalled mirror held an archived release undiscoverable.**  A
+  mirror that times out says nothing about the file, yet counted as
+  "did not refuse", so one slow server kept the verdict false for ever
+  and the archive was never looked for.  Exhausted retries now charge
+  the server and take it out of the pool, and the relocation a
+  repointing causes is reported rather than silent.  A certificate
+  that does not cover its own host name is a permanent condition of
+  the host: twenty-one packages had cost some sixty attempts and a
+  minute of waiting for an answer that could not change.
+
+- **SQLite's parameter ceiling, hit in the field at 34 373 values.**
+  A medium whose metadata source changed to a smaller one left that
+  many obsolete rows to drop, and `media update` died on "too many SQL
+  variables" after the download had already succeeded.  The large sets
+  are bound as a single JSON array that `json_each` unrolls; JSON1 is
+  built into SQLite by default since 3.38 and mga9 ships 3.40.1, so
+  the mga9 urpm-ng that runs during a distupgrade supports it.
+
+- **A 32-bit machine came out of a release upgrade with every medium
+  disabled.**  A release's x86_64 catalogue declares no 32-bit section
+  at all, so the foreign tree was never fetched and nothing could
+  inherit anything; stage 1 now lists the architectures the source
+  media were enabled on and follows each of them, non-fatally.  A
+  foreign tree is entered under the name it gives itself, release 10
+  serving i586 as an alias of i686.  The inheritance key compared
+  architectures as literal strings, and that tree was renamed between
+  9 and 10, so it compares a slot now.  On the same path, inheritance
+  had been keyed on a short name only our own catalogue produces, so a
+  tester's sixty target media were created, none enabled, and libsolv
+  was blamed for returning no action.
+
+- **A custom medium was tagged with this machine's release number.**
+  Wrong on a cauldron, where the release is called cauldron and the
+  number is what it will be called later, which made a local medium
+  tagged 11 among cauldron media refuse to resolve anything at all,
+  and wrong on a foreign root, where this machine says nothing about
+  the tree being configured.  The media already configured answer
+  first, a release they agree on being the bucket the new row belongs
+  in.  A URL whose tail is `SRPMS` now anchors the version and
+  architecture split the way an architecture segment does, and the
+  knowledge that decides all this moves out of five disagreeing copies
+  into `release_segment.py`.
+
+- **A local medium declared by a bare path was left behind** by the
+  post-upgrade urpmi sync, so a release upgrade ended with urpmi still
+  pointing at the previous release's discs.  A bare path is an address
+  on a header line and nothing but a device or directory option
+  elsewhere, which is what the configuration format actually says.  A
+  local medium is also never disabled for being unreachable: a disc
+  out of the drive is absent without being gone.
+
+- **An image could not install urpm-ng-core from its own media.**  The
+  probe asking whether a medium of the target provides the package ran
+  `urpm q --qf`, and `q` is `search`, which has no `--qf`: it exited 2
+  on every image ever built, so every image looked as if it had no
+  media at all.  The order between the two sources was wrong too, the
+  official media carrying an older urpm-ng, so `urpm image update`
+  reported a refreshed image that had not moved.  A cached minimal
+  image now records the sources phase 1 declared its media from, since
+  the cache key could not tell October's live mirrors from December's
+  archive.  And `podman unshare` is handed the operator's environment
+  again: it resolves `HOME` and the `XDG_*` variables into its
+  rootless storage before it execs anything, so the hermetic bootstrap
+  environment sent it looking under the chroot.
+
+- **The local medium of a chain build was never created.**  `urpm
+  media add` takes one positional and the chain passed three, so
+  argparse exited before doing anything, every time.  The RPMs were
+  copied into its directory all the same and a package built at step N
+  stayed invisible at step N+1, which is the one thing that medium is
+  for.  A new guard takes every `urpm` command line the sources hand to
+  a container, found in the tree rather than listed by hand, and
+  requires that the real parser accept it and that a command defining a
+  non-interactive switch be given it.
+
+- **A transaction counted what it asked for, not what happened.**  rpm
+  reports the end of an installation even when the payload failed to
+  extract, so a transaction that installed nine of ten announced ten,
+  and the removal paths counted the names handed to the child and
+  returned 0 whatever rpm did with them.  The five removal paths share
+  one outcome report now; install, remove, autoremove, cleandeps, undo
+  and rollback judge their outcomes, name what stayed behind on stderr
+  and exit 2.  `@System` is filled by `add_rpmdb` with
+  `REPO_USE_ROOTDIR` instead of a loader written here, which dropped
+  every path requirement: a chroot plan was computed against the host,
+  3058 solvables without the flag and 2 with it.
+
+- **`urpm install` answered "Nothing to do" where the medium carried a
+  newer build.**  The held-back explanation asks the solver again in a
+  shape that cannot stay silent, and tells a capability on its way out
+  of the transaction from one nothing provides at all.
+
+- **The bloc choice installed 8.9 out of 8.4, 8.9 and 8.10.**  The
+  `--prefer` dialog had been taught rpm ordering, the bloc choice had
+  not, and the bloc choice is the one that installs.
+
+- **`urpm genmedia` stopped on "error reading package header"** and
+  said nothing else: not which file, not why, with three hundred and
+  forty packages in the directory and one of them a zero-length
+  leftover from an interrupted copy.  The failure names the file and
+  its size, and `--no-bad-rpm`, documented as skipping bad RPMs, is
+  consulted at last.  Failing stays the default: a truncated package
+  in a publishing tree is something to see, not to work around.
+
+- **A spec's `%include` was resolved against `$HOME`.**  rpm derives
+  `%_sourcedir` from it, which is wrong for a spec sitting in an
+  rpmbuild tree, and gdb's spec includes a file kept in that tree's
+  `SOURCES`.  The macro is defined only when the spec sits in a
+  `SPECS/` with a `SOURCES/` next to it, since overriding it for a
+  spec outside such a tree loses the include the default would have
+  found.
+
+- **A missing file index could not be repaired.**  `urpm f` told the
+  operator to run `urpm media update`, which answered "up to date" and
+  skipped the medium, the deferred half of a sync running only for
+  media whose synthesis had moved.  That is true of an index that
+  exists and false of one a failed tail never wrote, which left the
+  operator inside a closed loop.  `cache stats` and `cache flush` were
+  also looking under `~/.cache/urpm`, where no payload ever lives, and
+  reported no cache on 1.3 GB of it.
+
+- **The progress widget opened a blank band and erased the summary.**
+  Defining a scroll region homes the cursor as part of its definition,
+  so every region change is bracketed now and the cursor is hidden for
+  the widget's lifetime.
+
+- **A redirected log told the story backwards.**  Python buffers a
+  redirected stdout in blocks where a container or an rpm scriptlet
+  writes to the same descriptor directly, so in an image build log both
+  phase announcements arrived after the 1265 lines of the container
+  they introduced.  Stdout is line buffered when it is not a terminal,
+  and before the first print.
+
+- **`geturpm.sh` installs on a machine that has no urpm-ng, and stops
+  there.**  Deducing where urpm-ng should come from was the mistake:
+  the script short-circuited to an upgrade as soon as a medium offered
+  the package, which stopped meaning "mgabiz is declared" once urpm-ng
+  landed in the official repositories, so a tester asked for a test
+  build was served the official one.  A machine that already has
+  urpm-ng is now told so and pointed at the media add, update and
+  upgrade commands, upgrading being urpm-ng's own job.
+
+### Improvements
+
+- **The shell completion describes the CLI that exists.**  An audit of
+  the whole surface against argparse found drift in every direction:
+  45 subcommands offered `--json`, `--flat` and `--show-all` where
+  those sit on the parent of a group and not below it, `update`
+  offered `--files` where the flag is `--force`, `media set` offered
+  four flags that do not exist, three verbs of `urpm server` were
+  never offered, `audit`, `genmedia` and `system` were routed to no
+  handler at all, and some sixty real options were never proposed.
+  The test now reads both sides for the 16 verb lists and for the
+  options of every command and every branch of a group, where it used
+  to compare five lists and, by its own docstring, no option at all.
+
+- **Two installed builds of a package no longer merge into one size.**
+  `rpm -q --qf "%{SIZE}"` with no newline in the format hands back the
+  sizes of every installed build glued together, and `isdigit` accepts
+  the result: a reference total came out at 166 TB while an upgrade
+  held two builds for the length of its transaction.
+
+- **The orchestrator tests stop reading the machine's own reboot
+  state**, which made them pass or fail according to whether whoever
+  ran them had rebooted.
+
+- **Code and comments in English throughout.**  28 test files and 31
+  product files were translated, the token streams compared before and
+  after so that no string literal differs and no msgid moved.
+
+### Packaging
+
+- **`Requires: bm` is dropped.**  It was added on the premise that
+  `urpm build` and `urpm image make` shell out to it, and nothing in
+  the shipped code invokes bm anywhere, so every machine installing
+  `urpm-ng-core` pulled a packaging wrapper, including the minimal and
+  container case the subpackage targets.  `Requires: rpm-build` stays
+  for a different reason than the one written: rpmbuild only ever runs
+  inside the build container, but rpm-build also owns rpmspec, which
+  `urpm install -b <spec>` runs on the host.
+
+- **urpmd is restarted once on an upgrade**, `%post daemon` having
+  carried two try-restart blocks doing the same job a few lines apart.
+
+- **Schema v38 to v41**: a disc's layout per server and medium, the
+  build a hold froze, the waiting line of a deferred action, and the
+  record that a server no longer carries a release.  Each is an added
+  column or a plain create, an operator's holds and history being
+  their own decisions.
+
+### Documentation
+
+- **The seven manual pages are aligned with the CLI.**  Nothing
+  generates them and nothing checked them, so man/en was missing
+  eleven options and the whole `urpm system` section, four options
+  dead since 0.7.x were still described, and the de/es/nl/pt pages
+  were a generation further behind.  A test keeps it true in both
+  directions.  Command-entry parity for the translations stays open:
+  the pages diverge structurally, which is the first thing a po4a
+  migration would need fixed.
+
+- **The project left GitHub for Mageia's forge.**  The clone command,
+  the issue tracker, the homepage and bugtracker of the five AppStream
+  metainfo files and the BUGS section of the sixteen man pages all
+  pointed at an address that is now wrong.  `urpm image make
+  --urpm-ng-source` loses its `github` value with them, an image no
+  longer being able to fetch urpm-ng-core from a GitHub release.
+
+- **Each README points at `man urpm`** under its command-line section,
+  documents the distribution upgrade from a declared disc with the two
+  guard rails an operator meets, and drops `genmedia --incremental`,
+  which has not existed since incremental became the default.
+  `distro-switch` is documented as `urpm config version-mode`.
+
+- **First-pass translations in the six languages** for every new
+  message, and `po/POTFILES.in` now lists the helper modules whose
+  strings had been shipping untranslated while msgfmt reported 100%.
+  The word "obsoletes" leaves the hold messages: used as a noun it was
+  read as a plural adjective by every catalogue, so the message told
+  the user their packages would be replaced by outdated ones.
+
+---
+
 ## [0.9.14] — 2026-09-28
 
 A release about a mechanism that had never run.  The post-operation
