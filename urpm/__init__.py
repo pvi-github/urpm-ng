@@ -7,5 +7,5 @@ A complete rewrite of urpmi in Python, featuring:
 - Modern CLI with short aliases
 """
 
-__version__ = "0.9.14"
+__version__ = "0.9.15"
 __author__ = "Mageia Community"
